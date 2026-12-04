@@ -1,0 +1,296 @@
+// Campaign domain model. Independent of the map library, React, and Supabase.
+// Zod schemas are the single source of truth for runtime validation (imports, seed, storage).
+import { z } from "zod";
+
+export const Id = z.string().min(1).max(120);
+
+/** Points at a passage in the original notes. `line` is 1-based in `file`. */
+export const SourceRef = z.object({
+  file: z.string(),
+  episodeId: Id.optional(),
+  line: z.number().int().positive().optional(),
+  quote: z.string().max(400).optional(),
+});
+export type SourceRef = z.infer<typeof SourceRef>;
+
+/** Records imported from notes are "source"; anything typed by players is "user". */
+export const Origin = z.enum(["source", "user"]);
+
+const base = {
+  id: Id,
+  origin: Origin.default("user"),
+  /** Set when a player edits a source record; re-running the seed then leaves it alone. */
+  editedByUser: z.boolean().default(false),
+  updatedAt: z.string().optional(),
+};
+
+export const Role = z.enum(["owner", "editor", "viewer"]);
+export type Role = z.infer<typeof Role>;
+
+export const Campaign = z.object({
+  id: Id,
+  name: z.string(),
+  worldName: z.string(),
+  description: z.string().default(""),
+});
+export type Campaign = z.infer<typeof Campaign>;
+
+export const CampaignMember = z.object({
+  campaignId: Id,
+  userId: z.string(),
+  email: z.string().optional(),
+  displayName: z.string().optional(),
+  role: Role,
+});
+export type CampaignMember = z.infer<typeof CampaignMember>;
+
+export const MapDef = z.object({
+  ...base,
+  name: z.string(),
+  kind: z.enum(["world", "local"]),
+  /** For local maps: the location that opens this map. */
+  parentLocationId: Id.nullable().default(null),
+  /** Storage path (Supabase) or asset key (demo) or a public URL. */
+  imagePath: z.string().nullable().default(null),
+  /** Natural pixel size of the artwork; coordinates are normalized so this only sets aspect ratio. */
+  width: z.number().positive().default(2000),
+  height: z.number().positive().default(1500),
+  /** True when the artwork is a screenshot with printed (non-interactive) pins. */
+  hasBakedInPins: z.boolean().default(false),
+  artworkNote: z.string().default(""),
+});
+export type MapDef = z.infer<typeof MapDef>;
+
+/** Normalized position: x,y in [0,1] from the image's top-left corner. */
+export const NormPoint = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+export type NormPoint = z.infer<typeof NormPoint>;
+
+export const LocationType = z.enum([
+  "city",
+  "town",
+  "village",
+  "district",
+  "building",
+  "region",
+  "wilds",
+  "island",
+  "landmark",
+  "dungeon",
+  "waterway",
+  "plane",
+  "camp",
+  "other",
+]);
+export type LocationType = z.infer<typeof LocationType>;
+
+export const Location = z.object({
+  ...base,
+  name: z.string(),
+  aliases: z.array(z.string()).default([]),
+  type: LocationType,
+  description: z.string().default(""),
+  /** Map the position belongs to. null + null coords = unplaced. */
+  mapId: Id.nullable().default(null),
+  position: NormPoint.nullable().default(null),
+  parentLocationId: Id.nullable().default(null),
+  imagePath: z.string().nullable().default(null),
+  /** Episode where the location first enters the record (visit or mention). null = undated. */
+  firstEpisodeId: Id.nullable().default(null),
+  /** Why it is unplaced / where the notes put it, in words. Never coordinates. */
+  positionNote: z.string().default(""),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type Location = z.infer<typeof Location>;
+
+/** A change to a location that takes effect at an episode (rename, state, move). */
+export const LocationChange = z.object({
+  ...base,
+  locationId: Id,
+  episodeId: Id,
+  sequence: z.number().int().default(0),
+  name: z.string().nullable().default(null),
+  state: z.string().nullable().default(null),
+  /** New position, if known. */
+  position: NormPoint.nullable().default(null),
+  /** Position changed but the new one is unknown: show "updated position needed". */
+  positionUnknown: z.boolean().default(false),
+  /** Position should follow another location (e.g. Skyrend above Fallcrest). */
+  anchoredToLocationId: Id.nullable().default(null),
+  note: z.string().default(""),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type LocationChange = z.infer<typeof LocationChange>;
+
+export const Episode = z.object({
+  ...base,
+  /** Position in source order; drives all timeline logic. */
+  order: z.number().int().positive(),
+  /** Original label exactly as written ("Episode 36"). Not unique. */
+  label: z.string(),
+  number: z.number().int().nullable(),
+  title: z.string(),
+  summary: z.string().default(""),
+  sourceFile: z.string(),
+  lineStart: z.number().int(),
+  lineEnd: z.number().int(),
+  flags: z.array(z.string()).default([]),
+});
+export type Episode = z.infer<typeof Episode>;
+
+/** Full original notes for an episode, preserved verbatim. */
+export const EpisodeText = z.object({
+  episodeId: Id,
+  sourceFile: z.string(),
+  lineStart: z.number().int(),
+  text: z.string(),
+});
+export type EpisodeText = z.infer<typeof EpisodeText>;
+
+/** One recorded stop. Locations can have many visits. */
+export const Visit = z.object({
+  ...base,
+  locationId: Id,
+  episodeId: Id,
+  /** Order within the episode (1 = first stop). */
+  sequence: z.number().int().positive(),
+  note: z.string().default(""),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type Visit = z.infer<typeof Visit>;
+
+export const EventKind = z.enum(["event", "encounter", "discovery", "battle", "departure"]);
+export const Event = z.object({
+  ...base,
+  episodeId: Id,
+  locationId: Id.nullable().default(null),
+  sequence: z.number().int().default(0),
+  kind: EventKind.default("event"),
+  title: z.string(),
+  summary: z.string().default(""),
+  characterIds: z.array(Id).default([]),
+  loreIds: z.array(Id).default([]),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type CampaignEvent = z.infer<typeof Event>;
+
+export const Certainty = z.enum(["fact", "rumor", "theory", "vision"]);
+export type Certainty = z.infer<typeof Certainty>;
+
+/** A dated statement about a character or lore entry. History is appended, never overwritten. */
+export const Fact = z.object({
+  id: Id,
+  text: z.string(),
+  episodeId: Id.nullable().default(null),
+  locationId: Id.nullable().default(null),
+  certainty: Certainty.default("fact"),
+  characterIds: z.array(Id).default([]),
+  loreIds: z.array(Id).default([]),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type Fact = z.infer<typeof Fact>;
+
+export const Relationship = z.object({
+  characterId: Id,
+  label: z.string(),
+  episodeId: Id.nullable().default(null),
+});
+
+export const Character = z.object({
+  ...base,
+  name: z.string(),
+  aliases: z.array(z.string()).default([]),
+  kind: z.enum(["party", "npc", "deity", "creature"]),
+  portraitPath: z.string().nullable().default(null),
+  description: z.string().default(""),
+  affiliations: z.array(Id).default([]),
+  relationships: z.array(Relationship).default([]),
+  /** Non-empty when the identity is uncertain (possible duplicate, conflicting details). */
+  identityFlag: z.string().default(""),
+  notes: z.string().default(""),
+  facts: z.array(Fact).default([]),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type Character = z.infer<typeof Character>;
+
+export const LoreKind = z.enum(["faction", "artifact", "mystery", "discovery", "thread", "deity", "place-lore"]);
+export type LoreKind = z.infer<typeof LoreKind>;
+
+export const Lore = z.object({
+  ...base,
+  kind: LoreKind,
+  title: z.string(),
+  aliases: z.array(z.string()).default([]),
+  summary: z.string().default(""),
+  /** Dated beats. For threads these are the steps followed across episodes and places. */
+  facts: z.array(Fact).default([]),
+  relatedLoreIds: z.array(Id).default([]),
+  characterIds: z.array(Id).default([]),
+  locationIds: z.array(Id).default([]),
+  identityFlag: z.string().default(""),
+  sourceRefs: z.array(SourceRef).default([]),
+});
+export type Lore = z.infer<typeof Lore>;
+
+/** Player-added memory. episodeId null = no historical episode (shown as "undated"). */
+export const Note = z.object({
+  ...base,
+  body: z.string().min(1).max(20000),
+  authorName: z.string().default(""),
+  authorId: z.string().nullable().default(null),
+  locationId: Id.nullable().default(null),
+  episodeId: Id.nullable().default(null),
+  characterId: Id.nullable().default(null),
+  loreId: Id.nullable().default(null),
+  /** Only its author sees it (enforced by the database once shared). */
+  private: z.boolean().default(false),
+  createdAt: z.string(),
+});
+export type Note = z.infer<typeof Note>;
+
+export const ImportQuestion = z.object({
+  ...base,
+  topic: z.enum(["numbering", "identity", "spelling", "location", "continuity", "missing"]),
+  title: z.string(),
+  detail: z.string(),
+  sourceRefs: z.array(SourceRef).default([]),
+  relatedIds: z.array(Id).default([]),
+  status: z.enum(["open", "resolved", "dismissed"]).default("open"),
+  resolution: z.string().default(""),
+});
+export type ImportQuestion = z.infer<typeof ImportQuestion>;
+
+/** Everything a campaign contains, keyed by collection. */
+export const CampaignData = z.object({
+  campaign: Campaign,
+  maps: z.array(MapDef),
+  locations: z.array(Location),
+  locationChanges: z.array(LocationChange),
+  episodes: z.array(Episode),
+  episodeTexts: z.array(EpisodeText),
+  visits: z.array(Visit),
+  events: z.array(Event),
+  characters: z.array(Character),
+  lore: z.array(Lore),
+  notes: z.array(Note),
+  importQuestions: z.array(ImportQuestion),
+});
+export type CampaignData = z.infer<typeof CampaignData>;
+
+export type CollectionKey = Exclude<keyof CampaignData, "campaign">;
+export const COLLECTIONS: CollectionKey[] = [
+  "maps",
+  "locations",
+  "locationChanges",
+  "episodes",
+  "episodeTexts",
+  "visits",
+  "events",
+  "characters",
+  "lore",
+  "notes",
+  "importQuestions",
+];
+
+/** Collections whose records carry `id`. episodeTexts are keyed by episodeId. */
+export const keyOf = (collection: CollectionKey, record: Record<string, unknown>): string =>
+  String(collection === "episodeTexts" ? record.episodeId : record.id);

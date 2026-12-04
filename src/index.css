@@ -1,0 +1,467 @@
+@import "tailwindcss";
+
+@theme {
+  /* Display: carved-capital headings, nav and map labels. */
+  --font-serif: "Cinzel", "Trajan Pro", Georgia, serif;
+  /* Wordmark only. */
+  --font-wordmark: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  /* Book: titles of cards and anything people read at length. */
+  --font-book: "Alegreya", "Iowan Old Style", Georgia, serif;
+  /* Interface text. */
+  --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Player memories: notes in the margin. */
+  --font-hand: "Caveat", "Bradley Hand", cursive;
+
+  --color-ivory: #f6f2e9;
+  --color-panel: #fbf9f4;
+  --color-parchment: #efe8d8;
+  --color-line: #e3dccb;
+  --color-line-strong: #d3c9b3;
+  --color-ink: #2a2925;
+  --color-ink-soft: #57544c;
+  --color-ink-faint: #8a8578;
+  --color-forest: #3e5a47;
+  --color-forest-deep: #2e4536;
+  --color-forest-wash: #e6ede4;
+  --color-gold: #c39a43;
+  --color-gold-wash: #f5ecd6;
+  --color-rust: #a5563a;
+  --color-rust-wash: #f6e5dc;
+  --color-sky: #4d6a84;
+  --color-sky-wash: #e3eaf0;
+  --color-plum: #6d527a;
+  --color-plum-wash: #ece4ef;
+
+  --color-card: #ffffff;
+  --color-gold-ink: #7a5d1f;
+  --shadow-soft: 0 1px 2px rgb(42 41 37 / 0.06), 0 4px 16px rgb(42 41 37 / 0.06);
+  --shadow-float: 0 2px 6px rgb(42 41 37 / 0.08), 0 12px 32px rgb(42 41 37 / 0.12);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Candlelight: a warm dark theme for evening sessions. Same tokens, darker values. */
+:root[data-theme="candle"] {
+  color-scheme: dark;
+  --color-ivory: #17140f;
+  --color-panel: #201c16;
+  --color-card: #2a251d;
+  --color-parchment: #2c261c;
+  --color-line: #3a3226;
+  --color-line-strong: #4d4333;
+  --color-ink: #efe4cc;
+  --color-ink-soft: #c9bc9f;
+  --color-ink-faint: #8f8470;
+  --color-forest: #6f9a7b;
+  --color-forest-deep: #4e7a5c;
+  --color-forest-wash: #24312a;
+  --color-gold: #d8ae55;
+  --color-gold-wash: #3a2f19;
+  --color-gold-ink: #e8c97e;
+  --color-rust: #d98a6a;
+  --color-rust-wash: #3a231a;
+  --color-sky: #8fb0cc;
+  --color-sky-wash: #1d2a34;
+  --color-plum: #b99bc6;
+  --color-plum-wash: #2d2333;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+:root[data-theme="candle"] body {
+  /* a faint warm glow from the top, like a lantern over the table */
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgb(216 174 85 / 0.10), transparent 60%),
+    var(--parchment-grain);
+}
+
+/* Parchment grain: a faint paper texture on the page and panels. */
+:root {
+  --parchment-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body,
+.parchment {
+  background-image: var(--parchment-grain);
+}
+
+body {
+  margin: 0;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.005em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+  font-weight: 500;
+}
+
+/* ── Map ─────────────────────────────────────────────────────────────────── */
+.atlas-map {
+  background: #1f4a5e;
+}
+.atlas-map:not(.atlas-ready) .maplibregl-marker {
+  visibility: hidden;
+}
+.atlas-map:not(.atlas-ready)::after {
+  content: "Unrolling the map…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-style: italic;
+  color: rgb(246 242 233 / 0.75);
+  pointer-events: none;
+}
+.atlas-map .maplibregl-canvas.atlas-placing {
+  cursor: crosshair;
+}
+.atlas-map .maplibregl-ctrl-attrib,
+.atlas-map .maplibregl-ctrl-logo {
+  display: none;
+}
+
+/*
+ * Each marker element is a 28×36 box anchored at its bottom-centre (the place itself).
+ * Default: a quiet mark at that point. Selected / editing: a full pin. Names: on hover/focus,
+ * and always for the selected place. (MapLibre writes inline opacity on markers, so state is
+ * expressed on children and with visibility.)
+ */
+.atlas-pin {
+  width: 28px;
+  height: 36px;
+  cursor: pointer;
+}
+.atlas-pin:focus-visible {
+  outline: none;
+}
+.atlas-pin__mark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+  /* Visited: a bright, map-legible green (theme forest is too dark on the painting). */
+  background: #2f8a5a;
+  color: #fbf9f4;
+  border: 2px solid #fbf9f4;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 2px 5px rgb(0 0 0 / 0.45);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.atlas-pin__mark svg {
+  display: block;
+}
+/* Generous invisible hit area around the mark. */
+.atlas-pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+}
+/* Named in the notes but not visited yet: parchment marker. */
+.atlas-pin--unvisited .atlas-pin__mark {
+  background: #f6efdc;
+  color: var(--color-forest-deep);
+  border-color: var(--color-forest);
+}
+/* On the map only (not in the notes yet): quieter and a little smaller. */
+.atlas-pin--maponly .atlas-pin__mark {
+  width: 20px;
+  height: 20px;
+  background: rgb(246 239 220 / 0.86);
+  color: #6b6455;
+  border-color: rgb(251 249 244 / 0.9);
+}
+.atlas-pin--maponly .atlas-pin__mark svg {
+  width: 11px;
+  height: 11px;
+}
+.atlas-pin:hover .atlas-pin__mark,
+.atlas-pin:focus-visible .atlas-pin__mark {
+  transform: translate(-50%, 50%) scale(1.25);
+  box-shadow:
+    0 0 0 3px rgb(251 249 244 / 0.6),
+    0 3px 8px rgb(0 0 0 / 0.45);
+}
+.atlas-pin--active .atlas-pin__mark {
+  box-shadow:
+    0 0 0 3px #eac76c,
+    0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+.atlas-pin__marker {
+  display: none;
+  width: 28px;
+  height: 36px;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.4));
+}
+.atlas-pin__body {
+  fill: var(--color-forest);
+  stroke: #fbf9f4;
+}
+.atlas-pin__dot {
+  fill: #fbf9f4;
+}
+.atlas-pin--unvisited .atlas-pin__body {
+  fill: #fbf9f4;
+  stroke: var(--color-forest);
+}
+.atlas-pin--unvisited .atlas-pin__dot {
+  fill: var(--color-forest);
+}
+.atlas-pin--selected .atlas-pin__body {
+  fill: var(--color-forest-deep);
+}
+.atlas-pin--pin .atlas-pin__marker {
+  display: block;
+  animation: atlas-drop 220ms ease-out;
+}
+.atlas-pin--pin .atlas-pin__mark {
+  display: none;
+}
+@keyframes atlas-drop {
+  from {
+    transform: translateY(-8px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.atlas-pin__label {
+  position: absolute;
+  left: 27px;
+  bottom: -12px;
+  padding: 3px 10px 4px;
+  border-radius: 8px;
+  background: rgb(251 249 244 / 0.97);
+  border: 1px solid rgb(211 201 179 / 0.9);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.atlas-pin--unvisited .atlas-pin__label {
+  color: var(--color-ink-soft);
+  font-style: italic;
+}
+.atlas-pin:hover .atlas-pin__label,
+.atlas-pin:focus-visible .atlas-pin__label,
+.atlas-pin--selected .atlas-pin__label {
+  opacity: 1;
+  transform: none;
+}
+.atlas-pin:hover,
+.atlas-pin:focus-visible {
+  z-index: 60 !important;
+}
+.atlas-pin--pin .atlas-pin__label {
+  left: 31px;
+  bottom: auto;
+  top: 2px;
+}
+.atlas-pin--selected .atlas-pin__label {
+  background: var(--color-forest-deep);
+  border-color: var(--color-forest-deep);
+  color: #fff;
+}
+.atlas-pin--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Hover card: name, then when the Kin were there, then the latest thing that happened. */
+.atlas-pin__name {
+  display: block;
+}
+.atlas-pin__meta,
+.atlas-pin__latest {
+  display: none;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: normal;
+  width: max-content;
+  max-width: 230px;
+}
+.atlas-pin__meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-ink-soft);
+}
+.atlas-pin__latest {
+  margin-top: 3px;
+  font-family: var(--font-book);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+.atlas-pin:hover .atlas-pin__label,
+.atlas-pin:focus-visible .atlas-pin__label {
+  padding: 6px 11px 8px;
+}
+.atlas-pin:hover .atlas-pin__meta:not(:empty),
+.atlas-pin:hover .atlas-pin__latest:not(:empty),
+.atlas-pin:focus-visible .atlas-pin__meta:not(:empty),
+.atlas-pin:focus-visible .atlas-pin__latest:not(:empty) {
+  display: block;
+}
+.atlas-pin--selected .atlas-pin__meta,
+.atlas-pin--selected .atlas-pin__latest {
+  color: rgb(255 255 255 / 0.82);
+}
+
+/* "The Kin" token: a little pennant that walks the route. */
+.atlas-party {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  background: #2a2925;
+  color: #f6e7bf;
+  font: 600 12px/1.2 var(--font-serif);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px #eac76c,
+    0 4px 10px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+/* The hovered/focused card always reads on top of the party token. */
+.atlas-party.maplibregl-marker {
+  z-index: 35;
+}
+.atlas-party::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: #2a2925;
+  transform: translateX(-50%);
+}
+.atlas-party__flag {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3d98c, #c39a43 70%);
+  box-shadow: inset 0 0 0 1.5px #2a2925;
+}
+
+.atlas-pin__badge {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.atlas-pin--pin .atlas-pin__badge {
+  left: -6px;
+  bottom: auto;
+  top: -9px;
+  transform: none;
+}
+.atlas-pin__badge b {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #eac76c;
+  color: #2a2925;
+  font: 600 11px/18px var(--font-sans);
+  text-align: center;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+.atlas-pin--editing {
+  cursor: grab;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-pin__mark,
+  .atlas-pin__label {
+    transition: none;
+  }
+  .atlas-pin--pin .atlas-pin__marker {
+    animation: none;
+  }
+}
+
+/* Prose for original notes */
+.notes-prose p {
+  margin: 0 0 0.9em;
+  line-height: 1.7;
+}
+.notes-prose ul {
+  margin: 0 0 1em 1.2em;
+  list-style: disc;
+}
+.notes-prose strong {
+  font-weight: 600;
+}
+.notes-prose a {
+  color: var(--color-forest);
+  text-decoration: underline;
+}
+/* Names linked inside the original notes: quiet until hovered. */
+.notes-prose a.entity-link {
+  color: inherit;
+  text-decoration: underline dotted rgb(62 90 71 / 0.55);
+  text-underline-offset: 3px;
+}
+.notes-prose a.entity-link:hover {
+  color: var(--color-forest);
+  text-decoration-style: solid;
+}
+
+input[type="range"].timeline-range {
+  accent-color: var(--color-forest);
+}

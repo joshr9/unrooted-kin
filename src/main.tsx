@@ -1,0 +1,71 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, StrictMode, Suspense, type ComponentType } from "react";
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import { AppShell, applySavedTheme } from "./app/AppShell";
+import { SaveStatusProvider } from "./app/data";
+import { SessionProvider } from "./app/session";
+import { CampaignGate } from "./features/auth/AuthGate";
+import { LoadingBlock } from "./components/ui/states";
+import "./index.css";
+
+/** Each screen loads on first visit (the map engine alone is ~1 MB), keeping first load light. */
+function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: keyof M) {
+  const C = lazy(async () => ({ default: (await load())[name] as ComponentType }));
+  return (
+    <Suspense fallback={<LoadingBlock label="Opening…" />}>
+      <C />
+    </Suspense>
+  );
+}
+const map = () => import("./features/map/MapPage");
+const journal = () => import("./features/journal/JournalPage");
+const characters = () => import("./features/characters/CharactersPage");
+const lore = () => import("./features/lore/LorePage");
+
+applySavedTheme();
+
+// Installable & usable offline (production builds only; dev keeps hot reload predictable).
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => undefined));
+}
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+});
+
+const router = createBrowserRouter([
+  {
+    element: (
+      <CampaignGate>
+        <AppShell />
+      </CampaignGate>
+    ),
+    children: [
+      { path: "/", element: page(map, "MapPage") },
+      { path: "/journal", element: page(journal, "JournalPage") },
+      { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
+      { path: "/journal/:episodeId", element: page(journal, "EpisodePage") },
+      { path: "/party", element: page(() => import("./features/party/PartyPage"), "PartyPage") },
+      { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
+      { path: "/characters", element: page(characters, "CharactersPage") },
+      { path: "/characters/:characterId", element: page(characters, "CharacterPage") },
+      { path: "/lore", element: page(lore, "LoreListPage") },
+      { path: "/lore/:loreId", element: page(lore, "LorePage") },
+      { path: "/settings", element: page(() => import("./features/settings/SettingsPage"), "SettingsPage") },
+      { path: "*", element: page(map, "MapPage") },
+    ],
+  },
+]);
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <SaveStatusProvider>
+          <RouterProvider router={router} />
+        </SaveStatusProvider>
+      </SessionProvider>
+    </QueryClientProvider>
+  </StrictMode>,
+);

@@ -1,8 +1,11 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Download, FileUp, ImageUp, RefreshCw, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { campaignKey, useCampaign, useCampaignMutations, useHistory, useImageUrl, useUpload } from "@/app/data";
 import { useSession } from "@/app/session";
+import { CharacterAvatar } from "@/components/campaign";
+import { friendlyMemberError } from "@/domain/authErrors";
+import { CharacterChoices, JoinLinkPanel, useMembers } from "../me/CharacterPicker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -26,7 +29,7 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 export function SettingsPage() {
-  const { mode, canEdit, role } = useSession();
+  const { mode, canEdit } = useSession();
   return (
     <PageFrame>
       <p className="eyebrow">Settings</p>
@@ -41,7 +44,10 @@ export function SettingsPage() {
             </div>
           </div>
         )}
-        {!canEdit && <p className="text-sm text-ink-soft">You have <strong>{role}</strong> access — you can read and export, but not change this campaign.</p>}
+        {!canEdit && <p className="text-sm text-ink-soft">You're a <strong>player</strong> here: you can read and export everything, and add, edit and delete your own memories.</p>}
+        <Section title="My character" description="Who you play. Your memories carry their name and portrait.">
+          <CharacterChoices />
+        </Section>
         <HistorySection />
         <MapsSection />
         <TransferSection />
@@ -312,56 +318,119 @@ function SourceSection() {
   );
 }
 
+const ROLE_OPTIONS: { value: Role; label: string }[] = [
+  { value: "viewer", label: "Player" },
+  { value: "editor", label: "Note taker" },
+  { value: "owner", label: "DM" },
+];
+
 function MembersSection() {
   const { supabaseRepo, campaignId, role, user } = useSession();
+  const data = useCampaign();
   const qc = useQueryClient();
-  const members = useQuery({ queryKey: ["members", campaignId], queryFn: () => supabaseRepo!.listMembers(campaignId!) });
+  const members = useMembers();
   const [email, setEmail] = useState("");
-  const [newRole, setNewRole] = useState<Role>("editor");
+  const [newRole, setNewRole] = useState<Role>("viewer");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const isOwner = role === "owner";
-  const act = async (fn: () => Promise<void>) => {
+  const party = data.characters.filter((c) => c.kind === "party").sort((a, b) => a.name.localeCompare(b.name));
+  const act = async (fn: () => Promise<void>, ok?: string) => {
     setError(null);
+    setNotice(null);
     try {
       await fn();
-      await qc.invalidateQueries({ queryKey: ["members", campaignId] });
+      if (ok) setNotice(ok);
     } catch (e) {
-      setError((e as Error).message);
+      setError(friendlyMemberError((e as Error).message, email.trim()));
+    } finally {
+      await qc.invalidateQueries({ queryKey: ["members", campaignId] });
+      await qc.invalidateQueries({ queryKey: ["membership"] });
     }
   };
 
   return (
     <Section
       title="Party members"
-      description="Owners manage members; owners and editors can change content; viewers can read. These rules are enforced by the database, not just this screen."
+      description={
+        <>
+          <strong>Players</strong> read everything and add, edit and delete their own memories. The <strong>note taker</strong> also edits
+          episodes, places, characters and lore. The <strong>DM</strong> can do all of that and manages members. The database enforces this,
+          not just this screen.
+        </>
+      }
     >
+      {isOwner && <JoinLinkPanel />}
       {members.isLoading && <LoadingBlock />}
       {members.error && <ErrorState error={members.error} />}
       <ul className="divide-y divide-line">
-        {members.data?.map((mbr) => (
-          <li key={mbr.user_id} className="flex items-center gap-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-[14px]">{mbr.email ?? mbr.user_id}{mbr.user_id === user?.id && <span className="text-ink-faint"> (you)</span>}</span>
-            {isOwner ? (
-              <Select value={mbr.role} onChange={(e) => act(() => supabaseRepo!.setMemberRole(campaignId!, mbr.user_id, e.target.value as Role))} className="h-8 w-auto text-[13px]">
-                <option value="owner">owner</option><option value="editor">editor</option><option value="viewer">viewer</option>
-              </Select>
-            ) : <Badge>{mbr.role}</Badge>}
-            {(isOwner || mbr.user_id === user?.id) && (
-              <button aria-label="Remove" className="rounded p-1 text-ink-faint hover:text-rust" onClick={() => act(() => supabaseRepo!.removeMember(campaignId!, mbr.user_id))}>
-                <Trash2 className="size-4" />
-              </button>
-            )}
-          </li>
-        ))}
+        {members.data?.map((mbr) => {
+          const ch = mbr.character_id ? data.characters.find((c) => c.id === mbr.character_id) : undefined;
+          const canLink = isOwner || mbr.user_id === user?.id;
+          return (
+            <li key={mbr.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+              <span className="flex min-w-[180px] flex-1 items-center gap-2 truncate text-[14px]">
+                {ch ? <CharacterAvatar character={ch} size={28} /> : <span className="inline-block size-7 rounded-full border border-dashed border-line" />}
+                <span className="min-w-0 truncate">
+                  {mbr.email ?? mbr.user_id}
+                  {mbr.user_id === user?.id && <span className="text-ink-faint"> (you)</span>}
+                </span>
+              </span>
+              {canLink ? (
+                <Select
+                  aria-label={`Character for ${mbr.email ?? "member"}`}
+                  value={mbr.character_id ?? ""}
+                  onChange={(e) => act(() => supabaseRepo!.setMemberCharacter(campaignId!, mbr.user_id, e.target.value || null))}
+                  className="h-8 w-auto max-w-[180px] text-[13px]"
+                >
+                  <option value="">No character</option>
+                  {party.map((c) => {
+                    const takenBy = members.data?.find((o) => o.character_id === c.id && o.user_id !== mbr.user_id);
+                    return <option key={c.id} value={c.id} disabled={!!takenBy}>{c.name}{takenBy ? " (taken)" : ""}</option>;
+                  })}
+                </Select>
+              ) : (
+                <span className="text-[13px] text-ink-soft">{ch?.name ?? "—"}</span>
+              )}
+              {isOwner ? (
+                <Select aria-label={`Role for ${mbr.email ?? "member"}`} value={mbr.role} onChange={(e) => act(() => supabaseRepo!.setMemberRole(campaignId!, mbr.user_id, e.target.value as Role))} className="h-8 w-auto text-[13px]">
+                  {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                </Select>
+              ) : <Badge>{ROLE_OPTIONS.find((r) => r.value === mbr.role)?.label ?? mbr.role}</Badge>}
+              {(isOwner || mbr.user_id === user?.id) && (
+                <button aria-label={mbr.user_id === user?.id ? "Leave campaign" : `Remove ${mbr.email ?? "member"}`} className="rounded p-1 text-ink-faint hover:text-rust" onClick={() => act(() => supabaseRepo!.removeMember(campaignId!, mbr.user_id))}>
+                  <Trash2 className="size-4" />
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {isOwner && (
-        <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); act(async () => { await supabaseRepo!.addMember(campaignId!, email, newRole); setEmail(""); }); }}>
-          <div className="min-w-[220px] flex-1"><Field label="Add by email" hint="They need to have signed in once."><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field></div>
-          <Select value={newRole} onChange={(e) => setNewRole(e.target.value as Role)} className="mb-5 w-auto"><option value="editor">editor</option><option value="viewer">viewer</option><option value="owner">owner</option></Select>
+        <form
+          className="mt-4 flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const who = email.trim();
+            act(async () => {
+              await supabaseRepo!.addMember(campaignId!, who, newRole);
+              setEmail("");
+            }, `Added ${who}. They'll see the campaign next time they open the atlas.`);
+          }}
+        >
+          <div className="min-w-[220px] flex-1">
+            <Field label="Or add by email" hint="For someone who has already signed in, e.g. to make them the note taker.">
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </Field>
+          </div>
+          <Select aria-label="Role" value={newRole} onChange={(e) => setNewRole(e.target.value as Role)} className="mb-5 w-auto">
+            {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </Select>
           <Button type="submit" variant="primary" className="mb-5"><UserPlus /> Add</Button>
         </form>
       )}
-      {error && <p className="text-[13px] text-rust">{error}</p>}
+      {notice && <p role="status" className="text-[13px] text-forest-deep">{notice}</p>}
+      {error && <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-[13px] text-rust">{error}</p>}
     </Section>
   );
 }

@@ -1,0 +1,270 @@
+// Player memories: the dialog to add or edit one, and the card that shows one everywhere
+// (places, characters, lore, journal, session, My character).
+import { Lock, MapPin, Pencil, Trash2 } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
+import { useCampaign, useCampaignMutations } from "@/app/data";
+import { useSession } from "@/app/session";
+import { CharacterAvatar, UserNoteMark } from "@/components/campaign";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { canDeleteNote, canEditNote } from "@/domain/access";
+import { epName } from "@/domain/labels";
+import { Note as NoteSchema, type Character, type Note } from "@/domain/schema";
+import { cn, uniqueId } from "@/lib/utils";
+import { EpisodeSelect } from "../location/editors";
+
+const AUTHOR_KEY = "unrooted-kin:author";
+
+/** The character I play, if linked and still in the campaign. */
+export function useMyCharacter(): Character | null {
+  const data = useCampaign();
+  const { characterId } = useSession();
+  return (characterId && data.characters.find((c) => c.id === characterId)) || null;
+}
+
+/** Build a new memory. The database re-stamps author and author character in shared mode. */
+export function newMemory(
+  fields: Pick<Note, "body"> & Partial<Pick<Note, "locationId" | "characterId" | "loreId" | "episodeId" | "private">>,
+  ctx: { takenIds: Iterable<string>; userId: string | null; userEmail: string | null; characterId: string | null },
+): Note {
+  return NoteSchema.parse({
+    id: uniqueId(`note-${Date.now().toString(36)}`, new Set(ctx.takenIds)),
+    origin: "user",
+    authorName: localStorage.getItem(AUTHOR_KEY) || ctx.userEmail || "",
+    authorId: ctx.userId,
+    authorCharacterId: ctx.characterId,
+    locationId: null,
+    characterId: null,
+    loreId: null,
+    episodeId: null,
+    private: false,
+    createdAt: new Date().toISOString(),
+    ...fields,
+    body: fields.body.trim(),
+  });
+}
+
+/** "as Luna" with the avatar; a nudge to pick a character when there isn't one. */
+export function WritingAs({ className }: { className?: string }) {
+  const me = useMyCharacter();
+  const { user, mode } = useSession();
+  if (me)
+    return (
+      <span className={cn("inline-flex items-center gap-1.5 text-[13px] text-ink-soft", className)}>
+        <CharacterAvatar character={me} size={22} /> as <strong className="font-semibold text-ink">{me.name}</strong>
+      </span>
+    );
+  return (
+    <span className={cn("text-[12.5px] text-ink-faint", className)}>
+      {mode === "supabase" ? <>as {user?.email} · </> : null}
+      <Link to="/me" className="font-medium text-forest hover:underline">Pick your character</Link>
+    </span>
+  );
+}
+
+// ── Add / edit ────────────────────────────────────────────────────────────
+export function MemoryDialog({
+  open,
+  onOpenChange,
+  target,
+  note,
+  defaultEpisodeId,
+  defaultPrivate = false,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  /** What a new memory is about. */
+  target?: { locationId?: string; characterId?: string; loreId?: string; label: string };
+  /** Edit this memory instead of adding one. */
+  note?: Note;
+  defaultEpisodeId?: string | null;
+  defaultPrivate?: boolean;
+}) {
+  const data = useCampaign();
+  const { user, mode, characterId } = useSession();
+  const me = useMyCharacter();
+  const m = useCampaignMutations();
+  const [body, setBody] = useState(note?.body ?? "");
+  const [author, setAuthor] = useState(() => localStorage.getItem(AUTHOR_KEY) ?? "");
+  const [episodeId, setEpisodeId] = useState<string | null>(note ? note.episodeId : (defaultEpisodeId ?? null));
+  const [locationId, setLocationId] = useState<string | null>(note ? note.locationId : (target?.locationId ?? null));
+  const [aboutCharacterId, setAboutCharacterId] = useState<string | null>(note ? note.characterId : (target?.characterId ?? null));
+  const [isPrivate, setIsPrivate] = useState(note?.private ?? defaultPrivate);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const askName = mode === "demo" && !me;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      if (askName) localStorage.setItem(AUTHOR_KEY, author);
+      const fields = { body, episodeId, locationId, characterId: aboutCharacterId, private: isPrivate };
+      const record = note
+        ? NoteSchema.parse({ ...note, ...fields, body: body.trim() })
+        : newMemory(
+            { ...fields, loreId: target?.loreId ?? null },
+            { takenIds: data.notes.map((n) => n.id), userId: user?.id ?? null, userEmail: user?.email ?? null, characterId },
+          );
+      await m.upsert("notes", [record], note ? "Saving memory…" : isPrivate ? "Saving private note…" : "Saving memory…");
+      onOpenChange(false);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const places = [...data.locations].sort((a, b) => a.name.localeCompare(b.name));
+  const people = [...data.characters].sort((a, b) => (a.kind === "party" ? 0 : 1) - (b.kind === "party" ? 0 : 1) || a.name.localeCompare(b.name));
+  const title = note ? "Edit memory" : "Add a memory";
+  const description = note ? undefined : target ? `About ${target.label}. Memories are marked as player-added, not part of the original notes.` : "Memories are marked as player-added, not part of the original notes.";
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title={title} description={description}>
+        <form onSubmit={submit} className="space-y-4">
+          {!askName && <WritingAs />}
+          <Field label="What do you remember?">
+            <Textarea value={body} onChange={(e) => setBody(e.target.value)} required autoFocus rows={5} className="font-hand text-[20px] leading-snug" />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Where">
+              <Select value={locationId ?? ""} onChange={(e) => setLocationId(e.target.value || null)}>
+                <option value="">No particular place</option>
+                {places.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </Select>
+            </Field>
+            <Field label="About someone">
+              <Select value={aboutCharacterId ?? ""} onChange={(e) => setAboutCharacterId(e.target.value || null)}>
+                <option value="">No one in particular</option>
+                {people.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+            </Field>
+            <Field label="When" hint="Leave blank if it doesn't belong to one episode">
+              <EpisodeSelect value={episodeId} onChange={setEpisodeId} />
+            </Field>
+            {askName && (
+              <Field label="Your name">
+                <Input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="e.g. Luna's player" />
+              </Field>
+            )}
+          </div>
+          <label className="flex items-start gap-2.5 rounded-lg border border-line bg-card px-3 py-2.5">
+            <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="mt-0.5 accent-[var(--color-forest)]" />
+            <span className="text-[13.5px]">
+              <span className="font-medium">Only me</span>
+              <span className="block text-[12.5px] text-ink-faint">A private note: secrets and theories no one else sees, not even the DM.</span>
+            </span>
+          </label>
+          {error && <p role="alert" className="text-[13px] text-rust">{error}</p>}
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button variant="primary" type="submit" disabled={busy || !body.trim()}>
+              {note ? "Save" : isPrivate ? "Save private note" : "Save memory"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ── Card ──────────────────────────────────────────────────────────────────
+/**
+ * One memory: who wrote it (their character's portrait and name), when, what it's about, and
+ * edit/delete for its author (owners may also remove a shared one).
+ */
+export function MemoryCard({
+  note,
+  hide = [],
+  size = "md",
+  when = "episode",
+}: {
+  note: Note;
+  /** Tags not worth repeating on this page (e.g. the place on that place's panel). */
+  hide?: ("place" | "character")[];
+  size?: "sm" | "md";
+  /** Show the episode, or the time it was written (tonight's notes). */
+  when?: "episode" | "time";
+}) {
+  const data = useCampaign();
+  const { viewer } = useSession();
+  const m = useCampaignMutations();
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const author = note.authorCharacterId ? data.characters.find((c) => c.id === note.authorCharacterId) : undefined;
+  const place = note.locationId && !hide.includes("place") ? data.locations.find((l) => l.id === note.locationId) : undefined;
+  const about = note.characterId && !hide.includes("character") ? data.characters.find((c) => c.id === note.characterId) : undefined;
+  const episode = note.episodeId ? data.episodes.find((e) => e.id === note.episodeId) : undefined;
+  const whenText =
+    when === "time"
+      ? new Date(note.createdAt).toLocaleTimeString(undefined, { timeStyle: "short" })
+      : episode
+        ? epName(episode)
+        : new Date(note.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const canEdit = canEditNote(viewer, note);
+  const canDelete = canDeleteNote(viewer, note);
+
+  return (
+    <li className={cn("list-none rounded-xl border", size === "sm" ? "p-2.5" : "p-3.5", note.private ? "border-plum/40 bg-plum-wash/50" : "border-gold/40 bg-gold-wash/40")}>
+      <div className="flex items-center gap-2">
+        {author ? (
+          <Link to={`/characters/${author.id}`} className="flex min-w-0 items-center gap-1.5 hover:text-forest">
+            <CharacterAvatar character={author} size={size === "sm" ? 22 : 26} />
+            <span className="truncate text-[13px] font-semibold">{author.name}</span>
+          </Link>
+        ) : (
+          <span className="truncate text-[12.5px] text-ink-soft">{note.authorName || "A player"}</span>
+        )}
+        <span className="shrink-0 text-[11.5px] text-ink-faint">· {whenText}</span>
+        <span className="ml-auto shrink-0"><UserNoteMark private={note.private} /></span>
+      </div>
+      <p className={cn("mt-1 font-hand leading-snug whitespace-pre-wrap text-ink", size === "sm" ? "text-[19px]" : "text-[20px]")}>{note.body}</p>
+      {(place || about || canEdit || canDelete) && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+          {place && (
+            <Link to={`/?loc=${place.id}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-forest">
+              <MapPin className="size-3.5" /> {place.name}
+            </Link>
+          )}
+          {about && (
+            <Link to={`/characters/${about.id}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-forest">
+              <CharacterAvatar character={about} size={16} /> {about.name}
+            </Link>
+          )}
+          <span className="ml-auto flex items-center gap-3">
+            {canEdit && (
+              <button className="inline-flex items-center gap-1 text-ink-faint hover:text-forest" onClick={() => setEditing(true)}>
+                <Pencil className="size-3.5" /> Edit
+              </button>
+            )}
+            {canDelete &&
+              (confirming ? (
+                <span className="inline-flex items-center gap-2">
+                  <button className="font-medium text-rust" onClick={() => m.remove("notes", [note.id], "Deleting memory…").catch(() => undefined)}>Delete it</button>
+                  <button className="text-ink-faint" onClick={() => setConfirming(false)}>Keep</button>
+                </span>
+              ) : (
+                <button className="inline-flex items-center gap-1 text-ink-faint hover:text-rust" onClick={() => setConfirming(true)}>
+                  <Trash2 className="size-3.5" /> Delete
+                </button>
+              ))}
+          </span>
+        </div>
+      )}
+      {editing && <MemoryDialog open onOpenChange={setEditing} note={note} />}
+    </li>
+  );
+}
+
+export function PrivateHint() {
+  return (
+    <span className="inline-flex items-center gap-1 text-[12px] text-ink-faint">
+      <Lock className="size-3" /> Only you see private notes
+    </span>
+  );
+}

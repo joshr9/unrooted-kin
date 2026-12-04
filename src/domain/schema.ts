@@ -237,6 +237,8 @@ export const Note = z.object({
   body: z.string().min(1).max(20000),
   authorName: z.string().default(""),
   authorId: z.string().nullable().default(null),
+  /** The character the author plays, stamped by the database when the memory is written. */
+  authorCharacterId: Id.nullable().default(null),
   locationId: Id.nullable().default(null),
   episodeId: Id.nullable().default(null),
   characterId: Id.nullable().default(null),

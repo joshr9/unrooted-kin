@@ -1,21 +1,21 @@
-import { Lock, Map as MapIcon, Send } from "lucide-react";
+import { Check, ClipboardCopy, Lock, Map as MapIcon, Send } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations, useImageUrl } from "@/app/data";
 import { useSession } from "@/app/session";
-import { CharacterAvatar, UserNoteMark } from "@/components/campaign";
+import { CharacterAvatar } from "@/components/campaign";
 import { ThreadStrip } from "@/components/ThreadStrip";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
-import { Note as NoteSchema } from "@/domain/schema";
+import { canSeeNote, isTonight, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
 import { indexEpisodes } from "@/domain/timeline";
-import { cn, uniqueId } from "@/lib/utils";
 import { PageFrame, PreviouslyOn } from "../journal/JournalPage";
+import { MemoryCard, newMemory, WritingAs } from "../memories/memories";
 
 /** One screen for the table: the recap, where we are, and a quick way to jot things down. */
 export function SessionPage() {
   const data = useCampaign();
-  const { user } = useSession();
+  const { user, viewer, canEdit, characterId } = useSession();
   const m = useCampaignMutations();
   const index = useMemo(() => indexEpisodes(data.episodes), [data.episodes]);
   const world = data.maps.find((x) => x.kind === "world");
@@ -31,9 +31,9 @@ export function SessionPage() {
     return null;
   }, [data, index]);
 
-  const today = new Date().toDateString();
+  // Tonight's notes: everything written in the last few hours that I'm allowed to see.
   const tonight = data.notes
-    .filter((n) => new Date(n.createdAt).toDateString() === today)
+    .filter((n) => n.origin === "user" && isTonight(n.createdAt) && canSeeNote(viewer, n))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Threads with the most recent beats.
@@ -55,19 +55,12 @@ export function SessionPage() {
       await m.upsert(
         "notes",
         [
-          NoteSchema.parse({
-            id: uniqueId(`note-${Date.now().toString(36)}`, new Set(data.notes.map((n) => n.id))),
-            origin: "user",
-            body: body.trim(),
-            authorName: localStorage.getItem("unrooted-kin:author") || user?.email || "",
-            authorId: user?.id ?? null,
-            locationId: here?.id ?? null,
-            episodeId: null,
-            private: isPrivate,
-            createdAt: new Date().toISOString(),
-          }),
+          newMemory(
+            { body, locationId: here?.id ?? null, private: isPrivate },
+            { takenIds: data.notes.map((n) => n.id), userId: user?.id ?? null, userEmail: user?.email ?? null, characterId },
+          ),
         ],
-        "Saving…",
+        isPrivate ? "Saving private note…" : "Saving…",
       );
       setBody("");
     } finally {
@@ -104,8 +97,13 @@ export function SessionPage() {
           )}
 
           <section className="rounded-2xl border border-line bg-panel p-5">
-            <h2 className="font-serif text-[22px] font-semibold">Jot it down</h2>
-            <p className="text-[13px] text-ink-soft">Quick memories during play{here ? `, filed under ${here.name}` : ""}. Tidy them up or move them later.</p>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-serif text-[22px] font-semibold">Jot it down</h2>
+              <WritingAs />
+            </div>
+            <p className="text-[13px] text-ink-soft">
+              Quick memories during play{here ? `, filed under ${here.name}` : ""}. Shared with the party unless you tick Only me. Tidy them up later.
+            </p>
             <form onSubmit={jot} className="mt-3 space-y-2">
               <Textarea
                 value={body}
@@ -129,23 +127,14 @@ export function SessionPage() {
             </form>
             {tonight.length > 0 && (
               <ul className="mt-4 space-y-2">
-                {tonight.map((n) => (
-                  <li key={n.id} className={cn("rounded-xl border p-3", n.private ? "border-plum/40 bg-plum-wash/50" : "border-gold/40 bg-gold-wash/40")}>
-                    <div className="flex items-center justify-between gap-2">
-                      <UserNoteMark private={n.private} />
-                      <span className="text-[11.5px] text-ink-faint">
-                        {n.authorName || "A player"} · {new Date(n.createdAt).toLocaleTimeString(undefined, { timeStyle: "short" })}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-hand text-[20px] leading-snug whitespace-pre-wrap">{n.body}</p>
-                  </li>
-                ))}
+                {tonight.map((n) => <MemoryCard key={n.id} note={n} when="time" />)}
               </ul>
             )}
           </section>
         </div>
 
         <aside className="space-y-6">
+          {canEdit && <ForTheWriteUp />}
           <section>
             <h2 className="eyebrow mb-2">The party</h2>
             <div className="flex flex-wrap gap-2">
@@ -174,5 +163,43 @@ export function SessionPage() {
         </aside>
       </div>
     </PageFrame>
+  );
+}
+
+/**
+ * Note-taker view: every player's shared memories from tonight in one list, oldest first, with
+ * a copy button for folding them into the official write-up (Journal → Add episode).
+ */
+function ForTheWriteUp() {
+  const data = useCampaign();
+  const list = tonightsSharedMemories(data.notes);
+  const [copied, setCopied] = useState(false);
+  const text = memoriesAsText(list, {
+    character: (id) => data.characters.find((c) => c.id === id)?.name,
+    place: (id) => data.locations.find((l) => l.id === id)?.name,
+  });
+  async function copy() {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+  return (
+    <section className="rounded-2xl border border-forest/30 bg-forest-wash/40 p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="eyebrow">For the write-up</h2>
+        <span className="text-[12px] text-ink-faint">{list.length} shared tonight</span>
+      </div>
+      {list.length === 0 ? (
+        <p className="mt-2 text-[13px] text-ink-soft">Players' shared memories from tonight collect here, ready to fold into the episode notes.</p>
+      ) : (
+        <>
+          <ul className="mt-2 space-y-2">{list.map((n) => <MemoryCard key={n.id} note={n} when="time" size="sm" />)}</ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" onClick={copy}>{copied ? <Check /> : <ClipboardCopy />} {copied ? "Copied" : "Copy as text"}</Button>
+            <Button size="sm" variant="ghost" asChild><Link to="/journal/new?memories=tonight">Start the episode write-up</Link></Button>
+          </div>
+        </>
+      )}
+    </section>
   );
 }

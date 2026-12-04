@@ -1,12 +1,13 @@
 import { Check, MapPin, Sparkles, User, Wand2 } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
+import { memoriesAsText, tonightsSharedMemories } from "@/domain/access";
 import { parseNotes, suggestSummary, type Mention } from "@/domain/parseNotes";
 import {
   Character as CharacterSchema,
@@ -42,7 +43,15 @@ export function AddEpisodePage() {
   const navigate = useNavigate();
   const nextNumber = Math.max(0, ...data.episodes.map((e) => e.order)) + 1;
 
-  const [text, setText] = useState("");
+  const [params] = useSearchParams();
+  // Tonight's shared player memories, to fold into the official write-up.
+  const memoriesText = memoriesAsText(tonightsSharedMemories(data.notes), {
+    character: (id) => data.characters.find((c) => c.id === id)?.name,
+    place: (id) => data.locations.find((l) => l.id === id)?.name,
+  });
+  const [text, setText] = useState(() =>
+    params.get("memories") === "tonight" && memoriesText ? `\n\nPlayer memories:\n${memoriesText}\n` : "",
+  );
   const [title, setTitle] = useState("");
   const [heading, setHeading] = useState("");
   const [summary, setSummary] = useState<string | null>(null);
@@ -202,6 +211,11 @@ export function AddEpisodePage() {
             <Field label="Heading in your notes" hint="Optional, kept as written"><Input value={heading} onChange={(e) => setHeading(e.target.value)} placeholder={`Episode ${nextNumber}`} /></Field>
           </div>
           <Field label="Session notes">
+            {memoriesText && !text.includes(memoriesText) && (
+              <button type="button" className="mb-2 text-[12.5px] font-medium text-forest hover:underline" onClick={() => setText((t) => `${t.trimEnd()}\n\nPlayer memories:\n${memoriesText}\n`)}>
+                + Add tonight's shared player memories ({tonightsSharedMemories(data.notes).length})
+              </button>
+            )}
             <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={22} className="font-book text-[16px]" placeholder="We wake in New Dark and head to the pond…" autoFocus />
           </Field>
         </div>

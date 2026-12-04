@@ -47,6 +47,7 @@ const router = createBrowserRouter([
       { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
       { path: "/journal/:episodeId", element: page(journal, "EpisodePage") },
       { path: "/party", element: page(() => import("./features/party/PartyPage"), "PartyPage") },
+      { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
       { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
       { path: "/characters", element: page(characters, "CharactersPage") },
       { path: "/characters/:characterId", element: page(characters, "CharacterPage") },

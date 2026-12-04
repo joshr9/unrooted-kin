@@ -1,7 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useCampaign, useCampaignMutations } from "@/app/data";
-import { useSession } from "@/app/session";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
@@ -9,7 +8,6 @@ import {
   Event as EventSchema,
   Location as LocationSchema,
   LocationType,
-  Note as NoteSchema,
   type CampaignEvent,
   type Location,
   type NormPoint,
@@ -173,93 +171,8 @@ export function LocationEditor({
   );
 }
 
-// ── Memory (player note) ──────────────────────────────────────────────────
-export function MemoryDialog({
-  open,
-  onOpenChange,
-  target,
-  defaultEpisodeId,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  target: { locationId?: string; characterId?: string; loreId?: string; label: string };
-  defaultEpisodeId?: string | null;
-}) {
-  const data = useCampaign();
-  const { user, canEdit } = useSession();
-  const m = useCampaignMutations();
-  const [body, setBody] = useState("");
-  const [author, setAuthor] = useState(() => localStorage.getItem("unrooted-kin:author") ?? "");
-  const [episodeId, setEpisodeId] = useState<string | null>(defaultEpisodeId ?? null);
-  // Viewers can only keep private notes; editors choose.
-  const [isPrivate, setIsPrivate] = useState(!canEdit);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      localStorage.setItem("unrooted-kin:author", author);
-      const note = NoteSchema.parse({
-        id: uniqueId(`note-${Date.now().toString(36)}`, new Set(data.notes.map((n) => n.id))),
-        origin: "user",
-        body: body.trim(),
-        authorName: author.trim() || user?.email || "",
-        authorId: user?.id ?? null,
-        locationId: target.locationId ?? null,
-        characterId: target.characterId ?? null,
-        loreId: target.loreId ?? null,
-        episodeId,
-        private: isPrivate,
-        createdAt: new Date().toISOString(),
-      });
-      await m.upsert("notes", [note], isPrivate ? "Saving private note…" : "Saving memory…");
-      setBody("");
-      onOpenChange(false);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Add a memory" description={`About ${target.label}. Memories are marked as player-added, not part of the original notes.`}>
-        <form onSubmit={submit} className="space-y-4">
-          <Field label="What do you remember?">
-            <Textarea value={body} onChange={(e) => setBody(e.target.value)} required autoFocus rows={5} />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="When" hint="Leave blank if it doesn't belong to one episode">
-              <EpisodeSelect value={episodeId} onChange={setEpisodeId} />
-            </Field>
-            <Field label="Your name">
-              <Input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="e.g. Luna's player" />
-            </Field>
-          </div>
-          <label className="flex items-start gap-2.5 rounded-lg border border-line bg-card px-3 py-2.5">
-            <input
-              type="checkbox"
-              checked={isPrivate}
-              disabled={!canEdit}
-              onChange={(e) => setIsPrivate(e.target.checked)}
-              className="mt-0.5 accent-[var(--color-forest)]"
-            />
-            <span className="text-[13.5px]">
-              <span className="font-medium">Only me</span>
-              <span className="block text-[12.5px] text-ink-faint">
-                {canEdit ? "A private note: secrets and theories the rest of the party won't see." : "You have view access, so your notes are private to you."}
-              </span>
-            </span>
-          </label>
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button variant="primary" type="submit" disabled={busy || !body.trim()}>{isPrivate ? "Save private note" : "Save memory"}</Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// Memories live in features/memories; re-exported for existing imports.
+export { MemoryDialog } from "../memories/memories";
 
 // ── Event ─────────────────────────────────────────────────────────────────
 export function EventEditor({

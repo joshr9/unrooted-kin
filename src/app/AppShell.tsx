@@ -1,9 +1,12 @@
-import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, Settings, Shield, Sun, Users } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, Settings, Shield, Sun, UserRound, Users, Link2 } from "lucide-react";
+import { Popover } from "radix-ui";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useAutoSeed, useCampaign, useSaveStatus } from "@/app/data";
 import { useSession } from "@/app/session";
+import { CharacterAvatar } from "@/components/campaign";
 import { Spinner } from "@/components/ui/states";
+import { FirstRunCharacterPrompt, useJoinLink } from "@/features/me/CharacterPicker";
 import { cn } from "@/lib/utils";
 import { GlobalSearch } from "./GlobalSearch";
 import { UndoToast } from "./UndoToast";
@@ -16,15 +19,16 @@ const NAV = [
   { to: "/lore", label: "Lore", icon: Layers },
 ];
 const SECONDARY = [
+  { to: "/me", label: "My character", icon: UserRound },
   { to: "/session", label: "Session mode", icon: ScrollText },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function AppShell() {
   const data = useCampaign();
-  const { mode, user, signOut, role } = useSession();
+  const { mode } = useSession();
   const loc = useLocation();
-  useAutoSeed();
+  const seed = useAutoSeed();
   const keepSearch = (to: string) => (to === "/" ? { pathname: "/", search: loc.pathname === "/" ? loc.search : "" } : to);
 
   return (
@@ -55,21 +59,34 @@ export function AppShell() {
           <NavLink to="/settings" aria-label="Settings" className="rounded-lg p-1.5 text-ink-soft hover:bg-black/5 md:hidden">
             <Settings className="size-5" />
           </NavLink>
-          {mode === "demo" ? (
+          {mode === "demo" && (
             <span
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/50 bg-gold-wash px-2 py-1 text-[12px] font-medium text-gold-ink sm:px-2.5"
               title="Edits are saved in this browser only. Nothing is shared with the party until Supabase is configured."
             >
               <HardDrive className="size-3.5" /> <span className="sm:hidden">Demo</span><span className="hidden sm:inline">Demo · this browser only</span>
             </span>
-          ) : (
-            <span className="hidden items-center gap-2 text-[12px] text-ink-soft lg:inline-flex" title={user?.email ?? ""}>
-              <span className="rounded-full bg-forest-wash px-2 py-0.5 font-medium text-forest-deep capitalize">{role}</span>
-              <button onClick={signOut} aria-label="Sign out" className="rounded p-1 hover:bg-black/5"><LogOut className="size-4" /></button>
-            </span>
           )}
+          <UserMenu />
         </div>
       </header>
+      {seed.state === "running" && (
+        <p role="status" className="flex items-center justify-center gap-2 border-b border-line bg-gold-wash px-4 py-1.5 text-[13px] text-gold-ink">
+          <Spinner className="size-3.5" /> Loading Episodes 1–54 and the atlas from the source notes… keep this tab open for a moment.
+        </p>
+      )}
+      {seed.state === "done" && (
+        <p role="status" className="flex flex-wrap items-center justify-center gap-x-3 border-b border-line bg-forest-wash px-4 py-1.5 text-[13px] text-forest-deep">
+          The atlas is ready: Episodes 1–54 are in. Next, invite the Kin:
+          <NavLink to="/settings" className="font-semibold underline">Settings → Party members → join link</NavLink>
+        </p>
+      )}
+      {seed.state === "error" && (
+        <p role="alert" className="border-b border-line bg-rust-wash px-4 py-1.5 text-center text-[13px] text-rust">
+          Loading the source notes didn't finish: {seed.error}. Try Settings → Source notes → Import.
+        </p>
+      )}
+      <FirstRunCharacterPrompt />
 
       <div className="flex min-h-0 flex-1">
         <nav aria-label="Main" className="parchment hidden w-[168px] shrink-0 flex-col gap-1 border-r border-line bg-panel p-2.5 md:flex">
@@ -153,11 +170,102 @@ function crumbs(path: string, data: ReturnType<typeof useCampaign>): { label: st
       return [{ label: "Party" }];
     case "session":
       return [{ label: "Session" }];
+    case "me":
+      return [{ label: "My character" }];
     case "settings":
       return [{ label: "Settings" }];
     default:
       return [];
   }
+}
+
+/** Who's signed in: their character (or initials), email and role, with My character and sign-out. */
+function UserMenu() {
+  const { mode, user, role, signOut, campaignName, setCampaign } = useSession();
+  const data = useCampaign();
+  const me = useMyCharacterInShell(data);
+  const label = me?.name ?? user?.email ?? "You";
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-card py-0.5 pr-0.5 pl-0.5 hover:border-forest sm:pr-2.5"
+        aria-label={mode === "supabase" ? `Signed in as ${label}` : `Account menu (${label})`}
+        title={user?.email ?? undefined}
+      >
+        {me ? (
+          <CharacterAvatar character={me} size={28} />
+        ) : (
+          <span className="inline-flex size-7 items-center justify-center rounded-full bg-forest-wash text-[12px] font-semibold text-forest-deep uppercase">
+            {(user?.email ?? "?").slice(0, 1)}
+          </span>
+        )}
+        <span className="hidden max-w-[16ch] truncate text-[13px] font-medium sm:inline">{me ? me.name.split(" ")[0] : (user?.email?.split("@")[0] ?? "You")}</span>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content align="end" sideOffset={8} className="z-[900] w-[260px] rounded-xl border border-line bg-panel p-1.5 text-[13.5px] shadow-float">
+          <div className="px-2.5 py-2">
+            {mode === "supabase" ? (
+              <>
+                <p className="text-[11.5px] text-ink-faint">Signed in as</p>
+                <p className="truncate font-medium">{user?.email}</p>
+                <p className="mt-1 text-[12px] text-ink-soft">
+                  <span className="rounded-full bg-forest-wash px-2 py-0.5 font-medium text-forest-deep">{ROLE_LABEL[role]}</span>
+                  {campaignName && <span className="ml-1.5">in {campaignName}</span>}
+                </p>
+              </>
+            ) : (
+              <p className="text-[12.5px] text-ink-soft">Demo mode: nobody is signed in and everything stays in this browser.</p>
+            )}
+          </div>
+          <div className="my-1 h-px bg-line" />
+          <Popover.Close asChild>
+            <NavLink to="/me" className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
+              <UserRound className="size-4" /> {me ? `My character · ${me.name.split(" ")[0]}` : "Pick my character"}
+            </NavLink>
+          </Popover.Close>
+          {mode === "supabase" && (
+            <>
+              <Popover.Close asChild>
+                <button onClick={() => setCampaign(null)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]">
+                  <Layers className="size-4" /> Switch campaign
+                </button>
+              </Popover.Close>
+              {role === "owner" && <CopyJoinLink />}
+              <button onClick={signOut} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-rust hover:bg-rust-wash">
+                <LogOut className="size-4" /> Sign out
+              </button>
+            </>
+          )}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+/** DM: copy the party's join link from the header menu. */
+function CopyJoinLink() {
+  const link = useJoinLink();
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      disabled={!link.url}
+      onClick={async () => {
+        await navigator.clipboard.writeText(link.url!);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }}
+      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]"
+    >
+      {copied ? <Check className="size-4 text-forest" /> : <Link2 className="size-4" />} {copied ? "Join link copied" : "Copy the party's join link"}
+    </button>
+  );
+}
+
+const ROLE_LABEL = { owner: "DM", editor: "Note taker", viewer: "Player" } as const;
+
+function useMyCharacterInShell(data: ReturnType<typeof useCampaign>) {
+  const { characterId } = useSession();
+  return characterId ? data.characters.find((c) => c.id === characterId) : undefined;
 }
 
 const THEME_KEY = "unrooted-kin:theme";

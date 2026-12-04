@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { describe, inverse, mergeChanges, type Activity, type Change } from "@/domain/activity";
+import { canWrite, isShareableChange } from "@/domain/access";
 import { CampaignData, keyOf, type CollectionKey } from "@/domain/schema";
 import { planSeed } from "@/domain/seedMerge";
 import { applyRemovals, applyUpserts } from "@/persistence/demoRepository";
@@ -66,7 +67,7 @@ const newId = () => `act-${Date.now().toString(36)}-${Math.random().toString(36)
  * the cache is rolled back and the error surfaced in the save indicator.
  */
 export function useCampaignMutations() {
-  const { repo, campaignId, canEdit, mode, user } = useSession();
+  const { repo, campaignId, mode, user, viewer } = useSession();
   const qc = useQueryClient();
   const save = useContext(SaveCtx)!;
   const key = campaignKey(campaignId);
@@ -74,9 +75,12 @@ export function useCampaignMutations() {
 
   const record = useCallback(
     async (a: Activity) => {
+      // The undo toast gets everything; the shared history never sees private notes.
       save.setLast(a);
+      const shared = a.changes.filter(isShareableChange);
+      if (!shared.length) return;
       try {
-        await repo.recordActivity(campaignId!, a);
+        await repo.recordActivity(campaignId!, { ...a, changes: shared });
         await qc.invalidateQueries({ queryKey: historyKey(campaignId) });
       } catch (e) {
         console.warn("Could not record history", e);
@@ -92,9 +96,13 @@ export function useCampaignMutations() {
       persist: () => Promise<void>,
       label: string,
       changesOf?: (prev: CampaignData) => Change[],
-      opts: { privateOnly?: boolean } = {},
+      allowed = true,
     ) => {
-      if (!canEdit && !opts.privateOnly) throw new Error("You have view-only access to this campaign.");
+      if (!allowed) {
+        const message = "You can't change that: players can add and edit their own memories only.";
+        save.set({ state: "error", message });
+        throw new Error(message);
+      }
       const prev = qc.getQueryData<CampaignData>(key);
       const changes = prev && changesOf ? changesOf(prev) : [];
       if (prev) qc.setQueryData(key, optimistic(prev));
@@ -115,24 +123,27 @@ export function useCampaignMutations() {
       else await record({ id: newId(), at: new Date().toISOString(), actor: actor(), label: describe(changes), changes });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [qc, campaignId, canEdit, mode, save.set, record],
+    [qc, campaignId, mode, save.set, record],
   );
 
   const before = (prev: CampaignData, k: CollectionKey, id: string) =>
     ((prev[k] as Record<string, unknown>[]).find((r) => keyOf(k, r) === id) ?? null) as Record<string, unknown> | null;
+
+  const existingNote = (id: string) => qc.getQueryData<CampaignData>(key)?.notes.find((n) => n.id === id);
+  const allowed = (k: CollectionKey, records: Record<string, unknown>[], op: "upsert" | "remove") =>
+    canWrite(viewer, k, records as never, existingNote, op);
 
   return useMemo(
     () => ({
       upsert: <K extends CollectionKey>(k: K, records: CampaignData[K], label = "Saving…") => {
         const stamp = new Date().toISOString();
         const stamped = (records as Record<string, unknown>[]).map((r) => ({ ...r, updatedAt: stamp }));
-        const onlyPrivateNotes = k === "notes" && stamped.every((r) => (r as Record<string, unknown>).private === true);
         return run(
           (d) => applyUpserts(d, { [k]: stamped }),
           () => repo.upsert(campaignId!, k, stamped as CampaignData[K]),
           label,
           (prev) => stamped.map((r) => ({ collection: k, key: keyOf(k, r), before: before(prev, k, keyOf(k, r)), after: r })),
-          { privateOnly: onlyPrivateNotes },
+          allowed(k, stamped, "upsert"),
         );
       },
       remove: (k: CollectionKey, ids: string[], label = "Deleting…") => {
@@ -143,11 +154,7 @@ export function useCampaignMutations() {
           () => repo.remove(campaignId!, k, ids),
           label,
           (prev) => ids.map((id) => ({ collection: k, key: id, before: before(prev, k, id), after: null })).filter((c) => c.before),
-          {
-            privateOnly:
-              k === "notes" &&
-              ids.every((id) => (qc.getQueryData<CampaignData>(key)?.notes.find((n) => n.id === id) as { private?: boolean } | undefined)?.private === true),
-          },
+          allowed(k, ids.map((id) => ({ id })), "remove"),
         );
       },
       /** Several saves that should undo together (e.g. an episode with its route and events). */
@@ -181,6 +188,9 @@ export function useCampaignMutations() {
         const ups = (Object.entries(upserts) as [CollectionKey, Record<string, unknown>[]][]).sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0]));
         const rms = (Object.entries(removals) as [CollectionKey, string[]][]).sort((x, y) => order.indexOf(y[0]) - order.indexOf(x[0]));
         save.group.current = null;
+        const undoAllowed =
+          (Object.entries(upserts) as [CollectionKey, Record<string, unknown>[]][]).every(([k, recs]) => allowed(k, recs, "upsert")) &&
+          (Object.entries(removals) as [CollectionKey, string[]][]).every(([k, ids]) => allowed(k, ids.map((id) => ({ id })), "remove"));
         await run(
           (d) => applyRemovals(applyUpserts(d, upserts), removals),
           async () => {
@@ -188,6 +198,8 @@ export function useCampaignMutations() {
             for (const [k, recs] of ups) if (recs.length) await repo.upsert(campaignId!, k, recs as never);
           },
           "Undoing…",
+          undefined,
+          undoAllowed,
         );
         if (changes.length) await record({ id: newId(), at: new Date().toISOString(), actor: actor(), label: `Undid: ${a.label}`, changes, undoes: a.id });
       },
@@ -196,6 +208,8 @@ export function useCampaignMutations() {
           () => CampaignData.parse({ ...data, campaign: { ...data.campaign, id: campaignId! } }),
           () => repo.replaceAll(campaignId!, data),
           "Replacing campaign data…",
+          undefined,
+          viewer.role !== "viewer",
         ),
       /** Idempotent import of the source notes. Returns the plan that was applied. */
       importSourceNotes: async () => {
@@ -213,31 +227,47 @@ export function useCampaignMutations() {
             for (const [k, ids] of Object.entries(plan.removals) as [CollectionKey, string[]][]) await repo.remove(campaignId!, k, ids);
           },
           "Importing source notes…",
+          undefined,
+          viewer.role !== "viewer",
         );
         return plan;
       },
       refresh: () => qc.invalidateQueries({ queryKey: key }),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [run, repo, campaignId, qc],
+    [run, repo, campaignId, qc, viewer],
   );
 }
 
 /**
  * A shared (Supabase) campaign starts empty. The first editor to open it loads the source notes,
- * the same seed demo mode starts from, so the shared atlas matches the local one.
+ * the same seed demo mode starts from, so the shared atlas matches the local one. The database
+ * hands the job to exactly one caller (claim_source_import), so two tabs or two editors opening
+ * a new campaign at once can't both run it.
  */
 export function useAutoSeed() {
-  const { mode, canEdit, campaignId: id } = useSession();
+  const { mode, canEdit, campaignId: id, supabaseRepo } = useSession();
   const data = useCampaign();
   const m = useCampaignMutations();
   const tried = useRef<string | null>(null);
+  const [state, setState] = useState<"idle" | "running" | "done" | "error">("idle");
+  const [error, setError] = useState<string | null>(null);
   const empty = data.episodes.length === 0;
   useEffect(() => {
-    if (mode !== "supabase" || !canEdit || !empty || !id || tried.current === id) return;
+    if (mode !== "supabase" || !canEdit || !empty || !id || !supabaseRepo || tried.current === id) return;
     tried.current = id;
-    m.importSourceNotes().catch((e) => console.error("Loading source notes failed", e));
-  }, [mode, canEdit, empty, id, m]);
+    (async () => {
+      if (!(await supabaseRepo.claimSourceImport(id))) return;
+      setState("running");
+      await m.importSourceNotes();
+      setState("done");
+    })().catch((e) => {
+      console.error("Loading source notes failed", e);
+      setError(e instanceof Error ? e.message : String(e));
+      setState("error");
+    });
+  }, [mode, canEdit, empty, id, m, supabaseRepo]);
+  return { state, error };
 }
 
 export function useImageUrl(path: string | null | undefined) {

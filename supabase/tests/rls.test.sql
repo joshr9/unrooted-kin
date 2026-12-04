@@ -153,13 +153,10 @@ insert into public.notes (campaign_id, id, data)
 do $$ begin
   if exists (select 1 from public.notes where id = 'secret') then raise exception 'viewer sees owner private note'; end if;
   if not exists (select 1 from public.notes where id = 'viewer-secret') then raise exception 'viewer cannot see own private note'; end if;
-  begin
-    insert into public.notes (campaign_id, id, data)
-      select campaign, 'viewer-shared', '{"id":"viewer-shared","body":"shared?"}' from ctx;
-    raise exception 'viewer added a shared note';
-  exception when insufficient_privilege then null;
-  end;
 end $$;
+-- Since the players migration, viewers (players) may share memories too.
+insert into public.notes (campaign_id, id, data)
+  select campaign, 'viewer-shared', '{"id":"viewer-shared","body":"shared"}' from ctx;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 do $$ begin
   if not exists (select 1 from public.notes where id = 'secret') then raise exception 'author cannot see own private note'; end if;

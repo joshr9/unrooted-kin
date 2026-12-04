@@ -23,7 +23,8 @@ the browser build works either way). If `npm install` fails with `Cannot read pr
 | --- | --- |
 | `npm run dev` | Dev server |
 | `npm run build` | Type-check (`tsc -b`, strict) + production build |
-| `npm test` | Unit tests (coordinates, timeline filtering, history, undo, import/export, notes parsing, seed) |
+| `npm test` | Unit tests (coordinates, timeline filtering, history, undo, import/export, notes parsing, seed, access rules, sign-in errors) |
+| `npm run test:rls` | Database access tests against a throwaway local Postgres (see *Access control*) |
 | `npm run import:notes` | Re-split `content/source/*` into `src/data/seed/episodes.generated.json` |
 
 ## The Dirge map
@@ -72,13 +73,21 @@ event at each place from its first mention. Any episode can be edited or deleted
   episode (type "31" for Episode 31) and runs actions: add an episode, session mode, show the
   journey, switch theme.
 - **Session mode** (side menu) is for the table: "Previously on…", where the Kin are, a quick
-  "jot it down" box for memories during play, and the story threads moving most recently.
+  "jot it down" box ("as Luna", shared unless you tick *Only me*, filed under where the Kin are
+  now), tonight's notes with each author's character, and the story threads moving most recently.
+  The note taker also sees **For the write-up**: every player's shared memories from tonight in
+  one list, with *Copy as text* and *Start the episode write-up* (which pre-fills Add episode).
+- **My character** (side menu, or the avatar menu at the top right) shows who you play: portrait,
+  key moments, bonds and threads, every memory you've written (shared and private) with edit and
+  delete, and a quick note box that's private by default. You claim your character when you first
+  join; it can be changed there or in Settings.
 - **Undo:** every change shows a toast with **Undo** for a few seconds. **Settings → Change
   history** lists every change with who made it, and **Restore** puts any of them back. Restores
   are recorded too. Adding or deleting an episode counts as one change.
-- **Private notes:** tick "Only me" when adding a memory. Only you see it, and the database
-  enforces this once the atlas is shared. Viewers can keep private notes; shared memories need
-  an editor.
+- **Memories** carry their author's character (portrait and name). A memory can be about a place,
+  a person and a lore entry at once. Its author can edit or delete it; nobody else can.
+- **Private notes:** tick "Only me" when adding a memory. Only you see it, not other players and
+  not the DM, and the database enforces this. Private notes never go into the change history.
 - **Map legend:** the ? button on the map explains the marker colours and icons, the gold stop
   numbers, the journey lines, and each tool.
 
@@ -103,38 +112,94 @@ remembered in each browser.
 ## Shared mode (Supabase)
 
 1. Create a Supabase project.
-2. Apply the migrations in `supabase/migrations/` (in order) with
-   `supabase db push`, or paste it into the SQL editor. It creates the tables, row-level
-   security policies, RPCs, and a private `campaign-assets` storage bucket with policies.
-3. Authentication → URL configuration: add your site URL (e.g. `http://localhost:5173`) as a redirect URL.
-   Email magic links are used for sign-in.
-4. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-   **Only the anon key.** Never put the service-role key in any `VITE_` variable; those are
-   bundled into the browser.
-5. `npm run dev`, sign in and create the campaign. The first time an owner or editor opens an empty campaign, the source notes load automatically (Settings → **Re-import source notes** refreshes them later).
-6. Have each player sign in once, then add them under Settings → Party members.
+2. Apply the migrations in `supabase/migrations/` in order (`supabase db push`, or paste each
+   into the SQL editor). They create the tables, row-level security, RPCs and a private
+   `campaign-assets` storage bucket.
+3. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` (also set both in Vercel). **Only the anon key.** Never put the
+   service-role key in any `VITE_` variable; those are bundled into the browser.
+4. Set up login (below), then sign in, create the campaign, and add the players.
+
+### Login setup
+
+Sign-in is by email magic link. The link returns to whatever address the sign-in page was
+opened on (`emailRedirectTo` is the page's origin), and Supabase only allows addresses on its list.
+
+**Supabase → Authentication → URL Configuration**
+
+- **Site URL:** `https://unrootedkin.com` (used when a link's return address isn't allowed).
+- **Redirect URLs:**
+  - `https://unrootedkin.com/**`
+  - `https://www.unrootedkin.com/**` (only if www serves the app rather than redirecting)
+  - `http://localhost:5173/**` (local development)
+  - `https://*-<your-vercel-team>.vercel.app/**` (optional: Vercel preview deployments)
+
+**Email: use a real provider.** Supabase's built-in email only delivers to members of your
+Supabase organization's team and only a few per hour, so players get "Email address not
+authorized" or nothing. Set up custom SMTP before inviting players, for example with Resend:
+
+1. resend.com → Domains → Add `unrootedkin.com`. Add the DNS records it lists (MX and TXT on
+   `send`, the `resend._domainkey` TXT) in Namecheap → Advanced DNS, then click Verify.
+2. Resend → API Keys → create one with *Sending access*.
+3. Supabase → Authentication → Emails → SMTP Settings → enable custom SMTP: host
+   `smtp.resend.com`, port `465`, username `resend`, password = the API key, sender
+   `atlas@unrootedkin.com`, sender name `Unrooted Kin`.
+4. Supabase → Authentication → Rate Limits: custom SMTP starts at 30 emails/hour, plenty for a
+   party.
+
+Links work once, for an hour, in any browser (the implicit flow, so opening the email on a
+phone works). An expired or already-used link brings you back to the sign-in page with an
+explanation. Some email apps scan links and use them up; just request another.
+
+### First run
+
+1. **The DM** signs in, keeps "Unrooted Kin" / "Dirge" and clicks **Create**. The DM is the
+   campaign's owner, with full edit access. Episodes 1–54 and the atlas load on their own; the
+   database hands that import to exactly one caller, so it can't run twice (Settings →
+   **Re-import source notes** refreshes it later).
+2. The DM copies the **join link** (avatar menu → *Copy the party's join link*, or Settings →
+   Party members) and shares it with the party: `https://unrootedkin.com/join/<code>`.
+3. **Each player** opens the link, signs in with their email and **claims their character** from
+   the Kin. Claimed characters are greyed out for everyone else. That's it: they're in as a player.
+4. The note taker opens the same link and picks *I don't play one of the Kin*; the DM then sets
+   their role to **Note taker** in Settings → Party members.
+
+Only people with the link can join, and only the Kin (party characters) can be claimed. If the
+link gets around, *Make a new one* retires it; everyone already in stays in. The DM can still add
+someone who has signed in by email, and can change anyone's character link.
 
 ### Access control
 
-| Role | Read | Edit content, upload images | Manage members |
-| --- | --- | --- | --- |
-| owner | ✓ | ✓ | ✓ |
-| editor | ✓ | ✓ | — |
-| viewer | ✓ | — | — |
-| not a member | — | — | — |
+| Role (shown as) | Read | Own memories (shared or private) | Episodes, places, characters, lore, images | Members and character links |
+| --- | --- | --- | --- | --- |
+| owner (DM) | ✓ | ✓ | ✓ | ✓ (and the join link) |
+| editor (Note taker) | ✓ | ✓ | ✓ | own link only |
+| viewer (Player) | ✓ | ✓ | — | own link only |
+| not a member | — | — | — | — |
 
 These rules are enforced in Postgres (RLS on every table, storage policies keyed on the
 `<campaign_id>/…` path prefix), not just by hiding buttons. Other guarantees:
 
-- A campaign always keeps at least one owner.
-- Notes are stamped with their real author.
-- Visits and history entries can't point at missing places or episodes.
+- Memories belong to their author: only the author edits or deletes one; owners may also remove
+  a shared one. A private memory is visible to its author only.
+- Authorship is stamped by the database: the author and the character they play can't be forged
+  or changed later.
+- Each player plays one character per campaign, and two players can't claim the same one.
+  Players can only claim (or switch to) one of the Kin; joining needs the current join code,
+  which only the DM can read or replace.
+- Private notes never enter the change history (every member can read it).
+- A campaign always keeps at least one owner. Visits and history entries can't point at missing
+  places or episodes.
 
-`supabase/tests/rls.test.sql` checks all of this. It runs in a rolled-back transaction:
+`supabase/tests/rls.test.sql`, `players.test.sql` and `join.test.sql` check all of this. Each runs in
+a rolled-back transaction. Run them against a throwaway local Postgres (needs `initdb`/`psql`,
+e.g. `brew install postgresql@16`; no Docker or Supabase CLI):
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls.test.sql
+npm run test:rls
 ```
+
+or against a database you control: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/players.test.sql`.
 
 ## How the data is organized
 

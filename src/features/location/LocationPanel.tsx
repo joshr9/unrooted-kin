@@ -26,6 +26,7 @@ import { readImageSize } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import { locationContent } from "./content";
 import { EpisodeSelect, EventEditor, LocationEditor, MemoryDialog } from "./editors";
+import { MemoryCard } from "../memories/memories";
 import { epName } from "@/domain/labels";
 
 export function LocationPanel({
@@ -89,22 +90,8 @@ export function LocationPanel({
     setVisitEp(null);
   }
 
-  const memory = (n: Note) => (
-    <li key={n.id} className={cn("rounded-xl border p-3.5", n.private ? "border-plum/40 bg-plum-wash/50" : "border-gold/40 bg-gold-wash/40")}>
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <UserNoteMark private={n.private} />
-        <span className="text-[11.5px] text-ink-faint">
-          {n.authorName || "A player"} · {n.episodeId ? epName(atlas.episodesById.get(n.episodeId)) : "no episode"}
-        </span>
-      </div>
-      <p className="font-hand text-[20px] leading-snug whitespace-pre-wrap text-ink">{n.body}</p>
-      {canEdit && (
-        <button className="mt-1 text-[12px] text-ink-faint hover:text-rust" onClick={() => m.remove("notes", [n.id])}>
-          Remove
-        </button>
-      )}
-    </li>
-  );
+  const memory = (n: Note) => <MemoryCard key={n.id} note={n} hide={["place"]} />;
+
 
   return (
     <div className="flex h-full flex-col">

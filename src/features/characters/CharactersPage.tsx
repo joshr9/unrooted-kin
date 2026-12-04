@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useCampaign, useCampaignMutations, useUpload } from "@/app/data";
 import { useSession } from "@/app/session";
-import { CertaintyBadge, CharacterAvatar, EpisodeTag, SourceLink, UserNoteMark } from "@/components/campaign";
+import { CertaintyBadge, CharacterAvatar, EpisodeTag, SourceLink } from "@/components/campaign";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -14,7 +14,7 @@ import { indexEpisodes } from "@/domain/timeline";
 import { matches, uniqueId } from "@/lib/utils";
 import { EpisodeSelect, MemoryDialog } from "../location/editors";
 import { PageFrame } from "../journal/JournalPage";
-import { epName } from "@/domain/labels";
+import { MemoryCard } from "../memories/memories";
 
 const KIND_LABEL: Record<Character["kind"], string> = { party: "The Kin", npc: "People", deity: "Gods & powers", creature: "Creatures & companions" };
 
@@ -138,7 +138,7 @@ export function CharacterPage() {
           )}
           <div className="mt-3 flex gap-2">
             {canEdit && <Button size="sm" onClick={() => setEditing(true)}><Pencil /> Edit</Button>}
-            {canEdit && <Button size="sm" variant="subtle" onClick={() => setMemory(true)}><Plus /> Add a memory</Button>}
+            <Button size="sm" variant="subtle" onClick={() => setMemory(true)}><Plus /> Add a memory</Button>
           </div>
         </div>
       </div>
@@ -196,12 +196,7 @@ export function CharacterPage() {
               <h2 className="mb-3 font-serif text-[26px] font-semibold">Notes</h2>
               {c.notes && <p className="mb-3 text-[14px] text-ink-soft">{c.notes}</p>}
               <ul className="space-y-2">
-                {notes.map((n) => (
-                  <li key={n.id} className="rounded-xl border border-gold/40 bg-gold-wash/40 p-3 text-[13.5px]">
-                    <UserNoteMark private={n.private} /> <span className="text-[12px] text-ink-faint">{n.authorName} · {n.episodeId ? epName(episode(n.episodeId)) : "no episode"}</span>
-                    <p className="mt-1 font-hand text-[20px] leading-snug whitespace-pre-wrap">{n.body}</p>
-                  </li>
-                ))}
+                {notes.map((n) => <MemoryCard key={n.id} note={n} hide={["character"]} />)}
               </ul>
             </section>
           )}

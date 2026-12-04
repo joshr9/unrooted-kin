@@ -2,10 +2,10 @@
 // decide who may read (members) and who may write (owners/editors). The full validated
 // record lives in `data`; key relations are mirrored into columns by the database.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { get, set } from "idb-keyval";
+import { del, get, keys, set } from "idb-keyval";
 import type { Activity } from "@/domain/activity";
 import { CampaignData, COLLECTIONS, keyOf, type CollectionKey } from "@/domain/schema";
-import type { AssetKind, CampaignRepository, CampaignSummary } from "./repository";
+import type { AssetKind, CampaignRepository, CampaignSummary, JoinPreview, Member } from "./repository";
 import { ASSET_BUCKET } from "./supabase";
 
 export const TABLES: Record<CollectionKey, string> = {
@@ -137,6 +137,13 @@ export class SupabaseRepository implements CampaignRepository {
 
   async remove(campaignId: string, key: CollectionKey, ids: string[]) {
     if (!ids.length) return;
+    // Notes are never imported from the source, so they need no tombstone (and players, who
+    // may delete their own notes, can't write tombstones).
+    if (key === "notes") {
+      const { error } = await this.db.from(TABLES.notes).delete().eq("campaign_id", campaignId).in("id", ids);
+      this.fail("Deleting notes", error);
+      return;
+    }
     const { error: tombError } = await this.db
       .from("deleted_records")
       .upsert(ids.map((id) => ({ campaign_id: campaignId, collection: key, record_id: id })), {
@@ -223,20 +230,84 @@ export class SupabaseRepository implements CampaignRepository {
     }));
   }
 
-  // ── Membership (owners) ───────────────────────────────────────────────────
-  async listMembers(campaignId: string) {
+  // ── Membership ────────────────────────────────────────────────────────────
+  /** My role and character in a campaign; null if I'm not (or no longer) a member. */
+  async myMembership(campaignId: string, userId: string): Promise<{ role: CampaignSummary["role"]; characterId: string | null } | null> {
     const { data, error } = await this.db
       .from("campaign_members")
-      .select("user_id, role, email, display_name")
+      .select("role, character_id")
+      .eq("campaign_id", campaignId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    this.fail("Loading your membership", error);
+    return data ? { role: data.role as CampaignSummary["role"], characterId: (data.character_id as string | null) ?? null } : null;
+  }
+
+  async listMembers(campaignId: string): Promise<Member[]> {
+    const { data, error } = await this.db
+      .from("campaign_members")
+      .select("user_id, role, email, display_name, character_id")
       .eq("campaign_id", campaignId)
       .order("created_at");
     this.fail("Loading members", error);
-    return (data ?? []) as { user_id: string; role: CampaignSummary["role"]; email: string | null; display_name: string | null }[];
+    return (data ?? []) as Member[];
   }
 
   async addMember(campaignId: string, email: string, role: CampaignSummary["role"]) {
     const { error } = await this.db.rpc("add_campaign_member", { p_campaign_id: campaignId, p_email: email, p_role: role });
     this.fail("Adding member", error);
+  }
+
+  /** Members link themselves; owners link anyone. Checked again by the database. */
+  async setMemberCharacter(campaignId: string, userId: string, characterId: string | null) {
+    const { error } = await this.db.rpc("set_member_character", {
+      p_campaign_id: campaignId,
+      p_user_id: userId,
+      p_character_id: characterId,
+    });
+    this.fail("Linking character", error);
+  }
+
+  /**
+   * First-run import guard: true for exactly one editor of an empty campaign. If the database
+   * doesn't have the function yet (migration not applied), fall back to importing.
+   */
+  async claimSourceImport(campaignId: string): Promise<boolean> {
+    const { data, error } = await this.db.rpc("claim_source_import", { p_campaign_id: campaignId });
+    if (error) {
+      if (error.code === "PGRST202" || /could not find the function/i.test(error.message)) return true;
+      throw new Error(`Starting the notes import: ${error.message}`);
+    }
+    return data === true;
+  }
+
+  // ── Joining by claiming one of the Kin ────────────────────────────────────
+  /** What a join link opens: the campaign and which of the Kin are free. Throws on a bad code. */
+  async joinPreview(code: string): Promise<JoinPreview> {
+    const { data, error } = await this.db.rpc("join_preview", { p_code: code });
+    this.fail("Opening the join link", error);
+    return data as JoinPreview;
+  }
+
+  /** Claim a character (or null to join without one). Returns the campaign id. */
+  async claimCharacter(code: string, characterId: string | null): Promise<string> {
+    const { data, error } = await this.db.rpc("claim_character", { p_code: code, p_character_id: characterId });
+    this.fail("Claiming your character", error);
+    return data as string;
+  }
+
+  /** DM only: the campaign's join code (created on first use). */
+  async joinCode(campaignId: string): Promise<string> {
+    const { data, error } = await this.db.rpc("campaign_join_code", { p_campaign_id: campaignId });
+    this.fail("Loading the join link", error);
+    return data as string;
+  }
+
+  /** DM only: retire the current link and make a new one. */
+  async resetJoinCode(campaignId: string): Promise<string> {
+    const { data, error } = await this.db.rpc("reset_join_code", { p_campaign_id: campaignId });
+    this.fail("Making a new join link", error);
+    return data as string;
   }
 
   async setMemberRole(campaignId: string, userId: string, role: CampaignSummary["role"]) {
@@ -251,5 +322,10 @@ export class SupabaseRepository implements CampaignRepository {
   async removeMember(campaignId: string, userId: string) {
     const { error } = await this.db.from("campaign_members").delete().eq("campaign_id", campaignId).eq("user_id", userId);
     this.fail("Removing member", error);
+  }
+
+  /** Forget this device's offline copies (on sign-out: they can hold private notes). */
+  async clearOfflineCopies() {
+    for (const k of await keys()) if (typeof k === "string" && k.startsWith("offline:")) await del(k);
   }
 }

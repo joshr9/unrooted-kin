@@ -8,12 +8,13 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Textarea } from "@/components/ui/input";
 import { Episode as EpisodeSchema } from "@/domain/schema";
 import { useSession } from "@/app/session";
-import { CertaintyBadge, CharacterAvatar, EpisodeTag, UserNoteMark } from "@/components/campaign";
+import { CertaintyBadge, CharacterAvatar, EpisodeTag } from "@/components/campaign";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
 import { cn, matches } from "@/lib/utils";
 import { parseNotes } from "@/domain/parseNotes";
+import { MemoryCard } from "../memories/memories";
 import { epName } from "@/domain/labels";
 
 export function PageFrame({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
@@ -364,12 +365,7 @@ export function EpisodePage() {
             <section>
               <h3 className="eyebrow mb-2">Memories</h3>
               <ul className="space-y-2">
-                {notes.map((n) => (
-                  <li key={n.id} className="rounded-lg border border-gold/40 bg-gold-wash/40 p-2.5 text-[13px]">
-                    <UserNoteMark private={n.private} /> <span className="text-ink-faint">{n.authorName}</span>
-                    <p className="mt-1 font-hand text-[19px] leading-snug whitespace-pre-wrap">{n.body}</p>
-                  </li>
-                ))}
+                {notes.map((n) => <MemoryCard key={n.id} note={n} size="sm" />)}
               </ul>
             </section>
           )}

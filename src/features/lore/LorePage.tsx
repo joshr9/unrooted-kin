@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
-import { CertaintyBadge, CharacterAvatar, EpisodeTag, SourceLink, UserNoteMark } from "@/components/campaign";
+import { CertaintyBadge, CharacterAvatar, EpisodeTag, SourceLink } from "@/components/campaign";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import { matches, uniqueId } from "@/lib/utils";
 import { ThreadStrip } from "@/components/ThreadStrip";
 import { FactDialog } from "../characters/CharactersPage";
 import { MemoryDialog } from "../location/editors";
+import { MemoryCard } from "../memories/memories";
 import { PageFrame } from "../journal/JournalPage";
 
 const KIND_LABEL: Record<Lore["kind"], string> = {
@@ -123,7 +124,7 @@ export function LorePage() {
       )}
       <div className="mt-3 flex gap-2">
         {canEdit && <Button size="sm" onClick={() => setEditing(true)}><Pencil /> Edit</Button>}
-        {canEdit && <Button size="sm" variant="subtle" onClick={() => setMemory(true)}><Plus /> Add a memory</Button>}
+        <Button size="sm" variant="subtle" onClick={() => setMemory(true)}><Plus /> Add a memory</Button>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -192,12 +193,7 @@ export function LorePage() {
             <section>
               <h2 className="mb-3 font-serif text-[26px] font-semibold">Memories</h2>
               <ul className="space-y-2">
-                {notes.map((n) => (
-                  <li key={n.id} className="rounded-xl border border-gold/40 bg-gold-wash/40 p-3 text-[13.5px]">
-                    <UserNoteMark private={n.private} /> <span className="text-[12px] text-ink-faint">{n.authorName}</span>
-                    <p className="mt-1 font-hand text-[20px] leading-snug whitespace-pre-wrap">{n.body}</p>
-                  </li>
-                ))}
+                {notes.map((n) => <MemoryCard key={n.id} note={n} />)}
               </ul>
             </section>
           )}

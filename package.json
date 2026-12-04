@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "import:notes": "node scripts/import-notes.mjs"
+    "import:notes": "node scripts/import-notes.mjs",
+    "test:rls": "bash scripts/test-rls.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

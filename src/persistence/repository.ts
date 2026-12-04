@@ -23,3 +23,22 @@ export interface CampaignRepository {
 }
 
 export type CampaignSummary = { id: string; name: string; worldName: string; role: Role };
+
+export type Member = {
+  user_id: string;
+  role: Role;
+  email: string | null;
+  display_name: string | null;
+  /** The character this member plays in the campaign, if linked. */
+  character_id: string | null;
+};
+
+/** What a join link shows before you've joined: only the campaign's name and the Kin. */
+export type JoinPreview = {
+  campaignId: string;
+  name: string;
+  worldName: string;
+  myRole: Role | null;
+  myCharacterId: string | null;
+  characters: { id: string; name: string; claimed: boolean }[];
+};

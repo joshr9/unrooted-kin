@@ -111,7 +111,7 @@ remembered in each browser.
 4. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
    **Only the anon key.** Never put the service-role key in any `VITE_` variable; those are
    bundled into the browser.
-5. `npm run dev`, sign in, create the campaign, then Settings → **Import source notes**.
+5. `npm run dev`, sign in and create the campaign. The first time an owner or editor opens an empty campaign, the source notes load automatically (Settings → **Re-import source notes** refreshes them later).
 6. Have each player sign in once, then add them under Settings → Party members.
 
 ### Access control

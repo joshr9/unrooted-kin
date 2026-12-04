@@ -1,7 +1,7 @@
 import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, Settings, Shield, Sun, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { useCampaign, useSaveStatus } from "@/app/data";
+import { useAutoSeed, useCampaign, useSaveStatus } from "@/app/data";
 import { useSession } from "@/app/session";
 import { Spinner } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,7 @@ export function AppShell() {
   const data = useCampaign();
   const { mode, user, signOut, role } = useSession();
   const loc = useLocation();
+  useAutoSeed();
   const keepSearch = (to: string) => (to === "/" ? { pathname: "/", search: loc.pathname === "/" ? loc.search : "" } : to);
 
   return (

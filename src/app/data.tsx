@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { describe, inverse, mergeChanges, type Activity, type Change } from "@/domain/activity";
 import { CampaignData, keyOf, type CollectionKey } from "@/domain/schema";
 import { planSeed } from "@/domain/seedMerge";
@@ -221,6 +221,23 @@ export function useCampaignMutations() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [run, repo, campaignId, qc],
   );
+}
+
+/**
+ * A shared (Supabase) campaign starts empty. The first editor to open it loads the source notes,
+ * the same seed demo mode starts from, so the shared atlas matches the local one.
+ */
+export function useAutoSeed() {
+  const { mode, canEdit, campaignId: id } = useSession();
+  const data = useCampaign();
+  const m = useCampaignMutations();
+  const tried = useRef<string | null>(null);
+  const empty = data.episodes.length === 0;
+  useEffect(() => {
+    if (mode !== "supabase" || !canEdit || !empty || !id || tried.current === id) return;
+    tried.current = id;
+    m.importSourceNotes().catch((e) => console.error("Loading source notes failed", e));
+  }, [mode, canEdit, empty, id, m]);
 }
 
 export function useImageUrl(path: string | null | undefined) {

@@ -16,7 +16,10 @@ export type JournalModel = {
   lensOn: boolean;
   lensIds: Set<string>;
   canEdit: boolean;
-  isMobile: boolean;
+  /** The Journal is too narrow for list and reader side by side: one at a time. */
+  narrow: boolean;
+  /** Short or narrow: slim timeline, list header, banner and an auto-hiding top bar. */
+  compact: boolean;
   prefs: JournalPrefs;
   setPrefs: (patch: Partial<JournalPrefs>) => void;
   isOpen: (key: string) => boolean;

@@ -7,10 +7,11 @@ export function CampaignTimeline({ m }: { m: JournalModel }) {
   const toned = !!highlight.toneCharacterId;
   const hintTone = toned ? "text-(--j-text)" : highlight.mode === "none" ? "text-(--j-faint)" : "text-(--j-gold-text)";
   return (
-    <section aria-label="Campaign timeline" className="flex-none border-b border-(--j-line) bg-(--j-rail) px-4 pt-3 pb-2.5 sm:px-6">
-      <div className="mb-1.5 flex items-baseline gap-2.5">
-        <p className="j-eyebrow">Campaign · {journal.sessions.length} sessions</p>
-        <span className={`j-hide-mobile flex min-w-0 items-center gap-1.5 text-[13px] ${hintTone}`} aria-live="polite">
+    <section aria-label="Campaign timeline" className="j-timeline flex-none border-b border-(--j-line) bg-(--j-rail) px-4 pt-3 pb-2.5 sm:px-6">
+      {/* On compact screens this line only appears while the timeline is lighting something. */}
+      <div className="j-tl-head mb-1.5 flex items-baseline gap-2.5" data-active={highlight.mode !== "none" || undefined}>
+        <p className="j-eyebrow j-tl-eyebrow">Campaign · {journal.sessions.length} sessions</p>
+        <span className={`flex min-w-0 items-center gap-1.5 text-[13px] ${hintTone}`} aria-live="polite">
           {toned && <span className="size-2.5 flex-none rounded-full bg-(--j-hl)" aria-hidden />}
           <span className="truncate">{highlight.hint}</span>
         </span>
@@ -34,7 +35,7 @@ export function CampaignTimeline({ m }: { m: JournalModel }) {
           </div>
         ))}
       </div>
-      <div className="j-hide-mobile mt-1 flex gap-1.5">
+      <div className="j-tl-labels mt-1 flex gap-1.5">
         {journal.chapters.map((c) => {
           const current = c.chapter.id === selected?.chapterId;
           const last = c.sessions[c.sessions.length - 1]!;

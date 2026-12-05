@@ -45,8 +45,12 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
     const list = listRef.current;
     const row = list?.querySelector<HTMLElement>(`.j-row[data-session-id="${CSS.escape(id)}"]`);
     if (!list || !row) return;
-    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-    const bottom = top + row.offsetHeight;
+    const listTop = list.getBoundingClientRect().top;
+    // On compact screens the sticky search box covers the top of the list.
+    const sticky = list.querySelector<HTMLElement>("[data-j-sticky]");
+    const cover = sticky ? Math.max(0, sticky.getBoundingClientRect().bottom - listTop) : 0;
+    const top = row.getBoundingClientRect().top - listTop - cover;
+    const bottom = row.getBoundingClientRect().bottom - listTop;
     if (top >= 0 && bottom <= list.clientHeight) return; // already visible
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || getComputedStyle(list).visibility === "hidden";
     const target = list.scrollTop + (top < 0 ? top - 8 : bottom - list.clientHeight + 8);
@@ -86,127 +90,178 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
   if (m.focusThread) active.push({ label: `Thread: ${m.focusThread.lore.title}`, clear: () => m.toggleThread(m.focusThread!.lore.id) });
   const filterCount = (filters.placeId ? 1 : 0) + (filters.characterId ? 1 : 0);
 
-  return (
-    <aside aria-label="Sessions" className="j-browser j-pane flex min-h-0 flex-none flex-col border-r border-(--j-line) bg-(--j-panel)">
-      <div className="flex flex-col gap-3 border-b border-(--j-line) px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <h2 className="font-serif text-[20px] font-semibold">Journal</h2>
-          <span className="text-[14px] whitespace-nowrap text-(--j-soft)">{journal.sessions.length} sessions</span>
-          <span className="ml-auto flex items-center gap-2">
-          {m.me && (
-            <button
-              type="button"
-              className="j-btn rounded-full! pl-1!"
-              aria-pressed={m.lensOn}
-              onClick={() => setPrefs({ lens: !prefs.lens })}
-              style={m.lensOn ? { borderColor: toneVar(m.me.id), boxShadow: `inset 0 0 0 1px ${toneVar(m.me.id)}` } : undefined}
-              title={`Highlight sessions where ${m.me.name} is in a recorded key moment`}
-            >
+  const lensTitle = m.me ? `Highlight sessions where ${m.me.name} is in a recorded key moment` : "";
+  const lensStyle = m.me && m.lensOn ? { borderColor: toneVar(m.me.id), boxShadow: `inset 0 0 0 1px ${toneVar(m.me.id)}` } : undefined;
+  const sortLabel = prefs.sort === "newest" ? "Newest first; switch to oldest first" : "Oldest first; switch to newest first";
+  const toggleSort = () => setPrefs({ sort: prefs.sort === "newest" ? "oldest" : "newest" });
+
+  // Compact screens: the lens, Add, Filters and sort become icon buttons.
+  const titleRow = (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+      <h2 className="font-serif text-[20px] font-semibold">Journal</h2>
+      <span className="text-[14px] whitespace-nowrap text-(--j-soft)">{journal.sessions.length} sessions</span>
+      <span className="ml-auto flex items-center gap-2">
+        {m.me &&
+          (m.compact ? (
+            <button type="button" className="j-icon-btn rounded-full! px-1" aria-pressed={m.lensOn} aria-label={`${m.me.name}’s lens`} title={lensTitle} onClick={() => setPrefs({ lens: !prefs.lens })} style={lensStyle}>
+              <CharacterAvatar character={m.me} size={24} />
+            </button>
+          ) : (
+            <button type="button" className="j-btn rounded-full! pl-1!" aria-pressed={m.lensOn} onClick={() => setPrefs({ lens: !prefs.lens })} style={lensStyle} title={lensTitle}>
               <CharacterAvatar character={m.me} size={22} />
               {m.me.name}’s lens
             </button>
-          )}
-          {m.canEdit && (
+          ))}
+        {m.canEdit &&
+          (m.compact ? (
+            <Link to="/journal/new" className="j-icon-btn" aria-label="Add episode" title="Add episode">
+              <Plus className="size-4" aria-hidden />
+            </Link>
+          ) : (
             <Link to="/journal/new" className="j-btn" title="Add episode">
               <Plus className="size-3.5" aria-hidden /> Add
             </Link>
-          )}
-          </span>
-        </div>
+          ))}
+      </span>
+    </div>
+  );
 
-        <label className="relative block">
-          <span className="sr-only">Search sessions</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--j-faint)" aria-hidden />
-          <input
-            ref={m.searchRef}
-            type="search"
-            value={q}
-            onChange={(e) => m.setQ(e.target.value)}
-            placeholder="Search sessions, people, places…"
-            className="j-input pr-3 pl-9"
-          />
-        </label>
+  const search = (
+    <label className="relative block">
+      <span className="sr-only">Search sessions</span>
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--j-faint)" aria-hidden />
+      <input ref={m.searchRef} type="search" value={q} onChange={(e) => m.setQ(e.target.value)} placeholder="Search sessions, people, places…" className="j-input pr-3 pl-9" />
+    </label>
+  );
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="j-btn" aria-expanded={filtersOpen} aria-controls="j-filters" onClick={() => setFiltersOpen((o) => !o)}>
-            <SlidersHorizontal className="size-3.5" aria-hidden /> Filters{filterCount ? ` · ${filterCount}` : ""}
+  const controls = (
+    <div className="flex items-center gap-2">
+      {m.compact ? (
+        <button
+          type="button"
+          className="j-icon-btn"
+          aria-expanded={filtersOpen}
+          aria-controls="j-filters"
+          aria-label={`Filters${filterCount ? `, ${filterCount} on` : ""}`}
+          title="Filters"
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          <SlidersHorizontal className="size-4" aria-hidden />
+          {filterCount > 0 && <span className="j-count" aria-hidden>{filterCount}</span>}
+        </button>
+      ) : (
+        <button type="button" className="j-btn" aria-expanded={filtersOpen} aria-controls="j-filters" onClick={() => setFiltersOpen((o) => !o)}>
+          <SlidersHorizontal className="size-3.5" aria-hidden /> Filters{filterCount ? ` · ${filterCount}` : ""}
+        </button>
+      )}
+      <div className="j-seg" role="group" aria-label="Group by">
+        {(["chapters", "locations", "threads"] as const).map((g) => (
+          <button key={g} type="button" aria-pressed={prefs.group === g} onClick={() => setPrefs({ group: g })} className="capitalize">
+            {g}
           </button>
-          <div className="j-seg" role="group" aria-label="Group by">
-            {(["chapters", "locations", "threads"] as const).map((g) => (
-              <button key={g} type="button" aria-pressed={prefs.group === g} onClick={() => setPrefs({ group: g })} className="capitalize">
-                {g}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="j-btn j-btn--ghost ml-auto px-2!"
-            onClick={() => setPrefs({ sort: prefs.sort === "newest" ? "oldest" : "newest" })}
-            aria-label={prefs.sort === "newest" ? "Newest first; switch to oldest first" : "Oldest first; switch to newest first"}
-            title={prefs.sort === "newest" ? "Newest first" : "Oldest first"}
-          >
-            <ArrowDownUp className="size-3.5" aria-hidden /> {prefs.sort === "newest" ? "Newest" : "Oldest"}
-          </button>
-        </div>
-
-        {filtersOpen && (
-          <div id="j-filters" role="group" aria-label="Filter sessions" className="j-sheet flex flex-col gap-2.5 rounded-[10px] border border-(--j-line) bg-(--j-raised) p-3.5">
-            <div className="flex items-center">
-              <span className="j-eyebrow">Filter sessions</span>
-              <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters" className="ml-auto grid size-8 place-items-center rounded-md text-(--j-soft) hover:text-(--j-text)">
-                <X className="size-4" aria-hidden />
-              </button>
-            </div>
-            <label className="flex flex-col gap-1 text-[13px] text-(--j-soft)">
-              Location
-              <select className="j-input h-9! px-2" value={filters.placeId ?? ""} onChange={(e) => m.setFilters({ ...filters, placeId: e.target.value || null })}>
-                <option value="">Any location</option>
-                {placeOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-[13px] text-(--j-soft)">
-              Character
-              <select className="j-input h-9! px-2" value={filters.characterId ?? ""} onChange={(e) => m.setFilters({ ...filters, characterId: e.target.value || null })}>
-                <option value="">Any character</option>
-                {characterOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </label>
-          </div>
-        )}
-
-        {active.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {active.map((a) => (
-              <button
-                key={a.label}
-                type="button"
-                className={`j-chip j-chip--active ${a.character ? "pl-0.5! text-(--j-text)!" : ""}`}
-                onClick={a.clear}
-                aria-label={`Remove ${a.label}`}
-                style={a.character ? { borderColor: toneVar(a.character.id), boxShadow: `inset 0 0 0 1px ${toneVar(a.character.id)}` } : undefined}
-              >
-                {a.character && <CharacterAvatar character={a.character} size={22} />}
-                {a.label} <X className="size-3" aria-hidden />
-              </button>
-            ))}
-            <button type="button" onClick={m.clearAll} className="px-1 py-1 text-[13px] text-(--j-soft) underline underline-offset-3 hover:text-(--j-text)">
-              Clear filters
-            </button>
-          </div>
-        )}
+        ))}
       </div>
+      {m.compact ? (
+        <button type="button" className="j-icon-btn ml-auto border-transparent!" onClick={toggleSort} aria-label={sortLabel} title={prefs.sort === "newest" ? "Newest first" : "Oldest first"}>
+          <ArrowDownUp className="size-4" aria-hidden />
+        </button>
+      ) : (
+        <button type="button" className="j-btn j-btn--ghost ml-auto px-2!" onClick={toggleSort} aria-label={sortLabel} title={prefs.sort === "newest" ? "Newest first" : "Oldest first"}>
+          <ArrowDownUp className="size-3.5" aria-hidden /> {prefs.sort === "newest" ? "Newest" : "Oldest"}
+        </button>
+      )}
+    </div>
+  );
 
+  const sheet = filtersOpen && (
+    <div id="j-filters" role="group" aria-label="Filter sessions" className="j-sheet flex flex-col gap-2.5 rounded-[10px] border border-(--j-line) bg-(--j-raised) p-3.5">
+      <div className="flex items-center">
+        <span className="j-eyebrow">Filter sessions</span>
+        <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters" className="j-icon-btn ml-auto border-transparent!">
+          <X className="size-4" aria-hidden />
+        </button>
+      </div>
+      <label className="flex flex-col gap-1 text-[13px] text-(--j-soft)">
+        Location
+        <select className="j-input h-10! px-2" value={filters.placeId ?? ""} onChange={(e) => m.setFilters({ ...filters, placeId: e.target.value || null })}>
+          <option value="">Any location</option>
+          {placeOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-[13px] text-(--j-soft)">
+        Character
+        <select className="j-input h-10! px-2" value={filters.characterId ?? ""} onChange={(e) => m.setFilters({ ...filters, characterId: e.target.value || null })}>
+          <option value="">Any character</option>
+          {characterOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </label>
+    </div>
+  );
+
+  const chips = active.length > 0 && (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {active.map((a) => (
+        <button
+          key={a.label}
+          type="button"
+          className={`j-chip j-chip--active ${a.character ? "pl-0.5! text-(--j-text)!" : ""}`}
+          onClick={a.clear}
+          aria-label={`Remove ${a.label}`}
+          style={a.character ? { borderColor: toneVar(a.character.id), boxShadow: `inset 0 0 0 1px ${toneVar(a.character.id)}` } : undefined}
+        >
+          {a.character && <CharacterAvatar character={a.character} size={22} />}
+          {a.label} <X className="size-3" aria-hidden />
+        </button>
+      ))}
+      <button type="button" onClick={m.clearAll} className="px-1 py-1 text-[13px] text-(--j-soft) underline underline-offset-3 hover:text-(--j-text)">
+        Clear filters
+      </button>
+    </div>
+  );
+
+  const list = (
+    <>
+      {searching ? (
+        <SearchResults m={m} />
+      ) : prefs.group === "threads" ? (
+        <ThreadList m={m} />
+      ) : prefs.group === "locations" ? (
+        <LocationList m={m} />
+      ) : (
+        <ChapterList m={m} />
+      )}
+      {!searching && filtering && prefs.group !== "threads" && <NoFilterMatch m={m} />}
+    </>
+  );
+
+  if (m.compact)
+    // One scroll: the header scrolls away with the list and only the search box stays.
+    return (
+      <aside aria-label="Sessions" className="j-browser j-pane flex min-h-0 flex-none flex-col border-r border-(--j-line) bg-(--j-panel)">
+        <div ref={listRef} className="j-scroll min-h-0 flex-1 overflow-y-auto pb-6">
+          <div className="px-4 pt-3.5 pb-2.5">{titleRow}</div>
+          <div data-j-sticky className="sticky top-0 z-10 bg-(--j-panel) px-4 py-1.5">{search}</div>
+          <div className="flex flex-col gap-2.5 border-b border-(--j-line) px-4 pt-1.5 pb-3">
+            {controls}
+            {sheet}
+            {chips}
+          </div>
+          <div className="px-2 pt-1">{list}</div>
+        </div>
+      </aside>
+    );
+
+  return (
+    <aside aria-label="Sessions" className="j-browser j-pane flex min-h-0 flex-none flex-col border-r border-(--j-line) bg-(--j-panel)">
+      <div className="flex flex-col gap-3 border-b border-(--j-line) px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
+        {titleRow}
+        {search}
+        {controls}
+        {sheet}
+        {chips}
+      </div>
       <div ref={listRef} className="j-scroll min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6">
-        {searching ? (
-          <SearchResults m={m} />
-        ) : prefs.group === "threads" ? (
-          <ThreadList m={m} />
-        ) : prefs.group === "locations" ? (
-          <LocationList m={m} />
-        ) : (
-          <ChapterList m={m} />
-        )}
-        {!searching && filtering && prefs.group !== "threads" && <NoFilterMatch m={m} />}
+        {list}
       </div>
     </aside>
   );

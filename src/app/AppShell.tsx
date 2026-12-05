@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, Settings, Shield, Sun, UserRound, Users, Link2 } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Shield, Sun, UserRound, Users, Link2 } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -30,6 +30,7 @@ export function AppShell() {
   const loc = useLocation();
   const seed = useAutoSeed();
   const keepSearch = (to: string) => (to === "/" ? { pathname: "/", search: loc.pathname === "/" ? loc.search : "" } : to);
+  const [collapsed, setCollapsed] = useNavCollapsed();
 
   return (
     <div className="flex h-dvh flex-col bg-ivory">
@@ -89,20 +90,30 @@ export function AppShell() {
       <FirstRunCharacterPrompt />
 
       <div className="flex min-h-0 flex-1">
-        <nav aria-label="Main" className="parchment hidden w-[168px] shrink-0 flex-col gap-1 border-r border-line bg-panel p-2.5 md:flex">
+        <nav
+          id="main-nav"
+          aria-label="Main"
+          className={cn(
+            "parchment hidden shrink-0 flex-col gap-1 overflow-hidden border-r border-line bg-panel p-2.5 transition-[width] duration-200 motion-reduce:transition-none md:flex",
+            collapsed ? "w-16" : "w-[168px]",
+          )}
+        >
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={keepSearch(n.to)}
               end={n.end}
+              title={collapsed ? n.label : undefined}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 font-book text-[18px] transition-colors",
+                  "flex items-center gap-3 rounded-xl py-2.5 font-book text-[18px] whitespace-nowrap transition-colors",
+                  collapsed ? "justify-center px-0" : "px-3",
                   isActive ? "bg-forest text-white shadow-soft" : "text-ink hover:bg-black/[0.04]",
                 )
               }
             >
-              <n.icon className="size-[19px]" strokeWidth={1.6} /> {n.label}
+              <n.icon className="size-[19px] shrink-0" strokeWidth={1.6} aria-hidden />
+              <span className={cn(collapsed && "sr-only")}>{n.label}</span>
             </NavLink>
           ))}
           <div className="mt-auto space-y-1">
@@ -110,13 +121,33 @@ export function AppShell() {
               <NavLink
                 key={n.to}
                 to={n.to}
+                title={collapsed ? n.label : undefined}
                 className={({ isActive }) =>
-                  cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px]", isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-black/[0.04]")
+                  cn(
+                    "flex items-center gap-3 rounded-lg py-2 text-[13.5px] whitespace-nowrap",
+                    collapsed ? "justify-center px-0" : "px-3",
+                    isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-black/[0.04]",
+                  )
                 }
               >
-                <n.icon className="size-4" /> {n.label}
+                <n.icon className="size-4 shrink-0" aria-hidden />
+                <span className={cn(collapsed && "sr-only")}>{n.label}</span>
               </NavLink>
             ))}
+            <button
+              type="button"
+              onClick={() => setCollapsed(!collapsed)}
+              aria-controls="main-nav"
+              aria-expanded={!collapsed}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-lg border-t border-line py-2 text-[13.5px] whitespace-nowrap text-ink-faint hover:bg-black/[0.04] hover:text-ink",
+                collapsed ? "justify-center px-0" : "px-3",
+              )}
+            >
+              {collapsed ? <PanelLeftOpen className="size-4 shrink-0" aria-hidden /> : <PanelLeftClose className="size-4 shrink-0" aria-hidden />}
+              <span className={cn(collapsed && "sr-only")}>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
+            </button>
           </div>
         </nav>
 
@@ -266,6 +297,42 @@ const ROLE_LABEL = { owner: "DM", editor: "Note taker", viewer: "Player" } as co
 function useMyCharacterInShell(data: ReturnType<typeof useCampaign>) {
   const { characterId } = useSession();
   return characterId ? data.characters.find((c) => c.id === characterId) : undefined;
+}
+
+const NAV_KEY = "unrooted-kin:nav";
+const NARROW = "(max-width: 1100px)";
+
+/**
+ * Whether the side nav shows icons only. A choice the person made is remembered on this device;
+ * until then it follows the window: icons only at tablet widths (≤1100px), full labels above.
+ */
+function useNavCollapsed() {
+  const read = () => {
+    try {
+      return localStorage.getItem(NAV_KEY);
+    } catch {
+      return null;
+    }
+  };
+  const [saved, setSaved] = useState<string | null>(read);
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW);
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const collapsed = saved === "collapsed" ? true : saved === "expanded" ? false : narrow;
+  const setCollapsed = (c: boolean) => {
+    const v = c ? "collapsed" : "expanded";
+    setSaved(v);
+    try {
+      localStorage.setItem(NAV_KEY, v);
+    } catch {
+      // Storage blocked: the choice lasts for this visit.
+    }
+  };
+  return [collapsed, setCollapsed] as const;
 }
 
 const THEME_KEY = "unrooted-kin:theme";

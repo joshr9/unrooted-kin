@@ -13,7 +13,7 @@ import { Lore as LoreSchema, LoreKind, type Certainty, type Lore } from "@/domai
 import { indexEpisodes } from "@/domain/timeline";
 import { matches, uniqueId } from "@/lib/utils";
 import { ThreadStrip } from "@/components/ThreadStrip";
-import { FactDialog } from "../characters/CharactersPage";
+import { FactDialog } from "../characters/editors";
 import { MemoryDialog } from "../location/editors";
 import { MemoryCard } from "../memories/memories";
 import { PageFrame } from "../journal/JournalPage";

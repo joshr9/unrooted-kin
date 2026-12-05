@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Shield, Sun, UserRound, Users, Link2 } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Link2 } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -14,7 +14,6 @@ import { UndoToast } from "./UndoToast";
 const NAV = [
   { to: "/", label: "Map", icon: MapIcon, end: true },
   { to: "/journal", label: "Journal", icon: BookOpen },
-  { to: "/party", label: "Party", icon: Shield },
   { to: "/characters", label: "Characters", icon: Users },
   { to: "/lore", label: "Lore", icon: Layers },
 ];
@@ -197,8 +196,6 @@ function crumbs(path: string, data: ReturnType<typeof useCampaign>): { label: st
       return id ? [{ label: "Characters", to: "/characters" }, { label: byId(data.characters)?.name ?? "Character" }] : [{ label: "Characters" }];
     case "lore":
       return id ? [{ label: "Lore", to: "/lore" }, { label: byId(data.lore)?.title ?? "Lore" }] : [{ label: "Lore" }];
-    case "party":
-      return [{ label: "Party" }];
     case "session":
       return [{ label: "Session" }];
     case "me":

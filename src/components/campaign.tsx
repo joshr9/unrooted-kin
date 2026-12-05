@@ -6,23 +6,16 @@ import type { Certainty, Character, Episode, SourceRef } from "@/domain/schema";
 import { cn } from "@/lib/utils";
 import { Badge } from "./ui/badge";
 import { epName } from "@/domain/labels";
+import { initials } from "@/domain/characters";
 
-const AVATAR_TONES = ["#e6ede4", "#f5ecd6", "#e3eaf0", "#ece4ef", "#f6e5dc", "#ece7dc"];
+export const AVATAR_TONES = ["#e6ede4", "#f5ecd6", "#e3eaf0", "#ece4ef", "#f6e5dc", "#ece7dc"];
 
 /** Which of the six avatar tones (green, gold, sky, plum, rust, stone) a character wears. Stable per id. */
 export function characterTone(id: string): number {
   return [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_TONES.length;
 }
 
-export function initials(name: string) {
-  return name
-    .replace(/\(.*?\)/g, "")
-    .split(/\s+/)
-    .filter((w) => /^[A-Za-z]/.test(w) && !/^(the|of|sir|dr\.?|captain|mayor|magistrate)$/i.test(w))
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-}
+export { initials };
 
 /** Portrait if uploaded; otherwise a neutral initials placeholder (no generated art). */
 export function CharacterAvatar({ character, size = 32, className }: { character: Pick<Character, "id" | "name" | "portraitPath">; size?: number; className?: string }) {

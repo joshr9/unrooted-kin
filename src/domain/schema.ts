@@ -200,6 +200,8 @@ export const Character = z.object({
   name: z.string(),
   aliases: z.array(z.string()).default([]),
   kind: z.enum(["party", "npc", "deity", "creature"]),
+  /** Travels with the Kin (Meep, Fenrir): shown among The Kin on the Characters page. */
+  companion: z.boolean().default(false),
   portraitPath: z.string().nullable().default(null),
   description: z.string().default(""),
   affiliations: z.array(Id).default([]),

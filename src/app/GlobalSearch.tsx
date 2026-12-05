@@ -98,7 +98,7 @@ function Palette({ close }: { close: () => void }) {
     const actions: Item[] = [
       { id: "a-map", group: "Actions", title: "Go to the map", icon: MapIcon, run: go("/") },
       { id: "a-journal", group: "Actions", title: "Go to the journal", icon: BookOpen, run: go("/journal") },
-      { id: "a-party", group: "Actions", title: "Go to the party", icon: Shield, run: go("/party") },
+      { id: "a-party", group: "Actions", title: "Go to the Kin", sub: "The party and companions", icon: Shield, keywords: "party", run: go("/characters?tier=kin") },
       { id: "a-chars", group: "Actions", title: "Go to characters", icon: Users, run: go("/characters") },
       { id: "a-lore", group: "Actions", title: "Go to lore", icon: Layers, run: go("/lore") },
       { id: "a-session", group: "Actions", title: "Start session mode", sub: "Recap, where we are, quick memories", icon: ScrollText, keywords: "previously recap table", run: go("/session") },

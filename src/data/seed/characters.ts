@@ -135,10 +135,11 @@ export const CHARACTERS: Ch[] = [
   }),
   c("meep", "Meep", "creature", "Bassius's homunculus: purple cosmic moss over a Star Iron dragon body, a clockwork heart, butterfly-sized wings. Telepathically linked to Bassius.", {
     aliases: ["the Meeper"],
+    companion: true,
     facts: [f("ep-41", 965, "Animated."), f("ep-49", 69, "Frees Bassius in the nightmare."), f("ep-50", 135, "Brought back to life by Bassius's artifice.")],
     sourceRefs: [ref("ep-41", 965)],
   }),
-  c("fenrir", "Fenrir", "creature", "Luna's wolf familiar.", { sourceRefs: [ref("ep-04", 37)] }),
+  c("fenrir", "Fenrir", "creature", "Luna's wolf familiar.", { companion: true, sourceRefs: [ref("ep-04", 37)] }),
   c("symon", "Symon Severith", "npc", "Ash's wizard friend: slight, British-accented, Harry Potter meets Indiana Jones. Researcher.", {
     aliases: ["Symon", "Simon"],
     relationships: [{ characterId: "ash", label: "Friend" }],

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, StrictMode, Suspense, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { AppShell, applySavedTheme } from "./app/AppShell";
 import { SaveStatusProvider } from "./app/data";
 import { SessionProvider } from "./app/session";
@@ -46,7 +46,8 @@ const router = createBrowserRouter([
       { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
       // One route for the list and a session, so the browser keeps its scroll while you read.
       { path: "/journal/:episodeId?", element: page(journal, "JournalPage") },
-      { path: "/party", element: page(() => import("./features/party/PartyPage"), "PartyPage") },
+      // The Party page folded into Characters.
+      { path: "/party", element: <Navigate to="/characters?tier=kin" replace /> },
       { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
       { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
       { path: "/characters", element: page(characters, "CharactersPage") },

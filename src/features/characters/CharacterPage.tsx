@@ -1,0 +1,331 @@
+import { ChevronLeft } from "lucide-react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
+import { useCampaign, useCampaignMutations, useUpload } from "@/app/data";
+import { useSession } from "@/app/session";
+import {
+  eyebrowFor,
+  mostScenesWith,
+  relationToMe,
+  relationshipsBothWays,
+  shortName,
+  threadsFor,
+} from "@/domain/characters";
+import { sessionNumber } from "@/domain/journal";
+import { Character as CharacterSchema, type Certainty, type Episode, type Fact } from "@/domain/schema";
+import { indexEpisodes } from "@/domain/timeline";
+import { cn } from "@/lib/utils";
+import { MemoryDialog } from "../location/editors";
+import { MemoryCard, useMyCharacter } from "../memories/memories";
+import { INDEX_URL_KEY, useCast } from "./cast";
+import { CharacterPortrait } from "./CharacterPortrait";
+import { CharacterEditor, FactDialog } from "./editors";
+
+const CERTAINTY_TONE: Record<Exclude<Certainty, "fact">, string> = {
+  rumor: "text-gold-ink",
+  theory: "text-sky",
+  vision: "text-plum",
+};
+
+const sideHeading = "mb-3 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase";
+const textAction = "font-sans text-[14px] text-forest underline-offset-4 hover:underline";
+
+export function CharacterPage() {
+  const { characterId } = useParams();
+  const data = useCampaign();
+  const cast = useCast();
+  const { canEdit } = useSession();
+  const me = useMyCharacter();
+  const m = useCampaignMutations();
+  const upload = useUpload();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const [memory, setMemory] = useState(false);
+  const [factOpen, setFactOpen] = useState(false);
+  const index = useMemo(() => indexEpisodes(data.episodes), [data.episodes]);
+  const backTo = readIndexUrl();
+  const entry = characterId ? cast.byId.get(characterId) : undefined;
+
+  if (!entry) {
+    return (
+      <div className="characters h-full overflow-y-auto">
+        <div className="mx-auto max-w-[1180px] px-[18px] pt-8 sm:px-14">
+          <BackLink to={backTo} />
+          <p className="mt-10 font-book text-[24px] text-ink-soft italic">No one by that name in the atlas.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const c = entry.character;
+  const ord = (id: string | null) => (id ? (index.get(id) ?? Infinity) : Infinity);
+  const episode = (id: string | null) => (id ? data.episodes.find((e) => e.id === id) : undefined);
+  const facts = [...c.facts].sort((a, b) => ord(a.episodeId) - ord(b.episodeId));
+  const encounters = data.events.filter((e) => e.characterIds.includes(c.id));
+  const places = [...new Set(encounters.flatMap((e) => (e.locationId ? [e.locationId] : [])))].flatMap((id) => data.locations.find((l) => l.id === id) ?? []);
+  const factions = c.affiliations.flatMap((id) => data.lore.find((l) => l.id === id) ?? []);
+  const threads = threadsFor(c.id, data.lore);
+  const shownLore = new Set([...factions, ...threads].map((l) => l.id));
+  const otherLoreIds = new Set([...c.affiliations, ...encounters.flatMap((e) => e.loreIds)]);
+  for (const l of data.lore) if (l.characterIds.includes(c.id)) otherLoreIds.add(l.id);
+  const otherLore = data.lore.filter((l) => otherLoreIds.has(l.id) && !shownLore.has(l.id));
+  const notes = data.notes.filter((n) => n.characterId === c.id);
+  const rels = relationshipsBothWays(c, data.characters);
+  const scenes = mostScenesWith(c.id, data);
+  const toMe = relationToMe(c, me);
+  const name = shortName(c.name);
+  const sceneCount = entry.sceneEpisodes.length;
+  const hasPortrait = !!c.portraitPath;
+  const save = (next: Partial<typeof c>, message: string) =>
+    m.upsert("characters", [CharacterSchema.parse({ ...c, ...next, editedByUser: c.origin === "source" || c.editedByUser })], message);
+
+  async function setPortrait(file: File) {
+    const path = await upload.mutateAsync({ kind: "portraits", file });
+    await save({ portraitPath: path }, "Saving portrait…");
+  }
+
+  return (
+    // Keyed so moving between profiles starts each at the top.
+    <div key={c.id} className="characters h-full overflow-y-auto">
+      <article className="mx-auto max-w-[1180px] px-[18px] pt-6 pb-14 sm:px-8 sm:pt-8 lg:px-14 lg:pb-24">
+        <BackLink to={backTo} />
+
+        <div className="mt-7 grid grid-cols-1 items-end gap-8 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-14">
+          <div className="w-full sm:max-w-[320px] lg:max-w-none">
+            <CharacterPortrait entry={entry} size="hero" />
+            <div className="mt-2.5 flex items-center justify-between gap-3 font-sans text-[13px] text-ink-faint">
+              <span>{hasPortrait ? "" : entry.metArea ? `Placeholder: the atlas around ${entry.metArea.name}` : "No portrait yet"}</span>
+              {canEdit && (
+                <>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={upload.isPending} className="shrink-0 font-medium text-forest hover:underline disabled:opacity-60">
+                    {upload.isPending ? "Uploading…" : hasPortrait ? "Change portrait" : "Add portrait"}
+                  </button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void setPortrait(f);
+                      e.target.value = "";
+                    }}
+                  />
+                </>
+              )}
+            </div>
+            {upload.isError && <p role="alert" className="mt-1 font-sans text-[13px] text-rust">The portrait didn’t upload: {(upload.error as Error).message}</p>}
+          </div>
+
+          <div className="lg:pb-9">
+            <p className="font-serif text-[12px] tracking-[0.28em] text-ink-soft uppercase">{eyebrowFor(entry)}</p>
+            <h1 className="mt-2.5 font-book text-[42px] leading-[0.98] font-bold tracking-[-0.01em] sm:text-[68px]">{c.name}</h1>
+            {c.aliases.length > 0 && <p className="mt-2.5 font-book text-[19px] text-ink-faint italic">also {c.aliases.join(", ")}</p>}
+            {c.description && <p className="mt-5 max-w-[620px] font-book text-[20px] leading-[1.45] sm:text-[23px]">{c.description}</p>}
+            {toMe && <p className="mt-4 font-sans text-[15px] font-medium text-forest">{toMe}</p>}
+            <p className="mt-5 font-sans text-[14.5px] leading-[1.8] text-ink-soft">
+              {entry.first ? (
+                <>
+                  First met in session {sessionNumber(entry.first)},{" "}
+                  <Link to={`/journal/${entry.first.id}`} className="underline decoration-line-strong underline-offset-4 hover:text-forest">{entry.first.title}</Link>
+                  {entry.metPlace && <>, at {entry.metPlace.name}</>}.
+                </>
+              ) : (
+                "Not yet seen in a session."
+              )}
+              {entry.last && (
+                <>
+                  <br />
+                  Last seen in session {sessionNumber(entry.last)}
+                  {sceneCount > 0 && <> · {sceneCount} {sceneCount === 1 ? "session" : "sessions"} with recorded scenes</>}
+                </>
+              )}
+              {factions.length > 0 && (
+                <>
+                  <br />
+                  {factions.map((f, i) => (
+                    <Fragment key={f.id}>
+                      {i > 0 && " · "}
+                      <Link to={`/lore/${f.id}`} className="hover:text-forest hover:underline">{f.title}</Link>
+                    </Fragment>
+                  ))}
+                </>
+              )}
+            </p>
+            {c.identityFlag && (
+              <p className="mt-4 font-sans text-[14px] text-gold-ink">
+                <strong className="font-bold">Uncertain identity.</strong> {c.identityFlag}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap gap-x-[18px] gap-y-1">
+              {canEdit && <button type="button" className={textAction} onClick={() => setEditing(true)}>Edit</button>}
+              {canEdit && <button type="button" className={textAction} onClick={() => setFactOpen(true)}>Add a fact</button>}
+              <button type="button" className={textAction} onClick={() => setMemory(true)}>Add a memory</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14 grid grid-cols-1 items-start gap-14 lg:mt-[72px] lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-[72px]">
+          <div>
+            <h2 className="mb-1.5 font-serif text-[26px] font-semibold">What we know, over time</h2>
+            {facts.length === 0 ? (
+              <p className="mt-3 font-book text-[18px] text-ink-faint italic">Nothing dated yet. Their encounters are below.</p>
+            ) : (
+              <ol>
+                {facts.map((f) => <FactRow key={f.id} fact={f} episode={episode(f.episodeId)} />)}
+              </ol>
+            )}
+
+            <h2 className="mt-14 mb-3.5 font-serif text-[26px] font-semibold">Encounters</h2>
+            {sceneCount > 0 ? (
+              <ul className="flex flex-wrap gap-x-[18px] font-book text-[18px] leading-[1.9]">
+                {[...entry.sceneEpisodes].reverse().map((e) => (
+                  <li key={e.id}>
+                    <Link to={`/journal/${e.id}`} className="underline decoration-line-strong underline-offset-[5px] hover:text-forest">
+                      <span className="font-bold text-forest">{sessionNumber(e)}</span> {e.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="font-book text-[18px] text-ink-faint italic">
+                {entry.first ? `Mentioned in session ${sessionNumber(entry.first)}, not yet in a key moment.` : "No events record this character yet."}
+              </p>
+            )}
+
+            {c.notes && (
+              <>
+                <h2 className="mt-14 mb-3 font-serif text-[26px] font-semibold">Notes</h2>
+                <p className="font-book text-[18px] leading-relaxed whitespace-pre-wrap text-ink-soft">{c.notes}</p>
+              </>
+            )}
+
+            <h2 className="mt-14 mb-3 font-serif text-[26px] font-semibold">Memories</h2>
+            {notes.length > 0 && (
+              <ul className="mb-4 space-y-2">
+                {notes.map((n) => <MemoryCard key={n.id} note={n} hide={["character"]} />)}
+              </ul>
+            )}
+            <button type="button" onClick={() => setMemory(true)} className="rounded-md text-left font-hand text-[28px] leading-tight text-ink-faint hover:text-forest">
+              What do you remember about {name}?
+            </button>
+          </div>
+
+          <aside className="flex flex-col gap-10">
+            {rels.length > 0 && (
+              <section>
+                <h3 className={sideHeading}>Relationships</h3>
+                <ul>
+                  {rels.map((r) => {
+                    const other = cast.byId.get(r.character.id);
+                    return (
+                      <li key={r.character.id}>
+                        <Link to={`/characters/${r.character.id}`} className="ch-row flex items-center gap-3 rounded-md px-1.5 py-2">
+                          {other && <CharacterPortrait entry={other} size="rel" />}
+                          <span className="min-w-0">
+                            <span className="ch-name block font-book text-[17px] font-bold">{r.character.name}</span>
+                            <span className="block font-sans text-[13.5px] text-ink-soft">{r.label}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            {scenes.length > 0 && (
+              <section>
+                <h3 className={sideHeading}>Most scenes with</h3>
+                <ul>
+                  {scenes.map((s) => (
+                    <li key={s.character.id} className="border-b border-line">
+                      <Link to={`/characters/${s.character.id}`} className="ch-row flex items-baseline justify-between gap-3 py-[7px]">
+                        <span className="ch-name font-book text-[17px] font-bold">{s.character.name}</span>
+                        <span className="font-sans text-[14px] text-ink-faint">{s.count} {s.count === 1 ? "scene" : "scenes"}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {places.length > 0 && (
+              <section>
+                <h3 className={sideHeading}>Places</h3>
+                <LinkList items={places.map((p) => ({ id: p.id, to: `/?loc=${p.id}`, label: p.name }))} />
+              </section>
+            )}
+            {threads.length > 0 && (
+              <section>
+                <h3 className={sideHeading}>Threads</h3>
+                <LinkList items={threads.map((l) => ({ id: l.id, to: `/lore/${l.id}`, label: l.title }))} className="text-forest" />
+              </section>
+            )}
+            {otherLore.length > 0 && (
+              <section>
+                <h3 className={sideHeading}>Lore</h3>
+                <LinkList items={otherLore.map((l) => ({ id: l.id, to: `/lore/${l.id}`, label: l.title }))} />
+              </section>
+            )}
+          </aside>
+        </div>
+      </article>
+      {editing && <CharacterEditor open onOpenChange={setEditing} character={c} />}
+      {memory && <MemoryDialog open onOpenChange={setMemory} target={{ characterId: c.id, label: c.name }} />}
+      {factOpen && <FactDialog open onOpenChange={setFactOpen} onSave={(f) => save({ facts: [...c.facts, f] }, "Adding fact…")} />}
+    </div>
+  );
+}
+
+function readIndexUrl() {
+  try {
+    return sessionStorage.getItem(INDEX_URL_KEY) || "/characters";
+  } catch {
+    return "/characters";
+  }
+}
+
+function BackLink({ to }: { to: string }) {
+  return (
+    <Link to={to} state={{ restoreScroll: true }} className="inline-flex items-center gap-2 rounded-md font-sans text-[15px] text-ink-soft hover:text-forest">
+      <ChevronLeft className="size-4" aria-hidden /> Who we’ve met
+    </Link>
+  );
+}
+
+function FactRow({ fact, episode }: { fact: Fact; episode: Episode | undefined }) {
+  const line = fact.sourceRefs[0]?.line;
+  return (
+    <li className="grid grid-cols-[88px_minmax(0,1fr)] gap-3 border-b border-line py-[18px] sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-[18px]">
+      {episode ? (
+        <Link
+          to={`/journal/${episode.id}${line ? `#L${line}` : ""}`}
+          title={`${episode.title}: read the original`}
+          className="self-start rounded-sm pt-[3px] font-sans text-[13px] font-medium tracking-[0.06em] text-forest hover:underline"
+        >
+          SESSION {sessionNumber(episode)}
+        </Link>
+      ) : (
+        <span className="self-start pt-[3px] font-sans text-[13px] tracking-[0.06em] text-ink-faint">UNDATED</span>
+      )}
+      <span className="font-book text-[19px] leading-normal">
+        {fact.text}
+        {fact.certainty !== "fact" && (
+          <span className={cn("ml-2.5 font-sans text-[12px] tracking-[0.08em] uppercase", CERTAINTY_TONE[fact.certainty])}>{fact.certainty}</span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+function LinkList({ items, className }: { items: { id: string; to: string; label: string }[]; className?: string }) {
+  return (
+    <p className={cn("font-book text-[17px] leading-[1.7]", className)}>
+      {items.map((x, i) => (
+        <Fragment key={x.id}>
+          {i > 0 && " · "}
+          <Link to={x.to} className="hover:text-forest hover:underline">{x.label}</Link>
+        </Fragment>
+      ))}
+    </p>
+  );
+}

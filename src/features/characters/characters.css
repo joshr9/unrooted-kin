@@ -1,0 +1,113 @@
+/*
+ * Characters look: portrait-first, no card boxes. Colours come from the app tokens, so the
+ * candle theme works; the only fixed colours sit on the portrait art itself.
+ */
+/* Let each heading's own font utility win over the global h1–h3 Cinzel rule (as the Journal does). */
+.characters :is(h1, h2, h3) {
+  font-family: revert-layer;
+}
+
+.ch-atlas {
+  background-image: url("/maps/dirge-atlas.jpg");
+  background-repeat: no-repeat;
+}
+.ch-scrim {
+  background: linear-gradient(180deg, rgb(20 22 20 / 0.05), rgb(20 22 20 / 0.35));
+}
+.ch-ini-atlas {
+  color: #fbf9f4;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.55);
+}
+/* On the fixed pastel tones, ink stays dark in both themes. */
+.ch-ini-plain {
+  color: #57544c;
+}
+
+/* Tiles: the whole tile is a link. Hover lifts the image; focus rings the image. */
+.ch-tile {
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+}
+.ch-tile:focus-visible {
+  outline: none;
+}
+.ch-tile .ch-img {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+}
+.ch-tile:hover .ch-img {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px -18px rgb(0 0 0 / 0.45);
+}
+.ch-tile:focus-visible .ch-img {
+  box-shadow: 0 0 0 3px var(--color-ivory), 0 0 0 5px var(--color-forest);
+}
+.ch-name {
+  transition: color 0.2s;
+}
+.ch-tile:hover .ch-name,
+.ch-row:hover .ch-name {
+  color: var(--color-forest);
+}
+
+.ch-row {
+  transition: background-color 0.15s;
+}
+.ch-row:hover {
+  background: rgb(127 110 80 / 0.09);
+}
+
+.ch-pill {
+  transition: background-color 0.15s, color 0.15s;
+}
+.ch-pill:hover {
+  background: rgb(127 110 80 / 0.1);
+}
+.ch-pill[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+.ch-pill[aria-pressed="true"] .ch-count {
+  color: var(--color-line-strong);
+}
+
+.ch-kin {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 26px 20px;
+}
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 30px 20px;
+}
+@media (max-width: 1180px) {
+  .ch-kin {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ch-kin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+  .ch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-tile .ch-img,
+  .ch-name,
+  .ch-row,
+  .ch-pill {
+    transition: none;
+  }
+  .ch-tile:hover .ch-img {
+    transform: none;
+  }
+}

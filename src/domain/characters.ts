@@ -42,7 +42,6 @@ const ACT = /^(has|had|is|was|gave|owes|wants|serves|loves|hates|\w+ed)\b/i;
 
 // ── Appearances ──────────────────────────────────────────────────────────────
 export type Tier = "kin" | "recurring" | "deity" | "once";
-export const TIERS: Tier[] = ["kin", "recurring", "deity", "once"];
 
 export type CastEntry = {
   character: Character;

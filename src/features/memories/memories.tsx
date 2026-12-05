@@ -1,6 +1,6 @@
 // Player memories: the dialog to add or edit one, and the card that shows one everywhere
 // (places, characters, lore, journal, session, My character).
-import { Lock, MapPin, Pencil, Trash2 } from "lucide-react";
+import { MapPin, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -258,13 +258,5 @@ export function MemoryCard({
       )}
       {editing && <MemoryDialog open onOpenChange={setEditing} note={note} />}
     </li>
-  );
-}
-
-export function PrivateHint() {
-  return (
-    <span className="inline-flex items-center gap-1 text-[12px] text-ink-faint">
-      <Lock className="size-3" /> Only you see private notes
-    </span>
   );
 }

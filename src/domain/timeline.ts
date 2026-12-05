@@ -41,18 +41,6 @@ export function place(
   return order === filter.order ? "in" : "out";
 }
 
-/** Like `place`, but "episode" mode also accepts earlier history (used for "known so far"). */
-export function knownBy(
-  episodeId: string | null | undefined,
-  filter: TimelineFilter,
-  index: EpisodeOrderIndex,
-): Placement {
-  if (!episodeId) return "undated";
-  const order = index.get(episodeId);
-  if (order === undefined) return "undated";
-  return order <= horizon(filter) ? "in" : "out";
-}
-
 export function compareVisits(index: EpisodeOrderIndex) {
   return (a: Visit, b: Visit) =>
     (index.get(a.episodeId) ?? 0) - (index.get(b.episodeId) ?? 0) || a.sequence - b.sequence;

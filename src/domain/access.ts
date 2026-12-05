@@ -19,8 +19,6 @@ export function isOwnNote(v: Viewer, note: Pick<Note, "authorId">) {
 }
 
 export const canSeeNote = (v: Viewer, note: Pick<Note, "authorId" | "private">) => !note.private || isOwnNote(v, note);
-/** Every member, players included, may add memories (shared or private). */
-export const canAddNote = (_v: Viewer) => true;
 export const canEditNote = (v: Viewer, note: Pick<Note, "authorId">) => isOwnNote(v, note);
 /** Authors delete their own; owners may also remove a shared memory. */
 export const canDeleteNote = (v: Viewer, note: Pick<Note, "authorId" | "private">) =>

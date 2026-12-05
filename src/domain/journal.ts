@@ -474,8 +474,6 @@ export function routeCaption(mapped: number, unmapped: number, partyShown: boole
 export type Grouping = "chapters" | "locations" | "threads";
 export type JournalPrefs = { group: Grouping; sort: Sort; open: string[] | null; lens: boolean; sel: string | null };
 
-export const DEFAULT_PREFS: JournalPrefs = { group: "chapters", sort: "newest", open: null, lens: false, sel: null };
-
 export const prefsKey = (campaignId: string | null, userId: string | null) =>
   `unrooted-kin:journal:${campaignId ?? "none"}:${userId ?? "local"}`;
 

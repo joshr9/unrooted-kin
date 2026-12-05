@@ -8,7 +8,6 @@ import { LORE } from "./lore";
 import { QUESTIONS } from "./questions";
 
 export const SEED_CAMPAIGN_ID = "dirge";
-export const SEED_VERSION = 1;
 
 type Generated = {
   id: string;

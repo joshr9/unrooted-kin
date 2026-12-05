@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { characterTone } from "@/components/campaign";
 import type { CampaignData, Character, Location } from "@/domain/schema";
 import type { Filters, Highlight, Journal, JournalPrefs, Session, ThreadGroup } from "@/domain/journal";
 
@@ -50,3 +51,6 @@ export type JournalModel = {
   /** Line to highlight from a passage link (#L123). */
   line: number | null;
 };
+
+/** A character's strong colour in the Journal (matches the tone of their avatar). */
+export const toneVar = (characterId: string) => `var(--j-tone-${characterTone(characterId)})`;

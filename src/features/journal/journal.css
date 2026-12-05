@@ -41,6 +41,14 @@
   --j-c-vision: var(--color-plum);
   --j-mystery: var(--color-plum);
   --j-shadow: 0 16px 48px rgb(42 41 37 / 0.22);
+  /* Character colours: strong versions of the six avatar tones, for the timeline and chips. */
+  --j-tone-0: #4f7a5c;
+  --j-tone-1: #b8892f;
+  --j-tone-2: #4f7396;
+  --j-tone-3: #85649a;
+  --j-tone-4: #b0603f;
+  --j-tone-5: #857a66;
+  --j-hl: var(--j-sage);
 }
 
 :root[data-theme="candle"] .journal,
@@ -81,6 +89,12 @@
   --j-c-vision: #c5a8d6;
   --j-mystery: #c5a8d6;
   --j-shadow: 0 -16px 48px rgb(0 0 0 / 0.6);
+  --j-tone-0: #9db8a0;
+  --j-tone-1: #e0b97a;
+  --j-tone-2: #9fc0da;
+  --j-tone-3: #c5a8d6;
+  --j-tone-4: #e3a08a;
+  --j-tone-5: #c2b8a3;
 }
 
 .journal {
@@ -361,8 +375,8 @@
   background: var(--j-gold);
   height: 18px;
 }
-.j-tick[data-state="me"] {
-  background: var(--j-sage-light);
+.j-tick[data-state="tone"] {
+  background: var(--j-hl);
   height: 18px;
 }
 .j-tick[data-state="selected"] {

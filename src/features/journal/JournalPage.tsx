@@ -26,7 +26,7 @@ import { CampaignTimeline } from "./CampaignTimeline";
 import { PresentRecap } from "./PresentRecap";
 import { SessionBrowser } from "./SessionBrowser";
 import { SessionReader } from "./SessionReader";
-import type { JournalModel, ReaderTab } from "./model";
+import { toneVar, type JournalModel, type ReaderTab } from "./model";
 import "./journal.css";
 
 export function PageFrame({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
@@ -189,17 +189,21 @@ export function JournalPage() {
     if (isFiltering(filters)) return new Set(journal.sessions.filter((s) => matchesFilters(s, filters)).map((s) => s.id));
     return null;
   }, [journal, terms, filters]);
+  const locations = useMemo(() => new Map(data.locations.map((l) => [l.id, l])), [data.locations]);
+  // A character filter (without a text search) lights the timeline in that character's colour.
+  const filterCharacter = !terms.length && filters.characterId ? data.characters.find((c) => c.id === filters.characterId) : undefined;
   const highlight = useMemo(
     () =>
       timelineHighlight(journal, {
         narrowing,
+        character: filterCharacter
+          ? { id: filterCharacter.id, name: filterCharacter.name, placeName: filters.placeId ? (locations.get(filters.placeId)?.name ?? null) : null }
+          : null,
         thread: focusThread ? { title: focusThread.lore.title, beats: focusThread.beats.length, sessionIds: focusThread.sessionIds } : null,
-        lens: lensOn && me ? { name: me.name, sessionIds: lensIds } : null,
+        lens: lensOn && me ? { id: me.id, name: me.name, sessionIds: lensIds } : null,
       }),
-    [journal, narrowing, focusThread, lensOn, me, lensIds],
+    [journal, narrowing, filterCharacter, filters.placeId, locations, focusThread, lensOn, me, lensIds],
   );
-
-  const locations = useMemo(() => new Map(data.locations.map((l) => [l.id, l])), [data.locations]);
 
   const model: JournalModel = {
     data,
@@ -273,7 +277,11 @@ export function JournalPage() {
 
   const view = isMobile && episodeId ? "read" : "browse";
   return (
-    <div className="journal flex h-full min-h-0 flex-col" data-view={view}>
+    <div
+      className="journal flex h-full min-h-0 flex-col"
+      data-view={view}
+      style={highlight.toneCharacterId ? ({ "--j-hl": toneVar(highlight.toneCharacterId) } as React.CSSProperties) : undefined}
+    >
       <CampaignTimeline m={model} />
       <div className="j-panes flex min-h-0 flex-1 overflow-hidden">
         {!reading && <SessionBrowser m={model} />}

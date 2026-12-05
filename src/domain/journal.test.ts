@@ -175,7 +175,7 @@ describe("search", () => {
 
 describe("timeline", () => {
   const thread = { title: "Dorian's family", beats: 3, sessionIds: new Set(["ep-01", "ep-07"]) };
-  const lens = { name: "Dorian", sessionIds: new Set(["ep-02"]) };
+  const lens = { id: "dorian", name: "Dorian", sessionIds: new Set(["ep-02"]) };
 
   it("prefers search, then thread, then lens", () => {
     expect(timelineHighlight(j, { narrowing: new Set(["ep-01"]), thread, lens }).hint).toBe("1 of 54 sessions matches");
@@ -184,9 +184,18 @@ describe("timeline", () => {
     expect(timelineHighlight(j, { narrowing: null }).mode).toBe("none");
   });
 
+  it("lights a character filter in that character's colour", () => {
+    const amedia = { id: "amedia", name: "Amedia" };
+    const h = timelineHighlight(j, { narrowing: new Set(["ep-01", "ep-02"]), character: amedia, lens });
+    expect(h).toMatchObject({ mode: "character", toneCharacterId: "amedia", hint: "Amedia is in the recorded key moments of 2 of 54 sessions" });
+    expect(tickState("ep-01", "ep-03", h)).toBe("tone");
+    expect(timelineHighlight(j, { narrowing: new Set(["ep-01"]), character: { ...amedia, placeName: "Glimmerbloom" } }).hint).toBe("Amedia at Glimmerbloom: 1 of 54 sessions");
+    expect(timelineHighlight(j, { narrowing: new Set(["ep-01"]) }).toneCharacterId).toBeNull();
+  });
+
   it("marks ticks", () => {
     const h = timelineHighlight(j, { narrowing: null, lens });
-    expect(tickState("ep-02", "ep-03", h)).toBe("me");
+    expect(tickState("ep-02", "ep-03", h)).toBe("tone");
     expect(tickState("ep-01", "ep-03", h)).toBe("dim");
     expect(tickState("ep-03", "ep-03", h)).toBe("selected");
     expect(tickState("ep-01", "ep-03", timelineHighlight(j, { narrowing: null }))).toBe("default");

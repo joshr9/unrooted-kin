@@ -9,7 +9,9 @@ import {
   searchSessions,
   type Session,
 } from "@/domain/journal";
-import type { JournalModel } from "./model";
+import { CharacterAvatar } from "@/components/campaign";
+import type { Character } from "@/domain/schema";
+import { toneVar, type JournalModel } from "./model";
 
 const SUGGESTIONS = ["Heartseed", "Guttrender", "Skyrend", "Luna"];
 
@@ -53,13 +55,16 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
       .sort((a, b) => (a.kind === "party" ? 0 : 1) - (b.kind === "party" ? 0 : 1) || a.name.localeCompare(b.name));
   }, [journal, data.characters]);
 
-  const active: { label: string; clear: () => void }[] = [];
+  const active: { label: string; clear: () => void; character?: Character }[] = [];
   if (filters.placeId) active.push({ label: `Place: ${m.location(filters.placeId)?.name ?? filters.placeId}`, clear: () => m.setFilters({ ...filters, placeId: null }) });
-  if (filters.characterId)
+  if (filters.characterId) {
+    const character = data.characters.find((c) => c.id === filters.characterId);
     active.push({
-      label: `Character: ${data.characters.find((c) => c.id === filters.characterId)?.name ?? filters.characterId}`,
+      label: `Character: ${character?.name ?? filters.characterId}`,
       clear: () => m.setFilters({ ...filters, characterId: null }),
+      character,
     });
+  }
   if (m.focusThread) active.push({ label: `Thread: ${m.focusThread.lore.title}`, clear: () => m.toggleThread(m.focusThread!.lore.id) });
   const filterCount = (filters.placeId ? 1 : 0) + (filters.characterId ? 1 : 0);
 
@@ -76,11 +81,10 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
               className="j-btn rounded-full! pl-1!"
               aria-pressed={m.lensOn}
               onClick={() => setPrefs({ lens: !prefs.lens })}
+              style={m.lensOn ? { borderColor: toneVar(m.me.id), boxShadow: `inset 0 0 0 1px ${toneVar(m.me.id)}` } : undefined}
               title={`Highlight sessions where ${m.me.name} is in a recorded key moment`}
             >
-              <span className="grid size-5 place-items-center rounded-full bg-(--j-sage-wash) text-[11px] font-bold text-(--j-sage-light)" aria-hidden>
-                {m.me.name[0]}
-              </span>
+              <CharacterAvatar character={m.me} size={22} />
               {m.me.name}’s lens
             </button>
           )}
@@ -155,7 +159,15 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
         {active.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             {active.map((a) => (
-              <button key={a.label} type="button" className="j-chip j-chip--active" onClick={a.clear} aria-label={`Remove ${a.label}`}>
+              <button
+                key={a.label}
+                type="button"
+                className={`j-chip j-chip--active ${a.character ? "pl-0.5! text-(--j-text)!" : ""}`}
+                onClick={a.clear}
+                aria-label={`Remove ${a.label}`}
+                style={a.character ? { borderColor: toneVar(a.character.id), boxShadow: `inset 0 0 0 1px ${toneVar(a.character.id)}` } : undefined}
+              >
+                {a.character && <CharacterAvatar character={a.character} size={22} />}
                 {a.label} <X className="size-3" aria-hidden />
               </button>
             ))}
@@ -192,7 +204,11 @@ function SessionRow({ s, m }: { s: Session; m: JournalModel }) {
       <span className={`pt-px text-[14px] tabular-nums ${current ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{s.n}</span>
       <span className="font-book text-[16.5px] leading-snug font-semibold text-(--j-text)">
         {s.episode.title}
-        {mine && <span className="j-badge-me" title={`${m.me!.name} is in this session`}>{m.me!.name[0]}</span>}
+        {mine && (
+          <span className="j-badge-me" title={`${m.me!.name} is in this session`} style={{ background: toneVar(m.me!.id), color: "var(--j-ground)" }}>
+            {m.me!.name[0]}
+          </span>
+        )}
         {(s.episode.flags.length > 0 || m.data.importQuestions.some((q) => q.status === "open" && q.relatedIds.includes(s.id))) && (
           <span title="Has a data note" className="ml-1.5 rounded border border-(--j-gold-line) px-1 align-[2px] font-sans text-[11px] font-normal text-(--j-gold-text)">note</span>
         )}

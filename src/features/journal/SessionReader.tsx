@@ -13,7 +13,7 @@ import {
   type Session,
 } from "@/domain/journal";
 import { MemoryCard } from "../memories/memories";
-import type { JournalModel } from "./model";
+import { toneVar, type JournalModel } from "./model";
 import { EpisodeEditButton, OriginalNotes } from "./notes";
 import { RouteMap } from "./RouteMap";
 
@@ -265,19 +265,24 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
             <h3 className="j-eyebrow mb-2.5 font-sans">Characters</h3>
             <div className="flex flex-wrap gap-1.5">
               {people.length === 0 && <span className="text-[14px] text-(--j-faint)">None recorded</span>}
-              {people.map((c) => (
+              {people.map((c) => {
+                const on = m.filters.characterId === c.id;
+                return (
                 <button
                   key={c.id}
                   type="button"
-                  className={`j-chip pl-0.5! ${c.kind === "party" ? "border-(--j-sage-line)!" : ""}`}
-                  onClick={() => m.filterCharacter(c.id)}
-                  title={`Show sessions with ${c.name}`}
+                  className={`j-chip pl-0.5! ${c.kind === "party" && !on ? "border-(--j-sage-line)!" : ""}`}
+                  aria-pressed={on}
+                  onClick={() => (on ? m.setFilters({ ...m.filters, characterId: null }) : m.filterCharacter(c.id))}
+                  title={on ? `Stop filtering by ${c.name}` : `Show sessions with ${c.name}`}
+                  style={on ? { borderColor: toneVar(c.id), boxShadow: `inset 0 0 0 1px ${toneVar(c.id)}` } : undefined}
                 >
                   <CharacterAvatar character={c} size={22} />
                   {c.name}
                   {c.id === m.me?.id && <span className="text-(--j-sage-light)"> · you</span>}
                 </button>
-              ))}
+                );
+              })}
             </div>
           </section>
           {otherLore.length > 0 && (

@@ -324,43 +324,68 @@ export function searchSessions(j: Journal, terms: readonly string[], sort: Sort,
 }
 
 // ── Timeline ─────────────────────────────────────────────────────────────────
-export type Highlight = { mode: "search" | "thread" | "lens" | "none"; ids: Set<string> | null; hint: string };
+export type Highlight = {
+  mode: "search" | "character" | "thread" | "lens" | "none";
+  ids: Set<string> | null;
+  hint: string;
+  /** Whose colour lights the timeline (character filter or my-character lens). */
+  toneCharacterId: string | null;
+};
 
-/** What the timeline lights, in priority order: search/filters → focused thread → my-character lens. */
+/**
+ * What the timeline lights, in priority order: search/filters → focused thread → my-character lens.
+ * Filtering by a character (without a text search) lights the timeline in that character's colour.
+ */
 export function timelineHighlight(
   j: Journal,
   o: {
     narrowing: Set<string> | null;
+    /** Set when the narrowing comes only from filters and one of them is a character. */
+    character?: { id: string; name: string; placeName?: string | null } | null;
     thread?: { title: string; beats: number; sessionIds: Set<string> } | null;
-    lens?: { name: string; sessionIds: Set<string> } | null;
+    lens?: { id: string; name: string; sessionIds: Set<string> } | null;
   },
 ): Highlight {
   const total = j.sessions.length;
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  if (o.narrowing && o.character) {
+    const n = o.narrowing.size;
+    return {
+      mode: "character",
+      ids: o.narrowing,
+      toneCharacterId: o.character.id,
+      hint: o.character.placeName
+        ? `${o.character.name} at ${o.character.placeName}: ${n} of ${total} sessions`
+        : `${o.character.name} is in the recorded key moments of ${n} of ${total} sessions`,
+    };
+  }
   if (o.narrowing)
-    return { mode: "search", ids: o.narrowing, hint: `${o.narrowing.size} of ${total} sessions ${o.narrowing.size === 1 ? "matches" : "match"}` };
+    return { mode: "search", ids: o.narrowing, toneCharacterId: null, hint: `${o.narrowing.size} of ${total} sessions ${o.narrowing.size === 1 ? "matches" : "match"}` };
   if (o.thread)
     return {
       mode: "thread",
       ids: o.thread.sessionIds,
+      toneCharacterId: null,
       hint: `${o.thread.title}: ${plural(o.thread.beats, "beat")} across ${plural(o.thread.sessionIds.size, "session")}`,
     };
   if (o.lens)
     return {
       mode: "lens",
       ids: o.lens.sessionIds,
+      toneCharacterId: o.lens.id,
       hint: `${o.lens.name} is in the recorded key moments of ${o.lens.sessionIds.size} of ${total} sessions`,
     };
-  return { mode: "none", ids: null, hint: "Click any mark to open that session · the outlined mark is the latest" };
+  return { mode: "none", ids: null, toneCharacterId: null, hint: "Click any mark to open that session · the outlined mark is the latest" };
 }
 
-export type TickState = "default" | "selected" | "hit" | "me" | "dim";
+/** "tone": lit in a character's colour; "hit": lit in gold. */
+export type TickState = "default" | "selected" | "hit" | "tone" | "dim";
 
 export function tickState(id: string, selectedId: string | undefined, h: Highlight): TickState {
   if (id === selectedId) return "selected";
   if (!h.ids) return "default";
   if (!h.ids.has(id)) return "dim";
-  return h.mode === "lens" ? "me" : "hit";
+  return h.toneCharacterId ? "tone" : "hit";
 }
 
 // ── Map framing ──────────────────────────────────────────────────────────────

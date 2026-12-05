@@ -1,0 +1,52 @@
+import type { RefObject } from "react";
+import type { CampaignData, Character, Location } from "@/domain/schema";
+import type { Filters, Highlight, Journal, JournalPrefs, Session, ThreadGroup } from "@/domain/journal";
+
+export type ReaderTab = "summary" | "notes";
+
+/** Everything the Journal's parts share: data, selection, list state and actions. */
+export type JournalModel = {
+  data: CampaignData;
+  journal: Journal;
+  selected: Session | undefined;
+  latest: Session | undefined;
+  /** The signed-in player's claimed character, if any. */
+  me: Character | null;
+  lensOn: boolean;
+  lensIds: Set<string>;
+  canEdit: boolean;
+  isMobile: boolean;
+  prefs: JournalPrefs;
+  setPrefs: (patch: Partial<JournalPrefs>) => void;
+  isOpen: (key: string) => boolean;
+  toggleOpen: (key: string) => void;
+  q: string;
+  setQ: (q: string) => void;
+  terms: string[];
+  filters: Filters;
+  setFilters: (f: Filters) => void;
+  clearAll: () => void;
+  threads: ThreadGroup[];
+  focusThread: ThreadGroup | undefined;
+  toggleThread: (loreId: string) => void;
+  followThread: (loreId: string) => void;
+  highlight: Highlight;
+  partyAt: string | null;
+  location: (id: string | null | undefined) => Location | undefined;
+  select: (id: string, opts?: { tab?: ReaderTab }) => void;
+  tab: ReaderTab;
+  setTab: (t: ReaderTab) => void;
+  reading: boolean;
+  setReading: (r: boolean) => void;
+  presenting: boolean;
+  setPresenting: (p: boolean) => void;
+  filterPlace: (id: string) => void;
+  filterCharacter: (id: string) => void;
+  backToList: () => void;
+  readerRef: RefObject<HTMLElement | null>;
+  searchRef: RefObject<HTMLInputElement | null>;
+  /** Changes on every selection so the reader's content fades in again. */
+  animKey: number;
+  /** Line to highlight from a passage link (#L123). */
+  line: number | null;
+};

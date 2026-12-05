@@ -1,0 +1,318 @@
+import { ArrowRight, BookOpen, ChevronLeft, Map as MapIcon, MapPin, MonitorPlay } from "lucide-react";
+import { Fragment, useMemo } from "react";
+import { Link } from "react-router";
+import { CharacterAvatar } from "@/components/campaign";
+import {
+  cropPosition,
+  dataNotes,
+  eventInvolves,
+  headingNote,
+  isThread,
+  positionsAsOf,
+  prevNext,
+  type Session,
+} from "@/domain/journal";
+import { MemoryCard } from "../memories/memories";
+import type { JournalModel } from "./model";
+import { EpisodeEditButton, OriginalNotes } from "./notes";
+import { RouteMap } from "./RouteMap";
+
+export const KIND_COLOR: Record<string, string> = {
+  battle: "var(--j-k-battle)",
+  discovery: "var(--j-k-discovery)",
+  encounter: "var(--j-k-encounter)",
+  event: "var(--j-k-event)",
+  departure: "var(--j-k-event)",
+};
+
+/** The selected session: banner, recap, key moments, full notes, characters, lore and memories. */
+export function SessionReader({ m }: { m: JournalModel }) {
+  const s = m.selected;
+  return (
+    <main ref={m.readerRef} aria-label="Session" className="j-reader j-pane j-scroll relative min-w-0 flex-1 overflow-y-auto bg-(--j-ground)">
+      <TopBar m={m} />
+      {s ? (
+        <Reader key={s.id} m={m} s={s} />
+      ) : (
+        <p className="px-6 py-12 text-(--j-soft) sm:px-12">
+          {m.journal.sessions.length ? "This session isn’t in the journal. It may have been deleted." : "No sessions yet."}{" "}
+          {m.latest && <button type="button" className="j-link" onClick={() => m.select(m.latest!.id)}>Open the latest session</button>}
+        </p>
+      )}
+    </main>
+  );
+}
+
+function TopBar({ m }: { m: JournalModel }) {
+  const { latest, selected } = m;
+  const notLatest = latest && selected && latest.id !== selected.id;
+  const party = m.location(m.partyAt)?.name;
+  return (
+    <div className="sticky top-0 z-10 flex min-h-12 items-center gap-2.5 border-b border-(--j-line) bg-[rgb(var(--j-fade)/0.92)] px-4 py-2 backdrop-blur-md sm:px-6">
+      <button type="button" className="j-btn j-btn--ghost j-show-mobile px-1.5!" onClick={m.backToList}>
+        <ChevronLeft className="size-4" aria-hidden /> Sessions
+      </button>
+      {notLatest && (
+        <button
+          type="button"
+          className="j-chip min-w-0 overflow-hidden border-(--j-sage-line)! whitespace-nowrap"
+          onClick={() => m.select(latest.id)}
+          title={`Open the latest session: ${latest.n} · ${latest.episode.title}`}
+        >
+          <span className="size-1.5 flex-none rounded-full bg-(--j-sage)" aria-hidden />
+          <span className="truncate">
+            Latest: {latest.n} · {latest.episode.title}
+            {party && <> — the party is in {party}</>}
+          </span>
+        </button>
+      )}
+      <span className="flex-1" />
+      {m.canEdit && selected && <EpisodeEditButton key={selected.id} episodeId={selected.id} />}
+      {selected && (
+        <button type="button" className="j-btn" onClick={() => m.setPresenting(true)} title="Show this recap full screen for the table" aria-label="Present">
+          <MonitorPlay className="size-3.5" aria-hidden /> <span className="j-hide-mobile">Present</span>
+        </button>
+      )}
+      <button type="button" className="j-btn j-hide-mobile" aria-pressed={m.reading} onClick={() => m.setReading(!m.reading)}>
+        <BookOpen className="size-3.5" aria-hidden /> Reading mode
+      </button>
+    </div>
+  );
+}
+
+function Reader({ m, s }: { m: JournalModel; s: Session }) {
+  const { data, journal } = m;
+  const ep = s.episode;
+  const isLatest = s.id === m.latest?.id;
+  const chapter = journal.chapters.find((c) => c.chapter.id === s.chapterId)?.chapter;
+  const positionOf = useMemo(() => positionsAsOf(data, ep.order), [data, ep.order]);
+  const name = (id: string) => m.location(id)?.name ?? id;
+
+  const bannerAt = [...s.placeIds].reverse().find((id) => positionOf(id)) ?? chapter?.focus;
+  const bannerPos = bannerAt ? positionOf(bannerAt) : null;
+  const heading = headingNote(ep);
+  const party = m.location(m.partyAt);
+  const { prev, next } = prevNext(journal, s.id);
+
+  const people = data.characters
+    .filter((c) => s.characterIds.includes(c.id))
+    .sort((a, b) => (a.kind === "party" ? 0 : 1) - (b.kind === "party" ? 0 : 1) || a.name.localeCompare(b.name));
+  const lore = data.lore.filter((l) => s.loreIds.includes(l.id));
+  const threads = lore.filter(isThread);
+  const otherLore = lore.filter((l) => !isThread(l));
+  const discoveries = s.events.filter((e) => e.kind === "discovery");
+  const notes = dataNotes(data.importQuestions, s.id);
+  const memories = data.notes.filter((n) => n.episodeId === s.id);
+  const mapTarget = [...s.placeIds].reverse().find((id) => positionOf(id)) ?? s.placeIds[s.placeIds.length - 1];
+
+  return (
+    <>
+      <div className="j-atlas relative -mt-12 h-[210px]" style={{ backgroundSize: "300% auto", backgroundPosition: cropPosition(bannerPos, 3, 5) }} role="img" aria-label={`Detail of the Dirge atlas around ${bannerAt ? name(bannerAt) : "Dirge"}`}>
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgb(var(--j-fade) / 0.15) 0%, rgb(var(--j-fade) / 0.4) 55%, rgb(var(--j-fade)) 100%)" }} />
+        <div className="absolute inset-x-0 bottom-3.5 flex flex-wrap items-center gap-2.5 px-5 sm:px-12">
+          <span className={`j-eyebrow ${isLatest ? "text-(--j-sage-light)!" : "text-(--j-text)!"}`}>{isLatest ? "Previously on…" : `Session ${s.n} of ${journal.sessions.length}`}</span>
+          {chapter && <span className="text-[13px] text-(--j-body)">· {chapter.title}</span>}
+        </div>
+      </div>
+
+      <div key={m.animKey} className="j-fade max-w-[1120px] px-5 sm:px-12">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
+          <span className="text-[15px] font-semibold text-(--j-sage) tabular-nums">Session {s.n}</span>
+          {heading && <span className="text-[13px] text-(--j-faint)">Heading in the notes: “{heading}”</span>}
+        </div>
+        <h2 className="mt-1.5 mb-2.5 max-w-[760px] font-book text-[30px] leading-[1.12] font-bold sm:text-[38px]">{ep.title}</h2>
+        <div className="flex flex-wrap items-center gap-1.5 text-[14px] text-(--j-soft)">
+          <MapPin className="size-3.5" aria-hidden />
+          {s.placeIds.length === 0 && <span>No place recorded</span>}
+          {s.placeIds.map((id, i) => (
+            <Fragment key={id}>
+              {i > 0 && <span className="text-(--j-faint)" aria-hidden>→</span>}
+              <button
+                type="button"
+                onClick={() => m.filterPlace(id)}
+                title={`Show sessions at ${name(id)}`}
+                className="text-(--j-body) underline decoration-(--j-sage-line) underline-offset-4 hover:text-(--j-text)"
+              >
+                {name(id)}
+              </button>
+            </Fragment>
+          ))}
+        </div>
+
+        {isLatest && (
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <button type="button" className="j-primary" onClick={() => { m.setTab("notes"); if (m.readerRef.current) m.readerRef.current.scrollTop = 0; }}>
+              Read latest session <ArrowRight className="size-4" aria-hidden />
+            </button>
+            <button type="button" className="j-secondary" onClick={() => m.setPresenting(true)}>Present recap</button>
+            {party && (
+              <span className="text-[14px] text-(--j-soft)">
+                The party ended the session in <span className="font-semibold text-(--j-text)">{party.name}</span>
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-1 border-b border-(--j-line)" role="tablist" aria-label="Session view">
+          <button type="button" role="tab" id="j-tab-summary" aria-controls="j-panel" aria-selected={m.tab === "summary"} className="j-tab mr-4" onClick={() => m.setTab("summary")}>Summary</button>
+          <button type="button" role="tab" id="j-tab-notes" aria-controls="j-panel" aria-selected={m.tab === "notes"} className="j-tab" onClick={() => m.setTab("notes")}>Full notes</button>
+          <span className="flex-1" />
+          <Link
+            to={mapTarget ? `/?loc=${mapTarget}&t=episode&ep=${s.id}` : `/?t=episode&ep=${s.id}`}
+            className="j-link inline-flex h-9 items-center gap-1.5 px-1.5 text-[14px]"
+          >
+            <MapIcon className="size-3.5" aria-hidden /> Show on map
+          </Link>
+        </div>
+      </div>
+
+      <div key={`b${m.animKey}`} className="j-fade flex max-w-[1120px] flex-col items-start gap-10 px-5 pt-7 pb-16 sm:px-12 lg:flex-row lg:gap-14">
+        <article id="j-panel" role="tabpanel" aria-labelledby={m.tab === "summary" ? "j-tab-summary" : "j-tab-notes"} className="w-full max-w-[680px] min-w-0 flex-1">
+          {m.tab === "summary" ? (
+            <>
+              <p className="mb-7 font-book text-[19px] leading-[1.65] text-(--j-body)">{ep.summary || "No summary yet."}</p>
+              {s.events.length > 0 && (
+                <>
+                  <h3 className="j-eyebrow mb-3 font-sans">Key moments</h3>
+                  <ol className="mb-8">
+                    {s.events.map((e) => (
+                      <li key={e.id} className="grid grid-cols-[minmax(0,1fr)] gap-1 border-t border-(--j-line) py-3.5 sm:grid-cols-[92px_minmax(0,1fr)] sm:gap-4">
+                        <span className="pt-[3px] text-[12px] tracking-[0.08em] uppercase" style={{ color: KIND_COLOR[e.kind] }}>{e.kind}</span>
+                        <span className="flex flex-col gap-0.5">
+                          <span className="font-semibold">
+                            {e.title}
+                            {m.lensOn && eventInvolves(e, m.me?.id) && (
+                              <span className="ml-2 rounded border border-(--j-sage-line) px-1.5 py-px align-[2px] text-[11px] tracking-wider text-(--j-sage-light) uppercase">{m.me!.name}</span>
+                            )}
+                          </span>
+                          {e.summary && <span className="text-[15px] text-(--j-body)">{e.summary}</span>}
+                          {e.locationId && <span className="text-[13px] text-(--j-faint)">{name(e.locationId)}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+              {(discoveries.length > 0 || threads.length > 0) && (
+                <>
+                  <h3 className="j-eyebrow mb-3 font-sans">Discoveries &amp; open threads</h3>
+                  <div className="mb-7 flex flex-col gap-2">
+                    {discoveries.map((e) => (
+                      <div key={e.id} className="flex items-start gap-2.5 rounded-[10px] border border-(--j-line) bg-(--j-raised) px-3.5 py-3">
+                        <span className="w-[84px] flex-none pt-0.5 text-[12px] tracking-wider text-(--j-k-discovery) uppercase">Discovery</span>
+                        <span className="flex-1">{e.title}{e.summary ? ` — ${e.summary}` : ""}</span>
+                      </div>
+                    ))}
+                    {threads.map((l) => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        className="j-card-btn flex items-center gap-2.5 rounded-[10px] border border-(--j-line) bg-(--j-raised) px-3.5 py-3 text-left"
+                        onClick={() => m.followThread(l.id)}
+                        title="Follow this thread across the campaign"
+                      >
+                        <span className="w-[84px] flex-none text-[12px] tracking-wider uppercase" style={{ color: l.kind === "thread" ? "var(--j-sage)" : "var(--j-mystery)" }}>
+                          {l.kind === "thread" ? "Thread" : "Mystery"}
+                        </span>
+                        <span className="flex-1">{l.title}</span>
+                        <span className="text-[13px] whitespace-nowrap text-(--j-faint)">Follow →</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <RouteMap
+                session={s}
+                positionOf={positionOf}
+                partyAt={m.partyAt ? { id: m.partyAt, pos: positionsAsOf(data, Number.MAX_SAFE_INTEGER)(m.partyAt) } : null}
+                isLatest={isLatest}
+                fallback={{ title: chapter?.title ?? "Dirge", pos: chapter ? positionOf(chapter.focus) : null }}
+                name={name}
+              />
+              <p className="mb-5 text-[13px] text-(--j-faint)">
+                Original notes, unedited · heading “{ep.label}” in {ep.sourceFile.split("/").pop()} · lines {ep.lineStart}–{ep.lineEnd}
+              </p>
+              <OriginalNotes episodeId={s.id} line={m.line} />
+            </>
+          )}
+
+          <nav aria-label="Session order" className="mt-9 grid grid-cols-2 gap-3">
+            {prev ? (
+              <button type="button" className="j-card-btn flex flex-col gap-1 rounded-xl border border-(--j-line-strong) px-4 py-3.5 text-left" onClick={() => m.select(prev.id, { tab: m.tab })}>
+                <span className="text-[12px] tracking-wider text-(--j-soft) uppercase">← Previous · Session {prev.n}</span>
+                <span className="font-book text-[16px] font-semibold">{prev.episode.title}</span>
+              </button>
+            ) : (
+              <span className="px-4 py-3.5 text-[13px] text-(--j-faint)">This is where the campaign begins.</span>
+            )}
+            {next ? (
+              <button type="button" className="j-card-btn flex flex-col items-end gap-1 rounded-xl border border-(--j-line-strong) px-4 py-3.5 text-right" onClick={() => m.select(next.id, { tab: m.tab })}>
+                <span className="text-[12px] tracking-wider text-(--j-soft) uppercase">Next · Session {next.n} →</span>
+                <span className="font-book text-[16px] font-semibold">{next.episode.title}</span>
+              </button>
+            ) : (
+              <span className="px-4 py-3.5 text-right text-[13px] text-(--j-faint)">This is the latest session.</span>
+            )}
+          </nav>
+          <p className="mt-2.5 text-[12px] text-(--j-faint)">Previous and Next always follow campaign order, whatever the list’s sort.</p>
+        </article>
+
+        <aside className="flex w-full flex-col gap-7 lg:w-[260px] lg:flex-none" aria-label="About this session">
+          <section>
+            <h3 className="j-eyebrow mb-2.5 font-sans">Characters</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {people.length === 0 && <span className="text-[14px] text-(--j-faint)">None recorded</span>}
+              {people.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`j-chip pl-0.5! ${c.kind === "party" ? "border-(--j-sage-line)!" : ""}`}
+                  onClick={() => m.filterCharacter(c.id)}
+                  title={`Show sessions with ${c.name}`}
+                >
+                  <CharacterAvatar character={c} size={22} />
+                  {c.name}
+                  {c.id === m.me?.id && <span className="text-(--j-sage-light)"> · you</span>}
+                </button>
+              ))}
+            </div>
+          </section>
+          {otherLore.length > 0 && (
+            <section>
+              <h3 className="j-eyebrow mb-2.5 font-sans">Lore</h3>
+              <ul className="flex flex-col">
+                {otherLore.map((l) => (
+                  <li key={l.id}>
+                    <Link to={`/lore/${l.id}`} className="block border-b border-(--j-line) py-1.5 text-[14px] text-(--j-body) hover:text-(--j-sage)">{l.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(notes.length > 0 || ep.flags.length > 0) && (
+            <section className="rounded-[10px] border border-(--j-gold-line) bg-(--j-gold-wash) px-3.5 py-3">
+              <h3 className="mb-1.5 font-sans text-[12px] font-bold tracking-[0.12em] text-(--j-gold-text) uppercase">Data note</h3>
+              {notes.map((q) => (
+                <p key={q.id} className="text-[14px] text-(--j-body)">
+                  <span className="font-semibold">{q.title}.</span> {q.detail}
+                </p>
+              ))}
+              {ep.flags.map((f) => <p key={f} className="mt-1 text-[14px] text-(--j-body)">{f}</p>)}
+            </section>
+          )}
+          {memories.length > 0 && (
+            <section>
+              <h3 className="j-eyebrow mb-2.5 font-sans">Memories</h3>
+              <ul className="space-y-2">
+                {memories.map((n) => <MemoryCard key={n.id} note={n} size="sm" />)}
+              </ul>
+            </section>
+          )}
+        </aside>
+      </div>
+    </>
+  );
+}

@@ -43,9 +43,9 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: "/", element: page(map, "MapPage") },
-      { path: "/journal", element: page(journal, "JournalPage") },
       { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
-      { path: "/journal/:episodeId", element: page(journal, "EpisodePage") },
+      // One route for the list and a session, so the browser keeps its scroll while you read.
+      { path: "/journal/:episodeId?", element: page(journal, "JournalPage") },
       { path: "/party", element: page(() => import("./features/party/PartyPage"), "PartyPage") },
       { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
       { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },

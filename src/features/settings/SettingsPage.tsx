@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { campaignKey, useCampaign, useCampaignMutations, useHistory, useImageUrl, useUpload } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
+import { EditorialHeader } from "@/components/editorial";
 import { friendlyMemberError } from "@/domain/authErrors";
 import { CharacterChoices, JoinLinkPanel, useMembers } from "../me/CharacterPicker";
 import { Badge } from "@/components/ui/badge";
@@ -32,9 +33,8 @@ export function SettingsPage() {
   const { mode, canEdit } = useSession();
   return (
     <PageFrame>
-      <p className="eyebrow">Settings</p>
-      <h1 className="mt-1 mb-6 font-serif text-[34px] leading-tight font-semibold">Campaign settings</h1>
-      <div className="space-y-5">
+      <EditorialHeader title="Campaign settings" />
+      <div className="mt-4 space-y-5">
         {mode === "demo" && (
           <div className="flex gap-3 rounded-2xl border border-gold/50 bg-gold-wash/60 p-4 text-[13.5px] text-gold-ink">
             <AlertTriangle className="size-5 shrink-0" />

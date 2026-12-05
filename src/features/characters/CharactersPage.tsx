@@ -73,21 +73,20 @@ export function CharactersPage() {
 
   return (
     <div ref={scroller} className="characters h-full overflow-y-auto">
-      <div className="mx-auto max-w-[1240px] px-[18px] pt-6 pb-14 sm:px-8 sm:pt-10 lg:px-14 lg:pt-14 lg:pb-24">
+      <div className="mx-auto max-w-[1240px] px-[18px] pt-4 pb-14 sm:px-8 sm:pt-6 lg:px-14 lg:pb-24">
         <EditorialHeader
-          eyebrow="Characters"
           title="Who we’ve met"
           intro={introLine(counts)}
           action={
             canEdit && (
-              <button type="button" onClick={() => setCreating(true)} className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
-                <Plus className="size-4" aria-hidden /> New character
+              <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
+                <Plus className="size-4" aria-hidden /> <span className="max-sm:sr-only">New character</span>
               </button>
             )
           }
         />
 
-        <div className="mt-8 flex flex-wrap items-center gap-1.5 border-b border-line pb-[18px] font-sans sm:mt-11">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-b border-line pb-[18px] font-sans">
           <FilterPills
             items={PILLS.map(([k, label]) => ({ key: k, label, count: k === "all" ? counts.all : counts[k] }))}
             value={tier}

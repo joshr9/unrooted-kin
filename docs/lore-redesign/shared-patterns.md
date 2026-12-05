@@ -19,7 +19,7 @@ Build each one **once** as a component and reuse it; don't copy markup between p
 ## Components
 | component | used by | what it is |
 |---|---|---|
-| `EditorialHeader` | Characters, Lore (and the Journal list header) | Cinzel eyebrow + large title + italic count line built from live data |
+| `EditorialHeader` | Every page: Characters, Lore, Journal list, Settings, Session, My character, Add episode | One compact row: Cinzel title (24px, 28px from sm) + one-line italic count line + action at right. No eyebrow (the shell breadcrumb names the section) |
 | `FilterPills` | all three | pills with counts; selected = filled ink with light text (make sure the selected colour wins) |
 | `CampaignAxis` | Journal timeline strip, Lore board and entry strips | session 1 → N axis with editorial chapter segments; supports zoom to a chapter, a "latest" marker, gridlines, a hover session guide |
 | `BeatDot` | Journal timeline, Lore lanes, entry strips | button on the axis, coloured by certainty; hollow ring for "mentioned"; tooltip on hover/focus; click opens with that beat highlighted |

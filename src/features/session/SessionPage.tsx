@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useCampaign, useCampaignMutations, useImageUrl } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
+import { EditorialHeader } from "@/components/editorial";
 import { ThreadStrip } from "@/components/ThreadStrip";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
@@ -70,13 +71,12 @@ export function SessionPage() {
 
   return (
     <PageFrame wide>
-      <p className="eyebrow">Session</p>
-      <h1 className="mt-1 font-serif text-[34px] leading-tight font-semibold">At the table</h1>
+      <EditorialHeader title="At the table" />
       <div className="mt-2">
         <PreviouslyOn compact />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           {here && world && (
             <Link to={`/?loc=${here.id}`} className="group relative block h-56 overflow-hidden rounded-2xl border border-line">

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CertaintyBadge, CharacterAvatar, EpisodeTag } from "@/components/campaign";
+import { EditorialHeader } from "@/components/editorial";
 import { ThreadStrip } from "@/components/ThreadStrip";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -64,18 +65,18 @@ export function MePage() {
 
   return (
     <PageFrame wide>
-      <p className="eyebrow">My character</p>
       {!me ? (
-        <section className="mt-2 max-w-2xl">
-          <h1 className="font-serif text-[34px] leading-tight font-semibold">Who do you play?</h1>
-          <p className="mt-1 mb-4 text-[14px] text-ink-soft">Pick your character. Your memories then carry their name and portrait.</p>
-          <CharacterChoices />
+        <section className="max-w-2xl">
+          <EditorialHeader title="Who do you play?" intro="Your memories carry your character's name and portrait." />
+          <div className="mt-4">
+            <CharacterChoices />
+          </div>
         </section>
       ) : (
-        <div className="mt-2 flex flex-wrap items-start gap-5">
-          <CharacterAvatar character={me} size={104} />
+        <div className="flex flex-wrap items-start gap-4 sm:gap-5">
+          <CharacterAvatar character={me} size={72} />
           <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-[34px] leading-tight font-semibold">{me.name}</h1>
+            <h1 className="font-serif text-[24px] leading-tight font-semibold sm:text-[28px]">{me.name}</h1>
             {me.aliases.length > 0 && <p className="text-[14px] text-ink-soft italic">Also: {me.aliases.join(" · ")}</p>}
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{me.description}</p>
             <div className="mt-3 flex flex-wrap gap-2">

@@ -92,7 +92,7 @@ export function LoreEntryPage() {
 
   return (
     <div ref={scroller} className="lore h-full overflow-x-hidden overflow-y-auto">
-      <article className="mx-auto max-w-[1180px] px-[18px] pt-6 pb-24 sm:px-14 sm:pt-8">
+      <article className="mx-auto max-w-[1180px] px-[18px] pt-4 pb-24 sm:px-14 sm:pt-6">
         <BackNav trail={trail} byId={byId} />
 
         <div className="mt-7 flex flex-wrap items-center gap-x-[18px] gap-y-1">
@@ -101,7 +101,7 @@ export function LoreEntryPage() {
           {canEdit && <button type="button" className={textAction} onClick={() => setEditing(true)}>Edit</button>}
           {canEdit && <button type="button" className={textAction} onClick={() => setBeatOpen(true)}>Add a beat</button>}
         </div>
-        <h1 className={cn("mt-3 font-book text-[40px] leading-[1.02] font-bold tracking-[-0.01em] sm:text-[60px]", isMystery && "italic")}>{l.title}</h1>
+        <h1 className={cn("mt-2 font-book text-[30px] leading-[1.05] font-bold tracking-[-0.01em] sm:text-[44px]", isMystery && "italic")}>{l.title}</h1>
         {l.aliases.length > 0 && <p className="mt-2 font-book text-[18px] text-ink-faint italic">also {l.aliases.join(", ")}</p>}
         {l.summary && <p className="mt-[18px] max-w-[660px] font-book text-[20px] leading-[1.45] sm:text-[23px]">{l.summary}</p>}
         <p className="mt-3.5 font-sans text-[14.5px] text-ink-soft">{entryMeta(l.kind, t, members.length)}</p>

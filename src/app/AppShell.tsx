@@ -33,7 +33,9 @@ export function AppShell() {
 
   return (
     <div className="flex h-dvh flex-col bg-ivory">
-      <header className="parchment flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel px-3 sm:h-16 sm:px-5">
+      {/* Padded by the safe areas: with viewport-fit=cover the page runs under the status bar and
+          camera (on a closed Duo the whole header sat behind Safari's blurred top edge). */}
+      <header className="parchment box-content flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel pt-[env(safe-area-inset-top)] pr-[max(12px,env(safe-area-inset-right))] pl-[max(12px,env(safe-area-inset-left))] sm:h-16 sm:pr-[max(20px,env(safe-area-inset-right))] sm:pl-[max(20px,env(safe-area-inset-left))]">
         <NavLink to="/" className="flex items-center gap-2.5">
           <img src="/compass.svg" alt="" className="size-7" />
           <span className="hidden font-wordmark text-[21px] font-bold tracking-wide sm:inline">Unrooted Kin</span>

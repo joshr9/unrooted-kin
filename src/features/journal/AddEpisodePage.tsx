@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
 import { Badge } from "@/components/ui/badge";
+import { EditorialHeader } from "@/components/editorial";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
@@ -214,14 +215,13 @@ export function AddEpisodePage() {
   return (
     <PageFrame wide>
       <Link to="/journal" className="text-[13px] text-ink-faint hover:text-forest">← All episodes</Link>
-      <p className="eyebrow mt-3">Journal</p>
-      <h1 className="font-serif text-[34px] leading-tight font-semibold">Add Episode {nextNumber}</h1>
+      <div className="mt-2"><EditorialHeader title={`Add Episode ${nextNumber}`} /></div>
       <p className="mt-1 max-w-2xl text-[14px] text-ink-soft">
         Paste the session's notes. The atlas finds the places, people and lore it already knows, proposes the route in the order places come up,
         and flags new names. Nothing is saved until you add the episode, and your notes are kept word for word.
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. The pond at New Dark" /></Field>

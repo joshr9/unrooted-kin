@@ -88,7 +88,7 @@ export function CharacterPage() {
   return (
     // Keyed so moving between profiles starts each at the top.
     <div key={c.id} className="characters h-full overflow-y-auto">
-      <article className="mx-auto max-w-[1180px] px-[18px] pt-6 pb-14 sm:px-8 sm:pt-8 lg:px-14 lg:pb-24">
+      <article className="mx-auto max-w-[1180px] px-[18px] pt-4 pb-14 sm:px-8 sm:pt-6 lg:px-14 lg:pb-24">
         <BackLink to={backTo} />
 
         <div className="mt-7 grid grid-cols-1 items-end gap-8 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-14">
@@ -120,7 +120,7 @@ export function CharacterPage() {
 
           <div className="lg:pb-9">
             <p className="font-serif text-[12px] tracking-[0.28em] text-ink-soft uppercase">{eyebrowFor(entry)}</p>
-            <h1 className="mt-2.5 font-book text-[42px] leading-[0.98] font-bold tracking-[-0.01em] sm:text-[68px]">{c.name}</h1>
+            <h1 className="mt-2 font-book text-[32px] leading-[1.02] font-bold tracking-[-0.01em] sm:text-[48px]">{c.name}</h1>
             {c.aliases.length > 0 && <p className="mt-2.5 font-book text-[19px] text-ink-faint italic">also {c.aliases.join(", ")}</p>}
             {c.description && <p className="mt-5 max-w-[620px] font-book text-[20px] leading-[1.45] sm:text-[23px]">{c.description}</p>}
             {toMe && <p className="mt-4 font-sans text-[15px] font-medium text-forest">{toMe}</p>}

@@ -123,22 +123,20 @@ export function LorePage() {
 
   return (
     <div ref={scroller} className="lore h-full overflow-x-hidden overflow-y-auto">
-      <div className="mx-auto max-w-[1440px] px-[14px] pt-[22px] pb-14 sm:px-10 sm:pt-11 sm:pb-20">
+      <div className="mx-auto max-w-[1440px] px-[14px] pt-4 pb-14 sm:px-10 sm:pt-6 sm:pb-20">
         <EditorialHeader
-          eyebrow="Lore"
           title="Threads, mysteries & factions"
-          size="lg"
           intro={introLine(counts)}
           action={
             canEdit && (
-              <button type="button" onClick={() => setCreating(true)} className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
-                <Plus className="size-4" aria-hidden /> New entry
+              <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
+                <Plus className="size-4" aria-hidden /> <span className="max-sm:sr-only">New entry</span>
               </button>
             )
           }
         />
 
-        <div className="mt-[30px] flex flex-wrap items-center gap-1.5 font-sans">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 font-sans">
           <FilterPills items={pills} value={kind} onChange={(k) => setParam("kind", k)} label="Kind of lore" />
           {me && <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden />}
           <MyCharacterLens character={me} on={lensOn} onToggle={() => setPrefs({ lens: !prefs.lens })} />

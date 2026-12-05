@@ -7,54 +7,31 @@ import { cn } from "@/lib/utils";
 import { CharacterAvatar } from "./campaign";
 import "./atlas.css";
 
-/** Cinzel eyebrow, a large Cinzel title and an italic line built from live counts. */
+/**
+ * The one page header every page uses: a Cinzel title, a short italic line built from live
+ * counts, and the page's action on the right. One compact row (two on phones) so content starts
+ * high on short screens; the shell's breadcrumb already names the section, so there is no eyebrow.
+ */
 export function EditorialHeader({
-  eyebrow,
   title,
   intro,
   action,
-  size = "xl",
+  as: Tag = "h1",
 }: {
-  eyebrow: string;
-  title: string;
+  title: ReactNode;
   intro?: ReactNode;
   action?: ReactNode;
-  /** xl: 72px (Characters); lg: 56px (Lore). Both shrink on phones. sm: a one-line list header (the Journal). */
-  size?: "xl" | "lg" | "sm";
+  /** h2 when the page already has an h1 (the Journal's list beside a reader). */
+  as?: "h1" | "h2";
 }) {
-  if (size === "sm")
-    return (
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-        <div className="flex min-w-0 items-baseline gap-x-2.5">
-          {eyebrow && <span className="sr-only">{eyebrow}: </span>}
-          <h2 className="font-serif text-[20px] font-semibold">{title}</h2>
-          {intro && <p className="font-book text-[15px] whitespace-nowrap text-ink-soft italic">{intro}</p>}
-        </div>
-        {action && <span className="ml-auto flex items-center gap-2">{action}</span>}
-      </div>
-    );
   return (
-    <>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-serif text-[12px] tracking-[0.28em] text-ink-soft uppercase">{eyebrow}</p>
-          <h1
-            className={cn(
-              "mt-2.5 font-serif leading-[1.02] font-semibold tracking-[-0.01em]",
-              size === "xl" ? "text-[44px] leading-none sm:text-[72px]" : "text-[36px] sm:text-[56px]",
-            )}
-          >
-            {title}
-          </h1>
-        </div>
-        {action}
+    <header className="page-head flex items-start gap-3">
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <Tag className="font-serif text-[24px] leading-tight font-semibold sm:text-[28px]">{title}</Tag>
+        {intro && <p className="min-w-0 font-book text-[15px] leading-snug text-ink-soft italic max-sm:line-clamp-1 sm:text-[16px]">{intro}</p>}
       </div>
-      {intro && (
-        <p className={cn("mt-4 font-book leading-snug text-ink-soft italic", size === "xl" ? "max-w-[640px] text-[19px] sm:text-[22px]" : "max-w-[760px] text-[18px] sm:text-[21px]")}>
-          {intro}
-        </p>
-      )}
-    </>
+      {action && <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>}
+    </header>
   );
 }
 

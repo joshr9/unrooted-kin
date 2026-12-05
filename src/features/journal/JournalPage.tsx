@@ -32,7 +32,7 @@ import "./journal.css";
 export function PageFrame({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <div className="h-full overflow-y-auto">
-      <div className={`mx-auto px-4 py-6 sm:px-8 sm:py-8 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>{children}</div>
+      <div className={`mx-auto px-4 pt-4 pb-6 sm:px-8 sm:pt-6 sm:pb-8 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>{children}</div>
     </div>
   );
 }

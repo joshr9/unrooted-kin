@@ -97,8 +97,7 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
   // Compact screens: the lens, Add, Filters and sort become icon buttons.
   const titleRow = (
     <EditorialHeader
-      size="sm"
-      eyebrow="Campaign"
+      as="h2"
       title="Journal"
       intro={`${journal.sessions.length} sessions`}
       action={

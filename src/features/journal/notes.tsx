@@ -100,11 +100,13 @@ export function EpisodeEditButton({ episodeId }: { episodeId: string }) {
   const data = useCampaign();
   const m = useCampaignMutations();
   const navigate = useNavigate();
-  const ep = data.episodes.find((e) => e.id === episodeId)!;
+  const ep = data.episodes.find((e) => e.id === episodeId);
   const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState(ep.title);
-  const [summary, setSummary] = useState(ep.summary);
+  const [title, setTitle] = useState(ep?.title ?? "");
+  const [summary, setSummary] = useState(ep?.summary ?? "");
   const [confirm, setConfirm] = useState(false);
+  // Gone mid-render: just deleted here (before the page moves on) or by another player.
+  if (!ep) return null;
   const save = async () => {
     await m.upsert("episodes", [EpisodeSchema.parse({ ...ep, title, summary, editedByUser: ep.origin === "source" || ep.editedByUser })], "Saving episode…");
     setOpen(false);

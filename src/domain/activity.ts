@@ -50,7 +50,7 @@ export function describe(changes: Change[]): string {
   if (main.collection === "locations" && main.before && main.after) {
     const { position: p1, updatedAt: _a, editedByUser: _e1, mapId: _m1, ...rest1 } = main.before;
     const { position: p2, updatedAt: _b, editedByUser: _e2, mapId: _m2, ...rest2 } = main.after;
-    text = !same(p1, p2) && same(rest1, rest2) ? `Moved ${name}` : `Edited ${name}`;
+    text = !same(p1, p2) && same(rest1, rest2) ? `${p1 ? "Moved" : "Placed"} ${name}${p2 ? "" : " off the map"}` : `Edited ${name}`;
   } else if (main.collection === "locationChanges" && main.before && main.after && !same(main.before.position, main.after.position)) {
     text = "Moved a place (as of an episode)";
   } else {

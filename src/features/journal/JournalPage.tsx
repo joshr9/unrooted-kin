@@ -130,7 +130,7 @@ export function JournalPage() {
   const { canEdit, campaignId, user } = useSession();
   const me = useMyCharacter();
   const { episodeId } = useParams();
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
   const { narrow, compact } = useJournalSize(rootRef);
@@ -155,6 +155,13 @@ export function JournalPage() {
   const fromList = useRef(false);
   const [reveal, setReveal] = useState<{ id: string | null; seq: number }>({ id: null, seq: 0 });
   const searchRef = useRef<HTMLInputElement | null>(null);
+  // "Search the session notes for …" from the command palette arrives as navigation state.
+  const incomingQ = (state as { q?: unknown } | null)?.q;
+  useEffect(() => {
+    if (typeof incomingQ !== "string" || !incomingQ) return;
+    setFilters({});
+    setQ(incomingQ);
+  }, [incomingQ, state]);
 
   const line = hash.startsWith("#L") ? Number(hash.slice(2)) || null : null;
 

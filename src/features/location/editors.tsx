@@ -18,12 +18,13 @@ import { epName } from "@/domain/labels";
 const splitList = (s: string) =>
   s.split(",").map((x) => x.trim()).filter(Boolean);
 
-export function EpisodeSelect({ value, onChange, allowNone = true, noneLabel = "No particular episode" }: { value: string | null; onChange: (v: string | null) => void; allowNone?: boolean; noneLabel?: string }) {
+export function EpisodeSelect({ value, onChange, allowNone = true, noneLabel = "No particular episode", id }: { value: string | null; onChange: (v: string | null) => void; allowNone?: boolean; noneLabel?: string; id?: string }) {
   const data = useCampaign();
   const eps = [...data.episodes].sort((a, b) => a.order - b.order);
   return (
-    <Select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
-      {allowNone && <option value="">{noneLabel}</option>}
+    <Select id={id} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
+      {/* Without a placeholder the browser would show Episode 1 while nothing is chosen. */}
+      {allowNone ? <option value="">{noneLabel}</option> : !value && <option value="" disabled>Pick an episode…</option>}
       {eps.map((e) => (
         <option key={e.id} value={e.id}>
           {epName(e)} — {e.title}
@@ -32,6 +33,7 @@ export function EpisodeSelect({ value, onChange, allowNone = true, noneLabel = "
     </Select>
   );
 }
+EpisodeSelect.fieldControl = true;
 
 // ── Location ──────────────────────────────────────────────────────────────
 export function LocationEditor({

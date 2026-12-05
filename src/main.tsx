@@ -25,6 +25,10 @@ const lore = () => import("./features/lore/LorePage");
 
 applySavedTheme();
 
+// The map is the home page (and the fallback route): download its code now, while sign-in and
+// the campaign data load, instead of waiting for them and only then starting.
+if (!/^\/(journal|party|me|session|characters|lore|settings)(\/|$)/.test(window.location.pathname)) void map();
+
 // Installable & usable offline (production builds only; dev keeps hot reload predictable).
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => undefined));

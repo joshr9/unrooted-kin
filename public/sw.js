@@ -3,7 +3,7 @@
 // - Built assets (/assets/*, hashed), the map art (/maps/*), icons and fonts: cache first.
 // Campaign data is not handled here: demo data lives in IndexedDB, and shared data keeps a
 // last-loaded copy on the device (see SupabaseRepository).
-const VERSION = "uk-v2";
+const VERSION = "uk-v3";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/compass.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

@@ -13,6 +13,8 @@ import { imageBounds, imageCorners, mercatorSize, roundNorm, toLngLat, toNorm, t
 
 // Bundlers move the library away from its worker file; point at it explicitly.
 maplibregl.setWorkerUrl(workerUrl);
+// Start the map's web workers as soon as this code loads, not when the first map is created.
+maplibregl.prewarm();
 
 export type CanvasPin = {
   id: string;

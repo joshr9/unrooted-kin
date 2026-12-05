@@ -28,7 +28,7 @@ import { toggleTheme } from "./AppShell";
 
 type Item = {
   id: string;
-  group: "Actions" | "Places" | "People" | "Lore" | "Episodes";
+  group: "Actions" | "Places" | "People" | "Lore" | "Episodes" | "Session notes";
   title: string;
   sub?: string;
   icon: LucideIcon;
@@ -43,7 +43,7 @@ export function GlobalSearch() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement).closest("input, textarea, select, [contenteditable]");
+      const typing = e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]");
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((x) => !x);
@@ -125,7 +125,9 @@ function Palette({ close }: { close: () => void }) {
     for (const e of episodes)
       if (!byNum.includes(e) && matches(query, e.title, e.label, epName(e)))
         out.push({ id: `e-${e.id}`, group: "Episodes", title: e.title, sub: epName(e, true), icon: BookOpen, run: go(`/journal/${e.id}`) });
-    return out.slice(0, 30);
+    // Names and titles only above; the full text of the notes is searched in the Journal.
+    const notes: Item = { id: "a-notes", group: "Session notes", title: `Search the session notes for “${query}”`, icon: Search, run: () => navigate("/journal", { state: { q: query } }) };
+    return [...out.slice(0, 29), notes];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, data, canEdit]);
 

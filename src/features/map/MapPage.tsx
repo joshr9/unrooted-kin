@@ -46,6 +46,11 @@ export function MapPage() {
   const mapDef = atlas.data.maps.find((x) => x.id === params.get("map")) ?? worldMap;
   const selectedId = params.get("loc");
   const image = useImageUrl(mapDef?.imagePath);
+  // MapLibre only asks for the artwork once its style and workers are up. Request it now so it
+  // downloads meanwhile; MapLibre's own request then comes from the browser cache.
+  useEffect(() => {
+    if (image.data) fetch(image.data).catch(() => undefined);
+  }, [image.data]);
 
   // Travel routes are shown only while "Our journey" is switched on (kept in the URL).
   const journeyOn = params.get("journey") === "1";

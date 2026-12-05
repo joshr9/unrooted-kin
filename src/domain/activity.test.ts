@@ -8,6 +8,12 @@ group("undo and history", () => {
     expect(describe([{ collection: "locations", key: "muddington", before: loc(0.1), after: loc(0.2, { editedByUser: true }) }])).toBe("Moved Muddington");
   });
 
+  it("describes placing an unplaced location, and taking one off the map", () => {
+    const unplaced = { ...loc(0), position: null };
+    expect(describe([{ collection: "locations", key: "muddington", before: unplaced, after: loc(0.2) }])).toBe("Placed Muddington");
+    expect(describe([{ collection: "locations", key: "muddington", before: loc(0.2), after: unplaced }])).toBe("Moved Muddington off the map");
+  });
+
   it("describes additions, deletions and grouped changes", () => {
     expect(describe([{ collection: "notes", key: "n1", before: null, after: { id: "n1", body: "We found a door" } }])).toBe("Added memory “We found a door”");
     expect(

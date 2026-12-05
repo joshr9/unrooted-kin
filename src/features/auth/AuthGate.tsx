@@ -137,6 +137,8 @@ function CampaignPicker() {
   const { supabaseRepo, setCampaign, signOut, user } = useSession();
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ["campaigns", user?.id], queryFn: () => supabaseRepo!.listCampaigns() });
+  // Starting a campaign is the DM's one-time step, so it stays behind a link: players never need it.
+  const [starting, setStarting] = useState(false);
   const [name, setName] = useState("Unrooted Kin");
   const [world, setWorld] = useState("Dirge");
   const [busy, setBusy] = useState(false);
@@ -186,6 +188,12 @@ function CampaignPicker() {
           </li>
         )}
       </ul>
+      {!starting ? (
+        <div className="flex items-center justify-between border-t border-line pt-3 text-[13px]">
+          <button type="button" className="text-ink-faint hover:text-ink" onClick={signOut}>Sign out</button>
+          <button type="button" className="text-ink-faint hover:text-forest" onClick={() => setStarting(true)}>Start a new campaign</button>
+        </div>
+      ) : (
       <form onSubmit={create} className="space-y-3 border-t border-line pt-4">
         <p className="eyebrow">Start a campaign</p>
         <div className="grid grid-cols-2 gap-3">
@@ -194,11 +202,12 @@ function CampaignPicker() {
         </div>
         {error && <p className="text-sm text-rust">{error}</p>}
         <div className="flex items-center justify-between">
-          <button type="button" className="text-[13px] text-ink-faint hover:text-ink" onClick={signOut}>Sign out</button>
+          <button type="button" className="text-[13px] text-ink-faint hover:text-ink" onClick={() => setStarting(false)}>Cancel</button>
           <Button type="submit" variant="primary" disabled={busy}><Plus /> Create</Button>
         </div>
-        <p className="text-xs text-ink-faint">Only the campaign owner does this. Episodes 1–54 and the atlas load on their own.</p>
+        <p className="text-xs text-ink-faint">You become its DM. Episodes 1–54 and the atlas load on their own.</p>
       </form>
+      )}
     </Frame>
   );
 }

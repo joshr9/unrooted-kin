@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lore — chronicle+</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Caveat:wght@500&amp;family=Cinzel:wght@500;600&amp;family=Cinzel+Decorative:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f6f2e9}*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}input,select{font:inherit}
+a{color:#3e5a47}a:hover{color:#2e4536}
+.atlas{background-image:url(/_blob/24112c0362d71f7d8bf7c5ab607ef1ae);background-repeat:no-repeat}
+.navi:hover{background:#ece7dc}.pill{transition:background .15s,color .15s}.pill:hover{background:#ece7dc}.pill.on{background:#2a2925;color:#fbf9f4!important}
+.cnt{font-size:12px;color:#8a8578;margin-left:5px}.pill.on .cnt{color:#d3c9b3}
+.row{transition:background .2s}.row:hover{background:#efe9dc}.row:hover .nm{color:#3e5a47}.nm{transition:color .2s}
+.dot{transition:transform .15s}.dot:hover{transform:translate(-50%,-50%) scale(1.6)!important}
+.view{animation:fd .3s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+:focus-visible{outline:2px solid #3e5a47;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.lab{transition:background .15s}.lab:hover{background:#efe9dc}.lane.on .lab{background:#e6ede4}.lane.on .nm{color:#2e4536}.lane.dim{opacity:.38}.lane.dim:hover{opacity:1}
+.dot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;padding:0}.dot .tip{position:absolute;bottom:calc(100% + 10px);width:260px;padding:10px 12px;border-radius:8px;background:#2a2925;color:#fbf9f4;font-size:12.5px;line-height:1.45;text-align:left;display:none;pointer-events:none;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dot:hover .tip,.dot:focus-visible .tip{display:block}.dot:hover{transform:translate(-50%,-50%) scale(1.35)}.tipL .tip{left:-10px}.tipR .tip{right:-10px}
+.chb{transition:background .15s,color .15s}.chb:hover{background:#ece7dc;color:#2a2925}.chb.on{background:#2a2925;color:#fbf9f4!important}
+.tog{transition:background .15s}.tog:hover{background:#ece7dc}
+@media (max-width:1240px){.lab{width:230px!important}}
+@media (max-width:1000px){.rail,.crumbs{display:none!important}}
+@media (max-width:640px){.epad{padding:24px 18px 56px!important}}
+@media (max-width:700px){.lane{flex-direction:column!important;align-items:stretch!important;padding:12px 0 8px!important}.lab{width:auto!important}.trk{margin:6px 8px 0!important}.axis{display:none!important}.boardpad{padding:22px 14px 56px!important}.hero{font-size:36px!important}.hsearch{display:none!important}.dot .tip{display:none}.fsearch{width:100%!important;order:9}}
+</style>
+</helmet>
+<div style="height:100vh;display:flex;flex-direction:column;background:#f6f2e9;color:#2a2925;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;overflow:hidden">
+<header style="height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid #e3dccb;background:#fbf9f4">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3e5a47" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 1v22M1 12h22"></path></svg>
+  <span style="font-family:'Cinzel Decorative',Cinzel,serif;font-weight:700;font-size:21px;letter-spacing:.02em">Unrooted Kin</span>
+  <span class="crumbs" style="display:flex;align-items:center;gap:10px"><span style="width:1px;height:26px;background:#e3dccb"></span><span style="font-family:Cinzel,serif;font-size:19px;font-weight:500">Dirge</span><span style="color:#8a8578">›</span><span style="font-family:Alegreya,serif;font-style:italic;font-size:17px;color:#57544c">Lore</span></span>
+  <span style="flex:1"></span>
+  <button type="button" class="hsearch" style="display:flex;align-items:center;gap:10px;width:280px;height:38px;padding:0 12px;border:1px solid #e3dccb;border-radius:10px;background:#fff;color:#6f6b62"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Search the atlas…<span style="margin-left:auto;font-size:11px;border:1px solid #e3dccb;border-radius:5px;padding:0 5px">⌘K</span></button>
+  <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#57544c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3e5a47" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Saved</span>
+  <span style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 5px;border:1px solid #e3dccb;border-radius:19px;background:#fff;font-size:14px"><span style="width:28px;height:28px;border-radius:50%;background:#f5ecd6;display:grid;place-items:center;font-family:Cinzel,serif;font-size:12px">D</span>Dorian</span>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+  <nav class="rail" aria-label="App" style="width:230px;flex:none;display:flex;flex-direction:column;gap:4px;padding:20px 14px;border-right:1px solid #e3dccb;background:#f6f2e9;font-family:Alegreya,serif;font-size:19px">
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#2a2925;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"></path><path d="M9 4v14M15 6v14"></path></svg>Map</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#2a2925;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3ZM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7Z"></path></svg>Journal</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#2a2925;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Characters</a>
+    <a href="#" aria-current="page" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#fbf9f4;background:#3e5a47;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 13 9 5 9-5"></path></svg>Lore</a>
+    <span style="flex:1"></span>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:10px;color:#57544c;text-decoration:none;font-family:'Alegreya Sans',sans-serif;font-size:15px">My character</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:10px;color:#57544c;text-decoration:none;font-family:'Alegreya Sans',sans-serif;font-size:15px">Session mode</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:10px;color:#57544c;text-decoration:none;font-family:'Alegreya Sans',sans-serif;font-size:15px">Settings</a>
+  </nav>
+  <main ref="{{mainRef}}" style="flex:1;min-width:0;overflow-y:auto;overflow-x:hidden">
+    <sc-if value="{{isBoard}}" hint-placeholder-val="{{ true }}">
+    <div class="boardpad view" style="padding:44px 40px 80px">
+      <p style="margin:0;font-family:Cinzel,serif;font-size:12px;letter-spacing:.28em;color:#57544c">LORE</p>
+      <h1 class="hero" style="margin:10px 0 0;font-family:Cinzel,serif;font-weight:600;font-size:56px;line-height:1.02">Threads, mysteries &amp; factions</h1>
+      <p style="margin:14px 0 0;max-width:760px;font-family:Alegreya,serif;font-style:italic;font-size:21px;line-height:1.4;color:#57544c">{{intro}}</p>
+
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:30px 0 0">
+        <sc-for list="{{pills}}" as="p" hint-placeholder-count="5"><button type="button" class="{{p.cls}}" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height:32px;padding:0 13px;border-radius:16px;font-size:14px;color:#57544c">{{p.label}}<span class="cnt">{{p.count}}</span></button></sc-for>
+        <span style="width:1px;height:20px;background:#e3dccb;margin:0 6px"></span>
+        <button type="button" class="tog" onClick="{{toggleLens}}" aria-pressed="{{lens}}" title="Highlight entries Dorian is part of" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 4px;border-radius:16px;border:1px solid {{lensBorder}};background:{{lensBg}};font-size:14px;color:#2a2925"><span style="width:24px;height:24px;border-radius:50%;background:#f5ecd6;display:grid;place-items:center;font-family:Cinzel,serif;font-size:10px">D</span>Dorian’s lens</button>
+        <span style="flex:1"></span>
+        <label class="fsearch" style="position:relative;width:240px"><span style="position:absolute;left:12px;top:8px;color:#6f6b62"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><input type="search" aria-label="Search lore and beats" placeholder="Search lore and beats" value="{{q}}" onChange="{{onQ}}" style="width:100%;height:32px;padding:0 12px 0 34px;border-radius:16px;border:1px solid #e3dccb;background:#fbf9f4;color:#2a2925;outline:none"></label>
+        <select aria-label="Order" value="{{order}}" onChange="{{onOrder}}" style="height:32px;border:0;background:transparent;color:#57544c;font-size:14px"><option value="recent">Latest activity</option><option value="campaign">Campaign order</option></select>
+        <button type="button" onClick="{{newEntry}}" style="height:32px;padding:0 14px;border-radius:16px;background:#3e5a47;color:#fbf9f4;font-size:14px">+ New</button>
+      </div>
+      <p style="margin:14px 0 0;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:#57544c">
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#3e5a47"></span>Fact</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#b07d22"></span>Rumor</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#4d6a84"></span>Theory</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#6d527a"></span>Vision</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #8a8578;box-sizing:border-box"></span>Mentioned, no dated beat</span>
+        <span style="color:#6f6b62">· nightmares and guesses are never treated as facts</span>
+        <sc-if value="{{hasStatus}}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;color:{{statusColor}};font-weight:500">{{status}}</span></sc-if>
+      </p>
+
+      <div class="axis" style="position:sticky;top:0;z-index:5;background:#f6f2e9;margin-top:24px;padding:10px 0 8px;border-bottom:1px solid #d3c9b3;display:flex;align-items:flex-end">
+        <span class="lab" style="width:290px;flex:none;padding-left:8px;font-size:11px;letter-spacing:.14em;color:#6f6b62">{{axisLabel}}<sc-if value="{{zoomed}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{unzoom}}" style="display:block;margin-top:3px;letter-spacing:0;font-size:13px;color:#3e5a47;text-decoration:underline;text-underline-offset:3px">{{allLabel}}</button></sc-if></span>
+        <span ref="{{trackRef}}" style="position:relative;flex:1;height:34px;margin-right:8px">
+          <sc-for list="{{chapters}}" as="c" hint-placeholder-count="11"><button type="button" class="{{c.cls}}" onClick="{{c.zoom}}" title="{{c.tip}}" style="position:absolute;left:{{c.x}};width:{{c.w}};top:0;height:34px;padding:2px 0 0 5px;border-left:1px solid #d3c9b3;border-radius:0 4px 4px 0;font-size:10.5px;line-height:13px;color:#57544c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.short}}<br><span style="opacity:.75">{{c.range}}</span></button></sc-for>
+          <sc-if value="{{showLatest}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:{{latestX}};bottom:-21px;transform:translateX(-100%);padding:1px 7px;border-radius:8px 0 0 8px;background:#3e5a47;color:#fbf9f4;font-size:10px;letter-spacing:.06em;white-space:nowrap">LATEST · {{latestN}}</span></sc-if>
+        </span>
+      </div>
+
+      <div onMouseMove="{{onMove}}" onMouseLeave="{{onLeave}}">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+        <section>
+          <button type="button" onClick="{{g.toggle}}" aria-expanded="{{g.isOpen}}" style="display:flex;align-items:baseline;gap:12px;margin:34px 0 8px;width:100%">
+            <span style="font-family:Cinzel,serif;font-size:22px;font-weight:600">{{g.title}}</span><span style="font-size:14px;color:#8a8578">{{g.count}}</span>
+            <span style="font-family:Alegreya,serif;font-style:italic;font-size:16px;color:#6f6b62">{{g.note}}</span>
+            <span style="flex:1"></span><span style="font-size:13px;color:#6f6b62">{{g.sign}}</span>
+          </button>
+          <sc-if value="{{g.isOpen}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{g.lanes}}" as="l" hint-placeholder-count="5">
+            <div class="{{l.cls}}" style="display:flex;align-items:center;border-bottom:1px solid #ece7dc;padding:{{l.pad}}">
+              <button type="button" class="lab" onClick="{{l.pick}}" aria-current="{{l.cur}}" style="width:290px;flex:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:4px 16px 4px 8px;border-radius:6px;min-width:0">
+                <span class="nm" style="display:block;font-family:Alegreya,serif;font-weight:700;font-style:{{l.style}};font-size:{{l.size}};line-height:1.2">{{l.title}}</span>
+                <sc-if value="{{l.hasSum}}" hint-placeholder-val="{{ true }}"><span style="display:block;margin-top:2px;font-size:13px;color:#57544c;line-height:1.35;display:-webkit-box;-webkit-line-clamp:{{l.clamp}};-webkit-box-orient:vertical;overflow:hidden">{{l.summary}}</span></sc-if>
+                <span style="display:flex;align-items:center;gap:8px;margin-top:3px;font-size:12px;color:#6f6b62"><sc-for list="{{l.faces}}" as="p" hint-placeholder-count="0"><span title="{{p.name}}" style="position:relative;width:16px;height:21px;margin-right:-5px;border-radius:3px;overflow:hidden;background:{{p.tone}};box-shadow:0 0 0 1.5px #f6f2e9"><span class="atlas" style="position:absolute;inset:0;background-size:800% auto;background-position:{{p.pos}}"></span></span></sc-for><span style="margin-left:{{l.metaGap}}">{{l.meta}}</span><sc-if value="{{l.lately}}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:10px;letter-spacing:.08em;color:#3e5a47;border:1px solid #c9d6ca;border-radius:8px;padding:0 6px">ACTIVE LATELY</span></sc-if></span>
+              </button>
+              <div class="trk" style="position:relative;flex:1;height:{{l.h}};margin-right:8px">
+                <sc-for list="{{l.grid}}" as="x" hint-placeholder-count="10"><span style="position:absolute;left:{{x.x}};top:0;bottom:0;width:1px;background:#ece7dc"></span></sc-for>
+                <sc-if value="{{showLatest}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:{{latestX}};top:0;bottom:0;width:0;border-left:1px dashed #c9d6ca"></span></sc-if>
+                <sc-if value="{{hasGuide}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{guideX}};top:0;bottom:0;width:1px;background:#b07d22;opacity:.55"></span></sc-if>
+                <span style="position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;left:{{l.spanL}};width:{{l.spanW}};background:{{l.spanColor}}"></span>
+                <sc-for list="{{l.dots}}" as="b" hint-placeholder-count="5"><button type="button" class="{{b.cls}}" onClick="{{b.pick}}" aria-label="{{b.aria}}" style="left:{{b.x}};top:50%;width:{{b.size}};height:{{b.size}};background:{{b.fill}};border:{{b.border}};opacity:{{b.op}}"><span class="tip" aria-hidden="true"><span style="display:block;font-size:11px;letter-spacing:.08em;color:{{b.tipColor}};margin-bottom:3px">SESSION {{b.n}} · {{b.kind}}</span>{{b.text}}<span style="display:block;margin-top:4px;color:#b8b2a5;font-style:italic">{{b.sess}}</span></span></button></sc-for>
+              </div>
+            </div>
+          </sc-for>
+          </sc-if>
+        </section>
+      </sc-for>
+      </div>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin-top:40px;font-family:Alegreya,serif;font-style:italic;font-size:22px;color:#57544c">Nothing in the lore matches. Try a name, a place, or a word from a beat.</p></sc-if>
+    </div>
+    </sc-if>
+    <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+    <article class="epad view" style="max-width:1180px;margin:0 auto;padding:32px 56px 96px">
+      <nav style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:28px;font-size:15px">
+        <button type="button" onClick="{{back}}" style="display:inline-flex;align-items:center;gap:8px;color:#57544c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>{{backLabel}}</button>
+        <sc-if value="{{hasBack}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{toBoard}}" style="color:#6f6b62;font-size:14px">All lore</button></sc-if>
+      </nav>
+      <dc-import name="LoreDetail" lore-id="{{selId}}" variant="page" focus-n="{{focusN}}" on-pick="{{pickId}}" on-toast="{{flash}}" hint-size="100%,1300px"></dc-import>
+    </article>
+    </sc-if>
+  </main>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;padding:10px 18px;border-radius:20px;background:#2a2925;color:#fbf9f4;font-size:14px">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const DATA_URL = '/_blob/9b5b523cd323b7842858b2f98494456b';
+const TONES = ['#e6ede4', '#f5ecd6', '#e3eaf0', '#ece4ef', '#f6e5dc', '#ece7dc'];
+const CERT = { fact: '#3e5a47', rumor: '#b07d22', theory: '#4d6a84', vision: '#6d527a' };
+const hash = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const tone = (id) => TONES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const ini = (n) => n.replace(/[^A-Za-z' ]/g, '').split(/\s+/).filter((w) => w && !/^(the|of|dr)$/i.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+function crop(id, p, z) {
+  p = p || { x: 0.5, y: 0.5 }; const h = hash(id);
+  const x = Math.min(0.98, Math.max(0.02, p.x + ((h % 100) / 100 - 0.5) * 0.06)), y = Math.min(0.98, Math.max(0.02, p.y + (((h >> 7) % 100) / 100 - 0.5) * 0.05));
+  const r = (z * 0.75) / (4 / 3);
+  return Math.max(0, Math.min(100, ((x * z - 0.5) / (z - 1)) * 100)).toFixed(1) + '% ' + Math.max(0, Math.min(100, ((y * r - 0.5) / (r - 1)) * 100)).toFixed(1) + '%';
+}
+const GROUPS = [['thread', 'Threads'], ['mystery', 'Mysteries'], ['faction', 'Factions'], ['item', 'Artifacts & finds']];
+const groupOf = (l) => (l.kind === 'artifact' || l.kind === 'discovery' ? 'item' : l.kind);
+const span = (l) => (l.first == null ? 'No session yet' : l.first === l.last ? 'Session ' + l.first : 'Sessions ' + l.first + '–' + l.last);
+const ME = 'dorian';
+const KINDW = { fact: 'FACT', rumor: 'RUMOR', theory: 'THEORY', vision: 'VISION' };
+const NOTES = { thread: 'the stories we keep following', mystery: 'questions the Kin keep asking', faction: 'who stands with whom', item: 'things found, carried and lost' };
+const KEY = 'uk-lore-plus';
+class Component extends DCLogic {
+  constructor(p) {
+    super(p); let s = {};
+    try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    this.state = { data: null, q: '', tab: 'all', sel: s.sel || null, focusN: 0, view: 'board', toast: '', zoom: null, hoverN: 0, lens: !!s.lens, order: s.order || 'recent', closed: s.closed || [], hist: [] };
+    this.trackRef = (el) => { this.trackEl = el; };
+    this.mainRef = (el) => { this.mainEl = el; };
+  }
+  componentDidMount() { fetch(DATA_URL).then((r) => r.json()).then((d) => this.setState({ data: d })); }
+  save(p) { this.setState(p, () => { try { const s = this.state; localStorage.setItem(KEY, JSON.stringify({ sel: s.sel, lens: s.lens, order: s.order, closed: s.closed })); } catch (e) {} }); }
+  select(id, n, fromDetail) {
+    const st = this.state;
+    if (st.view === 'board' && this.mainEl) this.boardScroll = this.mainEl.scrollTop;
+    const hist = fromDetail && st.sel && st.sel !== id ? st.hist.concat([st.sel]) : fromDetail ? st.hist : [];
+    this.save({ sel: id, focusN: n || 0, view: 'detail', hist });
+    setTimeout(() => { if (this.mainEl) this.mainEl.scrollTop = 0; }, 0);
+  }
+  toBoard() { this.setState({ view: 'board', hist: [], hoverN: 0 }); setTimeout(() => { if (this.mainEl) this.mainEl.scrollTop = this.boardScroll || 0; }, 0); }
+  flash(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const st = this.state, d = st.data;
+    // The campaign's length comes from the data: the newest session sets the axis, the LATEST marker and the labels.
+    const N = d ? Math.max.apply(null, Object.keys(d.titles).map(Number)) : 54;
+    const lo = st.zoom ? st.zoom.from - 0.5 : 0.5, hi = st.zoom ? st.zoom.to + 0.5 : N + 0.5;
+    const X = (n) => (((n - lo) / (hi - lo)) * 100).toFixed(2) + '%';
+    const inside = (n) => n > lo && n < hi;
+    const h = { q: st.q, toast: st.toast, hasToast: !!st.toast, selId: st.sel || '', focusN: st.focusN, order: st.order, mainRef: this.mainRef, isBoard: st.view === 'board', isDetail: st.view === 'detail', toBoard: () => this.toBoard(),
+      trackRef: this.trackRef, lens: st.lens, lensBorder: st.lens ? '#3e5a47' : '#e3dccb', lensBg: st.lens ? '#e6ede4' : 'transparent',
+      onQ: (e) => this.setState({ q: e.target.value }), onOrder: (e) => this.save({ order: e.target.value }), toggleLens: () => this.save({ lens: !st.lens }),
+      pickId: (id) => this.select(id, 0, true), flash: (m) => this.flash(m), unzoom: () => this.setState({ zoom: null }),
+      onMove: (e) => { if (!this.trackEl) return; const r = this.trackEl.getBoundingClientRect(); const f = (e.clientX - r.left) / r.width; const n = f < 0 || f > 1 ? 0 : Math.round(lo + f * (hi - lo)); if (n !== st.hoverN) this.setState({ hoverN: n }); },
+      onLeave: () => { if (st.hoverN) this.setState({ hoverN: 0 }); },
+      newEntry: () => this.flash('Prototype: opens the existing New entry form') };
+    if (!d) return Object.assign(h, { pills: [], groups: [], chapters: [], intro: 'Gathering the lore…' });
+    const T = d.titles, byId = {}; d.lore.forEach((l) => { byId[l.id] = l; });
+    const q = st.q.trim().toLowerCase();
+    const beatHit = (b) => !!q && b.t.toLowerCase().includes(q);
+    const hit = (l) => !q || [l.title, l.summary].concat(l.aliases).join(' ').toLowerCase().includes(q) || l.beats.some(beatHit);
+    const want = (g) => st.tab === 'all' || st.tab === g;
+    const of = (g) => d.lore.filter((l) => groupOf(l) === g);
+    const latestFrom = d.chapters[d.chapters.length - 1].from_;
+    const grid = d.chapters.slice(1).filter((c) => inside(c.from_ - 0.5)).map((c) => ({ x: X(c.from_ - 0.5) }));
+    const lensOn = (l) => l.chars.includes(ME);
+    const lane = (l) => {
+      const g = groupOf(l), big = g === 'thread' || g === 'mystery';
+      const beatNs = new Set(l.beats.map((b) => b.n));
+      const nearEdge = (n) => (((n - lo) / (hi - lo)) > 0.72 ? 'tipR' : 'tipL');
+      const dots = l.beats.filter((b) => inside(b.n)).map((b) => {
+        const m = beatHit(b);
+        return { n: b.n, x: X(b.n), size: big ? '13px' : '11px', fill: CERT[b.c] || CERT.fact, border: m ? '2.5px solid #e0b97a' : '2.5px solid #f6f2e9', op: q && !m && !([l.title, l.summary].join(' ').toLowerCase().includes(q)) ? '.35' : '1',
+          cls: 'dot ' + nearEdge(b.n), kind: KINDW[b.c] || 'FACT', tipColor: b.c === 'fact' ? '#a7c2ab' : b.c === 'rumor' ? '#e8c27a' : b.c === 'theory' ? '#a9c3dc' : '#cdb4da', text: b.t, sess: T[b.n],
+          aria: 'Session ' + b.n + ', ' + b.c + ': ' + b.t, pick: () => this.select(l.id, b.n) };
+      }).concat(l.sess.filter((n) => !beatNs.has(n) && inside(n)).map((n) => ({ n, x: X(n), size: '10px', fill: '#f6f2e9', border: '1.5px solid #8a8578', op: q ? '.35' : '1', cls: 'dot ' + nearEdge(n),
+        kind: 'MENTIONED', tipColor: '#d3c9b3', text: 'Comes up in this session; no dated beat recorded yet.', sess: T[n], aria: 'Session ' + n + ': mentioned', pick: () => this.select(l.id, 0) })));
+      const faces = g === 'faction' ? l.chars.filter((id) => d.chars[id]).slice(0, 5).map((id) => ({ name: d.chars[id].name, tone: tone(id), pos: crop(id, d.chars[id].metPos, 8) })) : [];
+      const meta = g === 'faction' ? (l.chars.length ? l.chars.length + (l.chars.length === 1 ? ' member · ' : ' members · ') : 'No members recorded · ') + span(l)
+        : l.beats.length ? l.beats.length + (g === 'mystery' ? (l.beats.length === 1 ? ' clue · ' : ' clues · ') : ' beats · ') + span(l) : (l.first == null ? 'Not tagged in any session yet' : span(l));
+      const cl = Math.max(lo, l.first || lo), cr = Math.min(hi, l.last || lo);
+      return { title: l.title, style: g === 'mystery' ? 'italic' : 'normal', size: g === 'thread' ? '19px' : g === 'mystery' ? '19px' : g === 'faction' ? '16.5px' : '15.5px',
+        summary: l.summary, hasSum: big, clamp: g === 'thread' ? 2 : 1, faces, metaGap: faces.length ? '8px' : '0', meta, h: big ? '64px' : g === 'faction' ? '46px' : '34px', pad: big ? '10px 0' : '5px 0',
+        lately: (l.last || 0) >= latestFrom && big, grid, dots,
+        cls: 'lane' + (st.sel === l.id ? ' on' : '') + (st.lens && !lensOn(l) && st.sel !== l.id ? ' dim' : ''), cur: st.sel === l.id ? 'true' : 'false',
+        spanL: l.first != null && cr >= cl ? X(cl) : '0%', spanW: l.first != null && cr >= cl ? Math.max(0.4, ((cr - cl) / (hi - lo)) * 100).toFixed(2) + '%' : '0%', spanColor: l.beats.length ? '#d5e0d6' : '#e3dccb',
+        pick: () => this.select(l.id, 0) };
+    };
+    const sorter = st.order === 'campaign' ? (a, b) => (a.first || 99) - (b.first || 99) : (a, b) => (b.last || 0) - (a.last || 0);
+    const groups = GROUPS.filter(([k]) => want(k)).map(([k, label]) => {
+      const ls = of(k).filter(hit).filter((l) => !st.zoom || (l.first != null && l.last >= st.zoom.from && l.first <= st.zoom.to)).sort(sorter);
+      if (!ls.length) return null;
+      const isOpen = !!q || !st.closed.includes(k);
+      return { title: label, count: String(ls.length), note: NOTES[k], isOpen, sign: isOpen ? 'Hide' : 'Show', lanes: isOpen ? ls.map(lane) : [],
+        toggle: () => { const c = st.closed.slice(), i = c.indexOf(k); if (i >= 0) c.splice(i, 1); else c.push(k); this.save({ closed: c }); } };
+    }).filter(Boolean);
+    const shown = groups.reduce((a, g) => a + Number(g.count), 0);
+    const chs = d.chapters.map((c, i) => (i === d.chapters.length - 1 ? Object.assign({}, c, { to: Math.max(c.to, N) }) : c));
+    const chapters = chs.filter((c) => c.to >= lo && c.from_ <= hi).map((c) => {
+      const a = Math.max(lo, c.from_ - 0.5), b = Math.min(hi, c.to + 0.5), on = st.zoom && st.zoom.from === c.from_;
+      return { short: c.title.replace(/^The /, ''), range: c.from_ + '–' + c.to, x: X(a), w: (((b - a) / (hi - lo)) * 100).toFixed(2) + '%', cls: on ? 'chb on' : 'chb',
+        tip: on ? c.title + ' · click to show all sessions' : 'Zoom into ' + c.title + ' (sessions ' + c.from_ + '–' + c.to + ')',
+        zoom: () => this.setState({ zoom: on ? null : { from: c.from_, to: c.to, title: c.title } }) };
+    });
+    const nLens = d.lore.filter(lensOn).length;
+    let status = '', statusColor = '#57544c';
+    if (st.hoverN) { status = 'Session ' + st.hoverN + ' · ' + T[st.hoverN]; statusColor = '#7a5d1f'; }
+    else if (q) status = shown + (shown === 1 ? ' entry matches' : ' entries match') + ', including the text of every beat';
+    else if (st.lens) { status = 'Dorian is part of ' + nLens + ' entries'; statusColor = '#3e5a47'; }
+    const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+    const w = (n) => words[n] || String(n);
+    const prev = st.hist.length ? byId[st.hist[st.hist.length - 1]] : null;
+    return Object.assign(h, {
+      intro: w(of('thread').length).replace(/^./, (c) => c.toUpperCase()) + ' threads we follow, ' + w(of('mystery').length) + ' mysteries, ' + w(of('faction').length) + ' factions and ' + w(of('item').length) + ' artifacts and finds, all on one timeline. Click a chapter to zoom in.',
+      pills: [['all', 'Everything', d.lore.length]].concat(GROUPS.map(([k, label]) => [k, label, of(k).length])).map(([k, label, n]) => ({ label, count: String(n), on: st.tab === k, cls: st.tab === k ? 'pill on' : 'pill', pick: () => this.setState({ tab: k }) })),
+      chapters, groups, empty: !!q && !shown, zoomed: !!st.zoom, axisLabel: st.zoom ? st.zoom.title.toUpperCase() + ' · ' + st.zoom.from + '–' + st.zoom.to : 'SESSIONS 1 → ' + N,
+      showLatest: inside(N), latestX: X(N), latestN: String(N), allLabel: 'Show all ' + N + ' sessions', hasGuide: !!st.hoverN, guideX: X(st.hoverN || 1),
+      hasStatus: !!status, status, statusColor,
+      hasBack: !!prev, backLabel: prev ? prev.title : 'Lore',
+      back: () => { if (!prev) return this.toBoard(); const hist = st.hist.slice(0, -1); this.save({ sel: st.hist[st.hist.length - 1], focusN: 0, hist }); setTimeout(() => { if (this.mainEl) this.mainEl.scrollTop = 0; }, 0); },
+    });
+  }
+}
+</script>
+</body>
+</html>

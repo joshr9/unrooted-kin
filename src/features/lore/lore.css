@@ -1,0 +1,130 @@
+/*
+ * Lore look (B+ Chronicle). Colours come from the app tokens, so the candle theme works.
+ * Shared axis, dot and pill styles live in src/components/atlas.css.
+ */
+/* Let each heading's own font utility win over the global h1–h3 Cinzel rule. */
+.lore :is(h1, h2, h3) {
+  font-family: revert-layer;
+}
+
+/* Label column: the axis header and every lane share its width, so the guide lines up. */
+.lore-lab,
+.lore-lab-w {
+  width: 290px;
+}
+@media (max-width: 1240px) {
+  .lore-lab,
+  .lore-lab-w {
+    width: 230px;
+  }
+}
+
+.lore-lab {
+  transition: background-color 0.15s;
+}
+.lore-lab:hover {
+  background: rgb(127 110 80 / 0.09);
+}
+.lore-name {
+  transition: color 0.2s;
+}
+.lore-lab:hover .lore-name,
+.lore-person:hover .lore-name,
+.lore-related:hover {
+  color: var(--color-forest);
+}
+.lore-lab:focus-visible,
+.lore-person:focus-visible,
+.lore-related:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+/* The entry just viewed. */
+.lore-lane[data-on] .lore-lab {
+  background: var(--color-forest-wash);
+}
+.lore-lane[data-on] .lore-name {
+  color: var(--color-forest-deep);
+}
+/* The lens dims entries my character isn't part of; hovering or focusing brings them back. */
+.lore-lane {
+  transition: opacity 0.2s;
+}
+.lore-lane[data-dim] {
+  opacity: 0.38;
+}
+.lore-lane[data-dim]:hover,
+.lore-lane[data-dim]:focus-within {
+  opacity: 1;
+}
+
+.lore-lately {
+  color: var(--color-forest);
+  border-color: color-mix(in srgb, var(--color-forest) 35%, transparent);
+}
+.lore-face {
+  box-shadow: 0 0 0 1.5px var(--color-ivory);
+}
+
+/* Legend swatches and certainty labels share the dot colours. */
+.lore-key {
+  background: var(--color-forest);
+}
+.lore-key[data-c="rumor"] { background: var(--color-gold); }
+.lore-key[data-c="theory"] { background: var(--color-sky); }
+.lore-key[data-c="vision"] { background: var(--color-plum); }
+.lore-key[data-c="mention"] {
+  background: transparent;
+  border: 1.5px solid var(--color-ink-faint);
+}
+.lore-cert { color: var(--color-forest); }
+.lore-cert[data-c="rumor"] { color: var(--color-gold-ink); }
+.lore-cert[data-c="theory"] { color: var(--color-sky); }
+.lore-cert[data-c="vision"] { color: var(--color-plum); }
+
+.lore-status-guide { color: var(--color-gold-ink); }
+.lore-status-lens { color: var(--color-forest); }
+
+/* The entry's own strip: a hairline axis under the dots. */
+.lore-strip::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* The beat opened from the board. */
+.lore-beat[data-focus] {
+  background: var(--color-gold-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 45%, transparent);
+}
+
+/* Phones: lanes stack (title block, then a full-width track); no pinned chapter header. */
+@media (max-width: 700px) {
+  .lore-axis {
+    display: none;
+  }
+  .lore-lane {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 0 8px;
+  }
+  .lore-lab {
+    width: auto;
+    min-height: 44px;
+  }
+  .lore-trk {
+    margin: 6px 8px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lore-lab,
+  .lore-name,
+  .lore-lane {
+    transition: none;
+  }
+}

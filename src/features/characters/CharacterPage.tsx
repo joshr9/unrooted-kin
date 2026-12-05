@@ -17,7 +17,8 @@ import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { MemoryDialog } from "../location/editors";
 import { MemoryCard, useMyCharacter } from "../memories/memories";
-import { INDEX_URL_KEY, useCast } from "./cast";
+import { useCast } from "./cast";
+import { RETURN_STATE, returnUrl } from "@/app/useReturnPosition";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { CharacterEditor, FactDialog } from "./editors";
 
@@ -43,7 +44,7 @@ export function CharacterPage() {
   const [memory, setMemory] = useState(false);
   const [factOpen, setFactOpen] = useState(false);
   const index = useMemo(() => indexEpisodes(data.episodes), [data.episodes]);
-  const backTo = readIndexUrl();
+  const backTo = returnUrl("characters", "/characters");
   const entry = characterId ? cast.byId.get(characterId) : undefined;
 
   if (!entry) {
@@ -276,17 +277,9 @@ export function CharacterPage() {
   );
 }
 
-function readIndexUrl() {
-  try {
-    return sessionStorage.getItem(INDEX_URL_KEY) || "/characters";
-  } catch {
-    return "/characters";
-  }
-}
-
 function BackLink({ to }: { to: string }) {
   return (
-    <Link to={to} state={{ restoreScroll: true }} className="inline-flex items-center gap-2 rounded-md font-sans text-[15px] text-ink-soft hover:text-forest">
+    <Link to={to} state={RETURN_STATE} className="inline-flex items-center gap-2 rounded-md font-sans text-[15px] text-ink-soft hover:text-forest">
       <ChevronLeft className="size-4" aria-hidden /> Who we’ve met
     </Link>
   );

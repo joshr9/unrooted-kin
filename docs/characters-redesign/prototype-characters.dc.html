@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Characters — portrait-first</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Caveat:wght@500&amp;family=Cinzel:wght@500;600&amp;family=Cinzel+Decorative:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f6f2e9}*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}input,select{font:inherit}
+a{color:#3e5a47}a:hover{color:#2e4536}
+.atlas{background-image:url(/_blob/24112c0362d71f7d8bf7c5ab607ef1ae);background-repeat:no-repeat}
+.tile .img{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}.tile:hover .img{transform:translateY(-4px);box-shadow:0 18px 36px -18px rgba(42,41,37,.45)}.tile .nm{transition:color .2s}.tile:hover .nm{color:#3e5a47}
+.pill{transition:background .15s,color .15s}.pill:hover{background:#ece7dc}.pill.on{background:#2a2925;color:#fbf9f4}
+.lrow{transition:background .15s}.lrow:hover{background:#efe9dc}.lrow:hover .nm{color:#3e5a47}
+.navi:hover{background:#ece7dc}.icon.on{background:#2a2925;color:#fbf9f4}
+.view{animation:fd .3s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+:focus-visible{outline:2px solid #3e5a47;outline-offset:3px}.tile:focus-visible{outline:none}.tile:focus-visible .img{box-shadow:0 0 0 3px #f6f2e9,0 0 0 5px #3e5a47}
+.cnt{font-family:'Alegreya Sans',sans-serif;font-size:12px;color:#8a8578;margin-left:5px}.pill.on .cnt{color:#d3c9b3}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1180px){.kin{grid-template-columns:repeat(3,minmax(0,1fr))!important}.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (max-width:1000px){.rail,.crumbs{display:none!important}.phero{grid-template-columns:minmax(0,1fr)!important}.pport{max-width:320px}.pbody{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:640px){.fsearch{width:100%!important;order:9}.lname{width:auto!important;flex:1!important}.lshort{display:none!important}.pport{max-width:none!important}.pagepad{padding:24px 18px 56px!important}.kin{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 14px!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px 14px!important}.hero{font-size:44px!important}.pname{font-size:42px!important}.hsearch{display:none!important}.lmeta{display:none!important}}
+</style>
+</helmet>
+<div style="height:100vh;display:flex;flex-direction:column;background:#f6f2e9;color:#2a2925;font-family:'Alegreya Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;overflow:hidden">
+<header style="height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid #e3dccb;background:#fbf9f4">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3e5a47" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 1v22M1 12h22"></path></svg>
+  <span style="font-family:'Cinzel Decorative',Cinzel,serif;font-weight:700;font-size:21px;letter-spacing:.02em">Unrooted Kin</span>
+  <span class="crumbs" style="display:flex;align-items:center;gap:10px"><span style="width:1px;height:26px;background:#e3dccb"></span><span style="font-family:Cinzel,serif;font-size:19px;font-weight:500">Dirge</span><span style="color:#8a8578">›</span><span style="font-family:Alegreya,serif;font-style:italic;font-size:17px;color:#57544c">Characters</span></span>
+  <span style="flex:1"></span>
+  <button type="button" class="hsearch" style="display:flex;align-items:center;gap:10px;width:280px;height:38px;padding:0 12px;border:1px solid #e3dccb;border-radius:10px;background:#fff;color:#6f6b62"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Search the atlas…<span style="margin-left:auto;font-size:11px;border:1px solid #e3dccb;border-radius:5px;padding:0 5px">⌘K</span></button>
+  <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#57544c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3e5a47" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Saved</span>
+  <span style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 5px;border:1px solid #e3dccb;border-radius:19px;background:#fff;font-size:14px"><span style="width:28px;height:28px;border-radius:50%;background:#f5ecd6;display:grid;place-items:center;font-family:Cinzel,serif;font-size:12px">D</span>Dorian</span>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+  <nav class="rail" aria-label="App" style="width:230px;flex:none;display:flex;flex-direction:column;gap:4px;padding:20px 14px;border-right:1px solid #e3dccb;background:#f6f2e9;font-family:Alegreya,serif;font-size:19px">
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#2a2925;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"></path><path d="M9 4v14M15 6v14"></path></svg>Map</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#2a2925;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3ZM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7Z"></path></svg>Journal</a>
+    <a href="#" aria-current="page" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#fbf9f4;background:#3e5a47;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg>Characters</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:14px;height:48px;padding:0 14px;border-radius:12px;color:#2a2925;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 13 9 5 9-5"></path></svg>Lore</a>
+    <span style="flex:1"></span>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:10px;color:#57544c;text-decoration:none;font-family:'Alegreya Sans',sans-serif;font-size:15px">My character</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:10px;color:#57544c;text-decoration:none;font-family:'Alegreya Sans',sans-serif;font-size:15px">Session mode</a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:10px;color:#57544c;text-decoration:none;font-family:'Alegreya Sans',sans-serif;font-size:15px">Settings</a>
+  </nav>
+  <main ref="{{mainRef}}" style="flex:1;min-width:0;overflow:auto">
+  <sc-if value="{{isIndex}}" hint-placeholder-val="{{ true }}">
+  <div class="pagepad view" style="max-width:1240px;margin:0 auto;padding:56px 56px 96px">
+    <p style="margin:0;font-family:Cinzel,serif;font-size:12px;letter-spacing:.28em;color:#57544c">CHARACTERS</p>
+    <h1 class="hero" style="margin:10px 0 0;font-family:Cinzel,serif;font-weight:600;font-size:72px;line-height:1;letter-spacing:-.01em">Who we’ve met</h1>
+    <p style="margin:16px 0 0;max-width:640px;font-family:Alegreya,serif;font-style:italic;font-size:22px;line-height:1.4;color:#57544c">{{intro}}</p>
+
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:44px 0 0;padding-bottom:18px;border-bottom:1px solid #e3dccb">
+      <sc-for list="{{pills}}" as="p" hint-placeholder-count="5"><button type="button" class="{{p.cls}}" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height:34px;padding:0 14px;border-radius:17px;font-size:14px;color:#57544c">{{p.label}}<span class="cnt">{{p.count}}</span></button></sc-for>
+      <span style="flex:1"></span>
+      <label class="fsearch" style="position:relative;width:240px"><span style="position:absolute;left:12px;top:9px;color:#6f6b62"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><input type="search" aria-label="Search characters" placeholder="Search everyone" value="{{q}}" onChange="{{onQ}}" style="width:100%;height:34px;padding:0 12px 0 34px;border-radius:17px;border:1px solid #e3dccb;background:#fbf9f4;color:#2a2925;outline:none"></label>
+      <select aria-label="Sort" value="{{sort}}" onChange="{{onSort}}" style="height:34px;border:0;background:transparent;color:#57544c;font-size:14px;padding:0 4px"><option value="recent">Seen lately</option><option value="az">A–Z</option><option value="first">First met</option></select>
+      <span role="group" aria-label="View" style="display:flex;gap:2px;padding:2px;border-radius:17px;border:1px solid #e3dccb">
+        <button type="button" class="{{gridCls}}" onClick="{{setGrid}}" aria-label="Portrait grid" aria-pressed="{{isGrid}}" style="width:30px;height:28px;border-radius:14px;display:grid;place-items:center;color:#57544c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="9"></rect><rect x="3" y="15" width="7" height="6"></rect><rect x="14" y="15" width="7" height="6"></rect></svg></button>
+        <button type="button" class="{{listCls}}" onClick="{{setList}}" aria-label="List" aria-pressed="{{isList}}" style="width:30px;height:28px;border-radius:14px;display:grid;place-items:center;color:#57544c"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></button>
+      </span>
+    </div>
+    <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><p style="margin:14px 0 0;color:#57544c">{{qLine}} <button type="button" onClick="{{clearQ}}" style="color:#3e5a47;text-decoration:underline;text-underline-offset:3px">Clear</button></p></sc-if>
+
+    <sc-if value="{{showKin}}" hint-placeholder-val="{{ true }}">
+    <section style="margin-top:48px">
+      <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:22px"><h2 style="margin:0;font-family:Cinzel,serif;font-size:28px;font-weight:600">The Kin</h2><span style="font-family:Alegreya,serif;font-style:italic;color:#6f6b62;font-size:17px">{{companionLine}}</span></div>
+      <div class="kin" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 20px">
+        <sc-for list="{{kin}}" as="c" hint-placeholder-count="6">
+          <button type="button" class="tile" onClick="{{c.open}}" aria-label="{{c.aria}}" style="display:flex;flex-direction:column;gap:12px">
+            <span class="img" style="position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:{{c.tone}}">
+              <span class="{{c.artCls}}" style="position:absolute;inset:0;background-size:{{c.bgSize}};background-position:{{c.bgPos}}"></span>
+              <span style="position:absolute;inset:0;background:{{c.scrim}}"></span>
+              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:600;font-size:44px;letter-spacing:.06em;color:{{c.iniColor}};text-shadow:{{c.iniShadow}}">{{c.ini}}</span>
+            </span>
+            <span><span class="nm" style="display:block;font-family:Alegreya,serif;font-weight:700;font-size:21px;line-height:1.15">{{c.name}}<sc-if value="{{c.me}}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-family:'Alegreya Sans',sans-serif;font-weight:500;font-size:12px;color:#3e5a47;letter-spacing:.06em">YOU</span></sc-if></span><span style="display:block;font-size:13px;color:#6f6b62">{{c.meta}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-for list="{{sections}}" as="g" hint-placeholder-count="2">
+      <section style="margin-top:72px">
+        <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap"><h2 style="margin:0;font-family:Cinzel,serif;font-size:28px;font-weight:600">{{g.title}}<span style="margin-left:10px;font-family:'Alegreya Sans',sans-serif;font-size:15px;font-weight:400;color:#8a8578">{{g.count}}</span></h2><span style="font-family:Alegreya,serif;font-style:italic;color:#6f6b62;font-size:17px">{{g.note}}</span></div>
+        <sc-if value="{{g.isGrid}}" hint-placeholder-val="{{ true }}">
+          <div class="grid" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 20px">
+            <sc-for list="{{g.items}}" as="c" hint-placeholder-count="6">
+              <button type="button" class="tile" onClick="{{c.open}}" aria-label="{{c.aria}}" style="display:flex;flex-direction:column;gap:10px">
+                <span class="img" style="position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:{{c.tone}}">
+                  <span class="{{c.artCls}}" style="position:absolute;inset:0;background-size:{{c.bgSize}};background-position:{{c.bgPos}}"></span>
+                  <span style="position:absolute;inset:0;background:{{c.scrim}}"></span>
+                  <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:600;font-size:30px;letter-spacing:.06em;color:{{c.iniColor}};text-shadow:{{c.iniShadow}}">{{c.ini}}</span>
+                  <sc-if value="{{c.flag}}" hint-placeholder-val="{{ false }}"><span title="Uncertain identity" style="position:absolute;top:8px;right:8px;height:20px;padding:0 7px;border-radius:10px;background:rgba(251,249,244,.92);font-size:11px;color:#7a5d1f;display:flex;align-items:center">?</span></sc-if>
+                </span>
+                <span><span class="nm" style="display:block;font-family:Alegreya,serif;font-weight:700;font-size:17px;line-height:1.2">{{c.name}}</span><span style="display:block;font-size:12.5px;color:#6f6b62">{{c.meta}}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{g.isList}}" hint-placeholder-val="{{ false }}">
+          <ul style="list-style:none;margin:0;padding:0;border-top:1px solid #e3dccb">
+            <sc-for list="{{g.items}}" as="c" hint-placeholder-count="5">
+              <li style="border-bottom:1px solid #e3dccb"><button type="button" class="lrow" onClick="{{c.open}}" style="width:100%;display:flex;align-items:center;gap:16px;padding:10px 8px">
+                <span style="position:relative;width:40px;height:52px;flex:none;border-radius:4px;overflow:hidden;background:{{c.tone}}"><span class="{{c.artCls}}" style="position:absolute;inset:0;background-size:{{c.bgSizeSm}};background-position:{{c.bgPos}}"></span><span style="position:absolute;inset:0;background:{{c.scrim}}"></span><span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:600;font-size:13px;color:{{c.iniColor}};text-shadow:{{c.iniShadow}}">{{c.ini}}</span></span>
+                <span class="nm lname" style="width:220px;flex:none;font-family:Alegreya,serif;font-weight:700;font-size:17px">{{c.name}}</span>
+                <span class="lshort" style="flex:1;min-width:0;color:#57544c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.short}}</span>
+                <span class="lmeta" style="width:190px;flex:none;font-size:13px;color:#6f6b62;text-align:right">{{c.where}}</span>
+              </button></li>
+            </sc-for>
+          </ul>
+        </sc-if>
+      </section>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin-top:64px;font-family:Alegreya,serif;font-style:italic;font-size:24px;color:#57544c">No one by that name, alias or description.</p></sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+  <article class="pagepad view" style="max-width:1180px;margin:0 auto;padding:32px 56px 96px">
+    <button type="button" onClick="{{back}}" style="display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#57544c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Who we’ve met</button>
+    <div class="phero" style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:56px;margin-top:28px;align-items:end">
+      <div class="pport">
+        <span style="position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:{{p.tone}}">
+          <span class="{{p.artCls}}" style="position:absolute;inset:0;background-size:{{p.bgSize}};background-position:{{p.bgPos}}"></span>
+          <span style="position:absolute;inset:0;background:{{p.scrim}}"></span>
+          <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:600;font-size:80px;letter-spacing:.06em;color:{{p.iniColor}};text-shadow:{{p.iniShadow}}">{{p.ini}}</span>
+        </span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:#6f6b62"><span>{{p.artNote}}</span><button type="button" onClick="{{addPortrait}}" style="color:#3e5a47;font-weight:500">Add portrait</button></div>
+      </div>
+      <div style="padding-bottom:36px">
+        <p style="margin:0;font-family:Cinzel,serif;font-size:12px;letter-spacing:.28em;color:#57544c">{{p.eyebrow}}</p>
+        <h1 class="pname" style="margin:10px 0 0;font-family:Alegreya,serif;font-weight:700;font-size:68px;line-height:.98;letter-spacing:-.01em">{{p.name}}</h1>
+        <sc-if value="{{p.hasAliases}}" hint-placeholder-val="{{ true }}"><p style="margin:10px 0 0;font-family:Alegreya,serif;font-style:italic;font-size:19px;color:#6f6b62">also {{p.aliases}}</p></sc-if>
+        <p style="margin:22px 0 0;max-width:620px;font-family:Alegreya,serif;font-size:23px;line-height:1.45">{{p.desc}}</p>
+        <sc-if value="{{p.hasToYou}}" hint-placeholder-val="{{ false }}"><p style="margin:18px 0 0;font-size:15px;color:#3e5a47;font-weight:500">{{p.toYou}}</p></sc-if>
+        <p style="margin:22px 0 0;font-size:14.5px;color:#57544c;line-height:1.8">{{p.metLine}}<br>{{p.lastLine}}<sc-if value="{{p.hasFac}}" hint-placeholder-val="{{ true }}"><br>{{p.fac}}</sc-if></p>
+        <sc-if value="{{p.hasFlag}}" hint-placeholder-val="{{ false }}"><p style="margin:16px 0 0;font-size:14px;color:#7a5d1f"><strong style="font-weight:700">Uncertain identity.</strong> {{p.flag}}</p></sc-if>
+        <div style="display:flex;gap:18px;margin-top:22px;font-size:14px"><button type="button" onClick="{{edit}}" style="color:#3e5a47">Edit</button><button type="button" onClick="{{addFact}}" style="color:#3e5a47">Add a fact</button><button type="button" onClick="{{addMemory}}" style="color:#3e5a47">Add a memory</button></div>
+      </div>
+    </div>
+
+    <div class="pbody" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px;margin-top:72px;align-items:start">
+      <div>
+        <h2 style="margin:0 0 6px;font-family:Cinzel,serif;font-size:26px;font-weight:600">What we know, over time</h2>
+        <sc-if value="{{p.noFacts}}" hint-placeholder-val="{{ false }}"><p style="margin:12px 0 0;font-family:Alegreya,serif;font-style:italic;font-size:18px;color:#6f6b62">Nothing dated yet. Their encounters are below.</p></sc-if>
+        <ol style="list-style:none;margin:0;padding:0">
+          <sc-for list="{{p.facts}}" as="f" hint-placeholder-count="4">
+            <li style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid #e3dccb">
+              <button type="button" onClick="{{f.open}}" title="{{f.title}}" style="align-self:start;padding-top:3px;font-size:13px;letter-spacing:.06em;color:#3e5a47;font-weight:500">SESSION {{f.n}}</button>
+              <span style="font-family:Alegreya,serif;font-size:19px;line-height:1.5">{{f.t}}<sc-if value="{{f.tagged}}" hint-placeholder-val="{{ false }}"><span style="margin-left:10px;font-family:'Alegreya Sans',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:{{f.color}}">{{f.c}}</span></sc-if></span>
+            </li>
+          </sc-for>
+        </ol>
+        <h2 style="margin:56px 0 14px;font-family:Cinzel,serif;font-size:26px;font-weight:600">Encounters</h2>
+        <p style="margin:0;font-family:Alegreya,serif;font-size:18px;line-height:1.9;color:#57544c"><sc-for list="{{p.sess}}" as="s" hint-placeholder-count="4"><button type="button" onClick="{{s.open}}" style="color:#2a2925;text-decoration:underline;text-decoration-color:#d3c9b3;text-underline-offset:5px;margin-right:18px"><span style="color:#3e5a47;font-weight:700">{{s.n}}</span> {{s.title}}</button></sc-for></p>
+        <sc-if value="{{p.noSess}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-family:Alegreya,serif;font-style:italic;font-size:18px;color:#6f6b62">Mentioned in session {{p.first}}, not yet in a key moment.</p></sc-if>
+        <p style="margin:56px 0 0;font-family:Caveat,cursive;font-size:28px;color:#6f6b62">What do you remember about {{p.short}}?</p>
+      </div>
+      <aside style="display:flex;flex-direction:column;gap:40px">
+        <sc-if value="{{p.hasRels}}" hint-placeholder-val="{{ true }}"><section><h3 style="margin:0 0 12px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">RELATIONSHIPS</h3>
+          <sc-for list="{{p.rels}}" as="r" hint-placeholder-count="3"><button type="button" class="lrow" onClick="{{r.open}}" style="width:100%;display:flex;gap:12px;align-items:center;padding:8px 6px;border-radius:6px"><span style="position:relative;width:36px;height:46px;flex:none;border-radius:4px;overflow:hidden;background:{{r.tone}}"><span class="{{r.artCls}}" style="position:absolute;inset:0;background-size:{{r.bgSizeSm}};background-position:{{r.bgPos}}"></span><span style="position:absolute;inset:0;background:{{r.scrim}}"></span><span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:600;font-size:12px;color:{{r.iniColor}};text-shadow:{{r.iniShadow}}">{{r.ini}}</span></span><span><span class="nm" style="display:block;font-family:Alegreya,serif;font-weight:700;font-size:17px">{{r.name}}</span><span style="display:block;font-size:13.5px;color:#57544c">{{r.label}}</span></span></button></sc-for></section></sc-if>
+        <sc-if value="{{p.hasScenes}}" hint-placeholder-val="{{ true }}"><section><h3 style="margin:0 0 12px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">MOST SCENES WITH</h3>
+          <sc-for list="{{p.scenes}}" as="x" hint-placeholder-count="3"><button type="button" onClick="{{x.open}}" style="width:100%;display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e3dccb"><span class="nm" style="font-family:Alegreya,serif;font-weight:700;font-size:17px">{{x.name}}</span><span style="color:#6f6b62;font-size:14px">{{x.n}}</span></button></sc-for></section></sc-if>
+        <sc-if value="{{p.hasPlaces}}" hint-placeholder-val="{{ true }}"><section><h3 style="margin:0 0 10px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">PLACES</h3><p style="margin:0;font-family:Alegreya,serif;font-size:17px;line-height:1.7">{{p.places}}</p></section></sc-if>
+        <sc-if value="{{p.hasThreads}}" hint-placeholder-val="{{ false }}"><section><h3 style="margin:0 0 10px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">THREADS</h3><p style="margin:0;font-family:Alegreya,serif;font-size:17px;line-height:1.7;color:#3e5a47">{{p.threads}}</p></section></sc-if>
+      </aside>
+    </div>
+  </article>
+  </sc-if>
+  </main>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;padding:10px 18px;border-radius:20px;background:#2a2925;color:#fbf9f4;font-size:14px">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"placeholder":{"editor":"enum","options":["atlas","initials"],"default":"atlas","section":"Portraits"},"$preview":{"width":1440,"height":900}}'>
+const DATA_URL = '/_blob/d8585be323df66d2f5a613959ad2a561';
+const ME = 'dorian';
+const COMPANIONS = ['meep', 'fenrir'];
+const TONES = ['#e6ede4', '#f5ecd6', '#e3eaf0', '#ece4ef', '#f6e5dc', '#ece7dc'];
+const CERT = { rumor: '#7a5d1f', theory: '#4d6a84', vision: '#6d527a' };
+const KIND = { party: 'THE KIN', npc: 'PERSON', deity: 'DEITY', creature: 'CREATURE' };
+const hash = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const tone = (id) => TONES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const ini = (n) => n.replace(/[^A-Za-z' ]/g, '').split(/\s+/).filter((w) => w && !/^(the|of|dr)$/i.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+// Crop of the atlas around the place a character was first met; jittered per character so neighbours differ.
+function crop(c, z) {
+  const p = c.metPos || { x: 0.5, y: 0.5 }, hsh = hash(c.id);
+  const jx = ((hsh % 100) / 100 - 0.5) * 0.06, jy = (((hsh >> 7) % 100) / 100 - 0.5) * 0.05;
+  const x = Math.min(0.98, Math.max(0.02, p.x + jx)), y = Math.min(0.98, Math.max(0.02, p.y + jy));
+  const r = (z * 0.75) / (4 / 3);
+  const cx = Math.max(0, Math.min(100, ((x * z - 0.5) / (z - 1)) * 100)), cy = Math.max(0, Math.min(100, ((y * r - 0.5) / (r - 1)) * 100));
+  return cx.toFixed(1) + '% ' + cy.toFixed(1) + '%';
+}
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { data: null, q: '', tier: 'all', sort: 'recent', view: 'grid', sel: null, toast: '' };
+    this.mainRef = (el) => { this.mainEl = el; };
+  }
+  componentDidMount() { fetch(DATA_URL).then((r) => r.json()).then((d) => this.setState({ data: d })); }
+  open(id) { if (!this.state.sel && this.mainEl) this.indexScroll = this.mainEl.scrollTop; this.setState({ sel: id }, () => { if (this.mainEl) this.mainEl.scrollTop = 0; }); }
+  back() { this.setState({ sel: null }, () => { if (this.mainEl) this.mainEl.scrollTop = this.indexScroll || 0; }); }
+  flash(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const st = this.state, d = st.data, atlas = (this.props.placeholder || 'atlas') === 'atlas';
+    const h = { q: st.q, sort: st.sort, toast: st.toast, hasToast: !!st.toast, mainRef: this.mainRef, isIndex: !st.sel, isProfile: !!st.sel,
+      onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }), onSort: (e) => this.setState({ sort: e.target.value }),
+      isGrid: st.view === 'grid', isList: st.view === 'list', gridCls: st.view === 'grid' ? 'icon on' : 'icon', listCls: st.view === 'list' ? 'icon on' : 'icon',
+      setGrid: () => this.setState({ view: 'grid' }), setList: () => this.setState({ view: 'list' }), back: () => this.back(),
+      addPortrait: () => this.flash('Prototype: opens the existing portrait upload'), edit: () => this.flash('Prototype: opens the existing character editor'),
+      addFact: () => this.flash('Prototype: opens the existing Add a fact dialog'), addMemory: () => this.flash('Prototype: opens the memory composer') };
+    if (!d) return Object.assign(h, { pills: [], kin: [], sections: [], showKin: false, intro: 'Gathering the cast…', p: { facts: [], sess: [], rels: [], scenes: [] } });
+    const C = d.chars, T = d.titles, byId = {}; C.forEach((c) => { byId[c.id] = c; });
+    const q = st.q.trim().toLowerCase();
+    const hit = (c) => !q || [c.name, c.desc].concat(c.aliases).join(' ').toLowerCase().includes(q);
+    const appears = (c) => new Set(c.sess.concat(c.facts.map((f) => f.n).filter(Boolean))).size;
+    const recurring = (c) => appears(c) >= 2 || c.facts.length > 0 || c.rels.length + c.revRels.length > 0;
+    const tierOf = (c) => (c.kind === 'party' || COMPANIONS.includes(c.id) ? 'kin' : c.kind === 'deity' ? 'deity' : recurring(c) ? 'rec' : 'once');
+    const sorter = st.sort === 'az' ? (a, b) => a.name.localeCompare(b.name) : st.sort === 'first' ? (a, b) => a.first - b.first || a.name.localeCompare(b.name) : (a, b) => b.last - a.last || b.sess.length - a.sess.length;
+    const art = (c, z) => ({ tone: tone(c.id), artCls: atlas ? 'atlas' : '', bgSize: (z * 100) + '% auto', bgSizeSm: (z * 100) + '% auto', bgPos: crop(c, z),
+      scrim: atlas ? 'linear-gradient(180deg,rgba(20,22,20,.05),rgba(20,22,20,.35))' : 'transparent', ini: ini(c.name),
+      iniColor: atlas ? '#fbf9f4' : '#57544c', iniShadow: atlas ? '0 2px 14px rgba(0,0,0,.55)' : 'none' });
+    const tile = (c, meta) => Object.assign(art(c, 8), { name: c.name, me: c.id === ME, flag: !!c.flag, meta, short: c.desc.split(/[;.]/)[0],
+      where: 'Met at ' + c.metName + ' · ' + c.first, aria: c.name + ', ' + meta, open: () => this.open(c.id) });
+    const metaFor = (c) => (st.sort === 'first' ? 'Met in session ' + c.first : 'Last seen · session ' + c.last);
+    const counts = { kin: 0, rec: 0, deity: 0, once: 0 }; C.forEach((c) => { counts[tierOf(c)]++; });
+    const want = (t) => st.tier === 'all' || st.tier === t;
+    const kinC = want('kin') ? C.filter((c) => c.kind === 'party' && hit(c)) : [];
+    const comps = C.filter((c) => COMPANIONS.includes(c.id));
+    const sections = [];
+    const add = (t, title, note, forceList) => {
+      if (!want(t)) return;
+      const items = C.filter((c) => tierOf(c) === t && (t !== 'kin' || COMPANIONS.includes(c.id)) && hit(c)).sort(sorter);
+      if (!items.length) return;
+      const list = forceList || st.view === 'list';
+      sections.push({ title, note, count: String(items.length), isGrid: !list, isList: list, items: items.map((c) => tile(c, metaFor(c))) });
+    };
+    if (st.tier === 'kin') add('kin', 'Companions', '', false);
+    add('rec', 'Recurring', 'the people who keep turning up', false);
+    add('deity', 'Deities', 'gods, demigods and powers', false);
+    add('once', 'Met once', 'each is linked from the session where they appeared', st.tier !== 'once' && st.view === 'grid');
+    const shown = kinC.length + sections.reduce((a, s) => a + s.items.length, 0);
+    const pills = [['all', 'Everyone'], ['kin', 'The Kin'], ['rec', 'Recurring'], ['deity', 'Deities'], ['once', 'Met once']].map(([k, label]) => ({ label, count: k === 'all' ? String(C.length) : String(counts[k]), on: st.tier === k, cls: st.tier === k ? 'pill on' : 'pill', pick: () => this.setState({ tier: k }) }));
+    const out = Object.assign(h, { pills, showKin: kinC.length > 0, kin: kinC.sort((a, b) => b.sess.length - a.sess.length).map((c) => tile(c, 'In ' + c.sess.length + ' sessions')),
+      companionLine: 'with ' + comps.map((c) => c.name).join(' and '), sections,
+      intro: 'Six of the Kin, ' + counts.rec + ' who keep turning up, ' + counts.deity + ' gods and powers, and ' + counts.once + ' faces from along the way.',
+      hasQ: !!q, qLine: shown + (shown === 1 ? ' match' : ' matches') + ' for “' + st.q.trim() + '”.', empty: !!q && !shown, p: { facts: [], sess: [], rels: [], scenes: [] } });
+    const c = st.sel && byId[st.sel];
+    if (c) {
+      const open = (n) => () => this.flash('Prototype: opens Session ' + n + ' in the Journal');
+      const relMap = {};
+      c.rels.forEach((r) => { relMap[r.id] = { id: r.id, label: r.label }; });
+      c.revRels.forEach((r) => { if (!relMap[r.id]) relMap[r.id] = { id: r.id, label: 'To ' + byId[r.id].name.split(' ')[0] + ': ' + r.label.charAt(0).toLowerCase() + r.label.slice(1) }; });
+      let toYou = '';
+      if (c.id !== ME) { const b = c.revRels.find((r) => r.id === ME), a = c.rels.find((r) => r.id === ME); if (b) toYou = 'Dorian’s ' + b.label.charAt(0).toLowerCase() + b.label.slice(1) + '.'; else if (a) toYou = 'To Dorian: ' + a.label.toLowerCase() + '.'; }
+      const tierName = { kin: 'THE KIN', rec: 'RECURRING', deity: 'DEITY', once: 'MET ONCE' }[tierOf(c)];
+      out.p = Object.assign(art(c, 5), {
+        name: c.name, short: c.name.split(' ')[0], eyebrow: c.kind === 'party' ? 'THE KIN' : c.kind === 'deity' ? 'DEITY' : c.kind === 'creature' ? 'CREATURE · ' + tierName : tierName,
+        hasAliases: c.aliases.length > 0, aliases: c.aliases.join(', '), desc: c.desc, hasToYou: !!toYou, toYou,
+        metLine: 'First met in session ' + c.first + ', ' + T[c.first] + ', at ' + c.metName + '.',
+        lastLine: 'Last seen in session ' + c.last + (c.sess.length ? ' · ' + c.sess.length + (c.sess.length === 1 ? ' recorded scene' : ' sessions with recorded scenes') : ''),
+        hasFac: c.fac.length > 0, fac: c.fac.join(' · '), hasFlag: !!c.flag, flag: c.flag,
+        artNote: atlas ? 'Placeholder: the atlas around ' + c.metArea : 'No portrait yet',
+        first: c.first,
+        facts: c.facts.slice().sort((a, b) => (a.n || 0) - (b.n || 0)).map((f) => ({ n: f.n, t: f.t, c: f.c, tagged: f.c !== 'fact', color: CERT[f.c] || '#57544c', title: T[f.n], open: open(f.n) })),
+        noFacts: !c.facts.length,
+        sess: c.sess.slice().reverse().map((n) => ({ n, title: T[n], open: open(n) })), noSess: !c.sess.length,
+        rels: Object.values(relMap).filter((r) => byId[r.id]).map((r) => Object.assign(art(byId[r.id], 9), { name: byId[r.id].name, label: r.label, open: () => this.open(r.id) })),
+        hasRels: Object.keys(relMap).length > 0,
+        scenes: (c.scenesWith || []).map((x) => ({ name: x.name, n: x.n + ' scenes', open: () => this.open(x.id) })), hasScenes: !!(c.scenesWith && c.scenesWith.length),
+        hasPlaces: c.places.length > 0, places: c.places.join(' · '), hasThreads: c.threads.length > 0, threads: c.threads.join(' · '),
+      });
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import {
   type Session,
 } from "@/domain/journal";
 import { CharacterAvatar } from "@/components/campaign";
+import { EditorialHeader, MyCharacterLens } from "@/components/editorial";
 import type { Character } from "@/domain/schema";
 import { toneVar, type JournalModel } from "./model";
 
@@ -90,40 +91,38 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
   if (m.focusThread) active.push({ label: `Thread: ${m.focusThread.lore.title}`, clear: () => m.toggleThread(m.focusThread!.lore.id) });
   const filterCount = (filters.placeId ? 1 : 0) + (filters.characterId ? 1 : 0);
 
-  const lensTitle = m.me ? `Highlight sessions where ${m.me.name} is in a recorded key moment` : "";
-  const lensStyle = m.me && m.lensOn ? { borderColor: toneVar(m.me.id), boxShadow: `inset 0 0 0 1px ${toneVar(m.me.id)}` } : undefined;
   const sortLabel = prefs.sort === "newest" ? "Newest first; switch to oldest first" : "Oldest first; switch to newest first";
   const toggleSort = () => setPrefs({ sort: prefs.sort === "newest" ? "oldest" : "newest" });
 
   // Compact screens: the lens, Add, Filters and sort become icon buttons.
   const titleRow = (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-      <h2 className="font-serif text-[20px] font-semibold">Journal</h2>
-      <span className="text-[14px] whitespace-nowrap text-(--j-soft)">{journal.sessions.length} sessions</span>
-      <span className="ml-auto flex items-center gap-2">
-        {m.me &&
-          (m.compact ? (
-            <button type="button" className="j-icon-btn rounded-full! px-1" aria-pressed={m.lensOn} aria-label={`${m.me.name}’s lens`} title={lensTitle} onClick={() => setPrefs({ lens: !prefs.lens })} style={lensStyle}>
-              <CharacterAvatar character={m.me} size={24} />
-            </button>
-          ) : (
-            <button type="button" className="j-btn rounded-full! pl-1!" aria-pressed={m.lensOn} onClick={() => setPrefs({ lens: !prefs.lens })} style={lensStyle} title={lensTitle}>
-              <CharacterAvatar character={m.me} size={22} />
-              {m.me.name}’s lens
-            </button>
-          ))}
-        {m.canEdit &&
-          (m.compact ? (
-            <Link to="/journal/new" className="j-icon-btn" aria-label="Add episode" title="Add episode">
-              <Plus className="size-4" aria-hidden />
-            </Link>
-          ) : (
-            <Link to="/journal/new" className="j-btn" title="Add episode">
-              <Plus className="size-3.5" aria-hidden /> Add
-            </Link>
-          ))}
-      </span>
-    </div>
+    <EditorialHeader
+      size="sm"
+      eyebrow="Campaign"
+      title="Journal"
+      intro={`${journal.sessions.length} sessions`}
+      action={
+        <>
+          <MyCharacterLens
+            character={m.me}
+            on={m.lensOn}
+            onToggle={() => setPrefs({ lens: !prefs.lens })}
+            title={m.me ? `Highlight sessions where ${m.me.name} is in a recorded key moment` : undefined}
+            compact={m.compact}
+          />
+          {m.canEdit &&
+            (m.compact ? (
+              <Link to="/journal/new" className="j-icon-btn" aria-label="Add episode" title="Add episode">
+                <Plus className="size-4" aria-hidden />
+              </Link>
+            ) : (
+              <Link to="/journal/new" className="j-btn" title="Add episode">
+                <Plus className="size-3.5" aria-hidden /> Add
+              </Link>
+            ))}
+        </>
+      }
+    />
   );
 
   const search = (

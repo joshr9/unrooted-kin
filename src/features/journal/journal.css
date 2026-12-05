@@ -353,53 +353,31 @@
   vertical-align: 1px;
 }
 
-/* Timeline */
-.j-tick {
-  flex: 1;
-  min-width: 2px;
-  height: 12px;
-  border-radius: 2px;
-  background: var(--j-tick);
-  transition:
-    height 0.2s ease,
-    background 0.2s ease;
+/* Timeline: the shared axis (src/components/atlas.css) in the Journal's own palette. */
+.j-timeline {
+  --tick: var(--j-tick);
+  --tick-dim: var(--j-tick-dim);
+  --tick-hit: var(--j-gold);
+  --tick-tone: var(--j-hl);
+  --tick-on: var(--j-sage);
+  --tick-latest: var(--j-sage-light);
 }
-.j-tick:hover {
+.j-timeline .axis-tick:hover {
   background: var(--j-text);
-  height: 20px;
 }
-.j-tick[data-state="dim"] {
-  background: var(--j-tick-dim);
-}
-.j-tick[data-state="hit"] {
-  background: var(--j-gold);
-  height: 18px;
-}
-.j-tick[data-state="tone"] {
-  background: var(--j-hl);
-  height: 18px;
-}
-.j-tick[data-state="selected"] {
-  background: var(--j-sage);
-  height: 26px;
-}
-.j-tick[data-latest="true"] {
-  box-shadow: 0 -4px 0 -1px var(--j-sage-light);
-}
-/* Touch: a taller invisible hit area around each tick. */
-.j-tick {
-  position: relative;
-}
-.j-tick::before {
-  content: "";
-  position: absolute;
-  inset: -10px -1px -6px;
-}
-.j-seg-label {
+.j-timeline .axis-chapter {
+  border-left-color: var(--j-line-strong);
   color: var(--j-faint);
 }
-.j-seg-label:hover {
+.j-timeline .axis-chapter:hover,
+.j-timeline .axis-chapter[data-current] {
   color: var(--j-text);
+}
+.j-timeline .axis-chapter[data-current] {
+  border-left-color: var(--j-sage);
+}
+.j-timeline .axis-grid {
+  background: var(--j-line);
 }
 
 /* Reader */
@@ -560,9 +538,6 @@
   }
   .j-row {
     padding: 15px 14px;
-  }
-  .j-tick {
-    min-width: 3px;
   }
 }
 

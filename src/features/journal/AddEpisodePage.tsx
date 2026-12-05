@@ -1,4 +1,4 @@
-import { Check, MapPin, Sparkles, User, Wand2 } from "lucide-react";
+import { Check, MapPin, Sparkles, User, Wand2, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
 import { memoriesAsText, tonightsSharedMemories } from "@/domain/access";
+import { CERTAINTY_LABEL, LORE_GROUPS, loreGroup } from "@/domain/lore";
+import { applyLoreMoves, effectiveMode, type LoreMove } from "@/domain/loreMoves";
 import { parseNotes, suggestSummary, type Mention } from "@/domain/parseNotes";
 import {
   Character as CharacterSchema,
@@ -15,8 +17,10 @@ import {
   EpisodeText as EpisodeTextSchema,
   Event as EventSchema,
   Location as LocationSchema,
+  Lore as LoreSchema,
   Visit as VisitSchema,
   type CampaignData,
+  type Certainty,
   type SourceRef,
 } from "@/domain/schema";
 import { cn, uniqueId } from "@/lib/utils";
@@ -57,6 +61,7 @@ export function AddEpisodePage() {
   const [summary, setSummary] = useState<string | null>(null);
   const [off, setOff] = useState<Set<string>>(new Set());
   const [newAs, setNewAs] = useState<Record<string, "ignore" | "character" | "place">>({});
+  const [moves, setMoves] = useState<LoreMove[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,6 +77,12 @@ export function AddEpisodePage() {
   const suggested = suggestSummary(parsed.sentences);
   const finalSummary = summary ?? suggested;
   const sentence = (i: number | undefined) => (i === undefined ? "" : (parsed.sentences[i]?.text ?? ""));
+  const stopCount = places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length;
+  const picked = new Set(moves.map((x) => x.loreId));
+  const pick = (loreId: string) => { if (loreId && !picked.has(loreId)) setMoves((ms) => [...ms, { loreId, mode: "tag", text: "", certainty: "fact" }]); };
+  const setMove = (loreId: string, patch: Partial<LoreMove>) => setMoves((ms) => ms.map((x) => (x.loreId === loreId ? { ...x, ...patch } : x)));
+  const stranded = stopCount === 0 ? moves.filter((x) => effectiveMode(x) === "tag") : [];
+  const loreTitle = (id: string) => data.lore.find((l) => l.id === id)?.title ?? id;
 
   if (!canEdit) return <PageFrame><EmptyState title="Only owners and editors can add episodes" /></PageFrame>;
 
@@ -149,6 +160,11 @@ export function AddEpisodePage() {
         events[0] = EventSchema.parse({ ...events[0], characterIds: [...events[0].characterIds, ...rest] });
       }
 
+      // The optional "what moved" step: typed beats on the entries, tags on this session's events.
+      const moved = applyLoreMoves(moves, episodeId, data.lore, events);
+      if (moved.unplaced.length) throw new Error(`No places, so no events to tag for ${moved.unplaced.map(loreTitle).join(", ")}. Write a beat instead.`);
+      const loreRecs = moved.lore.map((l) => LoreSchema.parse(l));
+
       const episode = EpisodeSchema.parse({
         id: episodeId,
         origin: "user",
@@ -168,7 +184,8 @@ export function AddEpisodePage() {
         if (newLocs.length) await m.upsert("locations", newLocs.map((l) => l.rec), "Adding places…");
         if (newChars.length) await m.upsert("characters", newChars.map((c) => c.rec), "Adding characters…");
         if (visits.length) await m.upsert("visits", visits, "Recording the route…");
-        if (events.length) await m.upsert("events", events, "Recording events…");
+        if (moved.events.length) await m.upsert("events", moved.events, "Recording events…");
+        if (loreRecs.length) await m.upsert("lore", loreRecs, "Adding beats…");
       });
       navigate(`/journal/${episodeId}`);
     } catch (e) {
@@ -290,13 +307,74 @@ export function AddEpisodePage() {
                 </section>
               )}
 
+              <section aria-labelledby="moved-heading">
+                <h2 id="moved-heading" className="eyebrow mb-1">What moved · optional</h2>
+                <p className="mb-2 text-[13px] text-ink-soft">Which threads, mysteries or factions moved this session? Picked entries show this session on the Lore board.</p>
+                {lore.some((l) => on(l) && !picked.has(l.id)) && (
+                  <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] text-ink-faint">From your notes:</span>
+                    {lore.filter((l) => on(l) && !picked.has(l.id)).map((l) => (
+                      <button key={l.id} type="button" onClick={() => pick(l.id)} className="rounded-full border border-dashed border-line px-2 py-0.5 text-[12.5px] text-ink-soft hover:border-forest hover:text-forest">+ {l.name}</button>
+                    ))}
+                  </div>
+                )}
+                <Select aria-label="Pick a lore entry that moved" value="" onChange={(e) => pick(e.target.value)} className="w-full text-[13.5px]">
+                  <option value="">Pick a lore entry…</option>
+                  {LORE_GROUPS.map((g) => {
+                    const opts = data.lore.filter((l) => loreGroup(l.kind) === g.key && !picked.has(l.id)).sort((x, y) => x.title.localeCompare(y.title));
+                    return opts.length ? (
+                      <optgroup key={g.key} label={g.title}>{opts.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</optgroup>
+                    ) : null;
+                  })}
+                </Select>
+                {moves.length > 0 && (
+                  <ul className="mt-2 space-y-2">
+                    {moves.map((mv) => {
+                      const tagOnly = effectiveMode(mv) === "tag";
+                      return (
+                        <li key={mv.loreId} className="rounded-lg border border-line bg-card p-2.5" data-lore-move={mv.loreId}>
+                          <div className="flex items-center gap-2">
+                            <Sparkles className="size-3.5 shrink-0 text-forest" />
+                            <span className="min-w-0 flex-1 truncate font-book text-[15.5px] font-semibold">{loreTitle(mv.loreId)}</span>
+                            <button type="button" aria-label={`Remove ${loreTitle(mv.loreId)}`} onClick={() => setMoves((ms) => ms.filter((x) => x.loreId !== mv.loreId))} className="text-ink-faint hover:text-rust"><X className="size-4" /></button>
+                          </div>
+                          <div role="radiogroup" aria-label="How it moved" className="mt-1.5 flex gap-1.5 text-[12.5px]">
+                            {(["beat", "tag"] as const).map((mode) => (
+                              <button key={mode} type="button" role="radio" aria-checked={mv.mode === mode} onClick={() => setMove(mv.loreId, { mode })}
+                                className={cn("rounded-full border px-2.5 py-0.5", mv.mode === mode ? "border-forest/40 bg-forest-wash text-forest-deep" : "border-line text-ink-soft")}>
+                                {mode === "beat" ? "Add a beat" : "Just tag the session"}
+                              </button>
+                            ))}
+                          </div>
+                          {mv.mode === "beat" && (
+                            <div className="mt-2 space-y-1.5">
+                              <Textarea aria-label={`Beat for ${loreTitle(mv.loreId)}`} value={mv.text} onChange={(e) => setMove(mv.loreId, { text: e.target.value })} rows={2} placeholder="What happened to it this session?" />
+                              <Select aria-label="How sure" value={mv.certainty} onChange={(e) => setMove(mv.loreId, { certainty: e.target.value as Certainty })} className="h-8 w-full text-[13px]">
+                                {(Object.keys(CERTAINTY_LABEL) as Certainty[]).map((c) => <option key={c} value={c}>{CERTAINTY_LABEL[c]}</option>)}
+                              </Select>
+                            </div>
+                          )}
+                          {tagOnly && (
+                            <p className={cn("mt-1.5 text-[12px]", stopCount === 0 ? "text-rust" : "text-ink-faint")}>
+                              {mv.mode === "beat" ? "Nothing typed yet, so this will just tag the session. " : ""}
+                              {stopCount === 0 ? "This session has no places, so there are no events to tag: write a beat instead." : `Tags this session's ${stopCount} ${stopCount === 1 ? "event" : "events"}.`}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
               <div className="rounded-xl border border-line bg-panel p-3 text-[12.5px] text-ink-soft">
                 Adds Episode {nextNumber} with your notes, {places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length} stops,
                 an event at each place (its first mention), and links to {people.filter(on).length} people and {lore.filter(on).length} lore entries.
+                {moves.length > 0 && <> Moves {moves.length} lore {moves.length === 1 ? "entry" : "entries"} ({moves.filter((x) => effectiveMode(x) === "beat").length} new {moves.filter((x) => effectiveMode(x) === "beat").length === 1 ? "beat" : "beats"}).</>}
                 <Badge tone="gold" className="ml-1">Player-added</Badge>
               </div>
               {error && <p className="text-[13px] text-rust">{error}</p>}
-              <Button variant="primary" size="lg" className="w-full" disabled={busy || !text.trim()} onClick={save}>
+              <Button variant="primary" size="lg" className="w-full" disabled={busy || !text.trim() || stranded.length > 0} onClick={save}>
                 <Check /> Add Episode {nextNumber}
               </Button>
             </>

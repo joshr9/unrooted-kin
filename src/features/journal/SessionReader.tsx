@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, ChevronLeft, Map as MapIcon, MapPin, MonitorPlay } from "lucide-react";
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { CharacterAvatar } from "@/components/campaign";
 import {
@@ -43,12 +43,42 @@ export function SessionReader({ m }: { m: JournalModel }) {
   );
 }
 
+/**
+ * On compact screens the top bar slides away while you scroll down to read and comes back as
+ * soon as you scroll up a little (or near the top, or when it gets keyboard focus).
+ */
+function useHideOnScroll(ref: RefObject<HTMLElement | null>, enabled: boolean) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    setHidden(false);
+    if (!el || !enabled) return;
+    let last = el.scrollTop;
+    const onScroll = () => {
+      const y = el.scrollTop;
+      const d = y - last;
+      if (y < 60) setHidden(false);
+      else if (d > 8) setHidden(true);
+      else if (d < -8) setHidden(false);
+      if (Math.abs(d) > 8 || y < 60) last = y;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [ref, enabled]);
+  return [hidden, setHidden] as const;
+}
+
 function TopBar({ m }: { m: JournalModel }) {
+  const [hidden, setHidden] = useHideOnScroll(m.readerRef, m.compact);
   const { latest, selected } = m;
   const notLatest = latest && selected && latest.id !== selected.id;
   const party = m.location(m.partyAt)?.name;
   return (
-    <div className="sticky top-0 z-10 flex min-h-12 items-center gap-2.5 border-b border-(--j-line) bg-[rgb(var(--j-fade)/0.92)] px-4 py-2 backdrop-blur-md sm:px-6">
+    <div
+      className="j-topbar sticky top-0 z-10 flex min-h-12 items-center gap-2.5 border-b border-(--j-line) bg-[rgb(var(--j-fade)/0.92)] px-4 py-2 backdrop-blur-md sm:px-6"
+      data-hidden={hidden || undefined}
+      onFocus={() => setHidden(false)}
+    >
       <button type="button" className="j-btn j-btn--ghost j-show-mobile px-1.5!" onClick={m.backToList}>
         <ChevronLeft className="size-4" aria-hidden /> Sessions
       </button>
@@ -107,7 +137,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
 
   return (
     <>
-      <div className="j-atlas relative -mt-12 h-[210px]" style={{ backgroundSize: "300% auto", backgroundPosition: cropPosition(bannerPos, 3, 5) }} role="img" aria-label={`Detail of the Dirge atlas around ${bannerAt ? name(bannerAt) : "Dirge"}`}>
+      <div className="j-atlas j-banner relative -mt-12 h-[210px]" style={{ backgroundSize: "300% auto", backgroundPosition: cropPosition(bannerPos, 3, 5) }} role="img" aria-label={`Detail of the Dirge atlas around ${bannerAt ? name(bannerAt) : "Dirge"}`}>
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgb(var(--j-fade) / 0.15) 0%, rgb(var(--j-fade) / 0.4) 55%, rgb(var(--j-fade)) 100%)" }} />
         <div className="absolute inset-x-0 bottom-3.5 flex flex-wrap items-center gap-2.5 px-5 sm:px-12">
           <span className={`j-eyebrow ${isLatest ? "text-(--j-sage-light)!" : "text-(--j-text)!"}`}>{isLatest ? "Previously on…" : `Session ${s.n} of ${journal.sessions.length}`}</span>

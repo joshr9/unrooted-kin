@@ -1,5 +1,5 @@
 import { ScrollText } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useCampaign } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -72,16 +72,32 @@ export function PreviouslyOn({ compact }: { compact?: boolean }) {
   );
 }
 
-function useMediaQuery(query: string) {
-  const [hit, setHit] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setHit(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [query]);
-  return hit;
+/** Below this Journal width, show the list or the reader, not both (phones, iPad portrait, Split View). */
+const NARROW_WIDTH = 900;
+/** Below this Journal height (or when narrow), slim the timeline, list header, banner and top bar. */
+const COMPACT_HEIGHT = 700;
+
+/**
+ * The Journal's own size, not the device's: it changes with the side nav, Split View and the
+ * window. Measured before paint so the layout doesn't flash.
+ */
+function useJournalSize(ref: React.RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState({ narrow: false, compact: false });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const { width, height } = el.getBoundingClientRect();
+      const narrow = width > 0 && width < NARROW_WIDTH;
+      const compact = narrow || (height > 0 && height < COMPACT_HEIGHT);
+      setSize((s) => (s.narrow === narrow && s.compact === compact ? s : { narrow, compact }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return size;
 }
 
 function usePrefs(key: string) {
@@ -116,7 +132,8 @@ export function JournalPage() {
   const { episodeId } = useParams();
   const { hash } = useLocation();
   const navigate = useNavigate();
-  const isMobile = useMediaQuery("(max-width: 760px)");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { narrow, compact } = useJournalSize(rootRef);
 
   const journal = useMemo(() => buildJournal(data, CHAPTERS), [data]);
   const latest = journal.latest;
@@ -181,8 +198,8 @@ export function JournalPage() {
 
   const showList = useCallback(() => {
     setReading(false);
-    if (isMobile) navigate("/journal");
-  }, [isMobile, navigate]);
+    if (narrow) navigate("/journal");
+  }, [narrow, navigate]);
 
   const entities = useMemo(() => [...data.characters, ...data.locations, ...data.lore], [data.characters, data.locations, data.lore]);
   const terms = useMemo(() => searchTerms(q, entities), [q, entities]);
@@ -222,7 +239,8 @@ export function JournalPage() {
     lensOn,
     lensIds,
     canEdit,
-    isMobile,
+    narrow,
+    compact,
     prefs,
     setPrefs,
     isOpen,
@@ -284,14 +302,19 @@ export function JournalPage() {
     line,
   };
 
-  const view = isMobile && episodeId ? "read" : "browse";
+  const view = narrow && episodeId ? "read" : "browse";
   return (
     <div
+      ref={rootRef}
       className="journal flex h-full min-h-0 flex-col"
       data-view={view}
+      data-narrow={narrow || undefined}
+      data-compact={compact || undefined}
+      data-reading={reading || undefined}
       style={highlight.toneCharacterId ? ({ "--j-hl": toneVar(highlight.toneCharacterId) } as React.CSSProperties) : undefined}
     >
-      <CampaignTimeline m={model} />
+      {/* Reading mode is a focus mode: no timeline, no list; the app nav stays. */}
+      {!reading && <CampaignTimeline m={model} />}
       <div className="j-panes flex min-h-0 flex-1 overflow-hidden">
         {!reading && <SessionBrowser m={model} />}
         <SessionReader m={model} />

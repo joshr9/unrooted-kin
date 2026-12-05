@@ -463,7 +463,11 @@
     visibility 0.3s;
 }
 
-/* Layout breakpoints: tablet ≤1100, mobile ≤760. */
+/*
+ * Layout. JournalPage measures the Journal itself (not the device) and sets:
+ *   data-narrow  – under 900px wide: list or reader, one at a time (phones, iPad portrait, Split View)
+ *   data-compact – narrow, or under 700px tall: slim timeline, list header, banner; top bar hides on scroll
+ */
 .j-browser {
   width: 400px;
 }
@@ -472,58 +476,133 @@
     width: 330px;
   }
 }
-@media (max-width: 760px) {
-  .j-hide-mobile {
-    display: none !important;
+
+/* Narrow: one pane at a time. */
+.journal[data-narrow] .j-hide-mobile {
+  display: none !important;
+}
+.journal[data-narrow] .j-panes {
+  position: relative;
+}
+.journal[data-narrow] .j-browser,
+.journal[data-narrow] .j-reader {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+}
+.journal[data-narrow] .j-reader {
+  transform: translateX(100%);
+  visibility: hidden;
+}
+.journal[data-narrow][data-view="read"] .j-reader {
+  transform: none;
+  visibility: visible;
+}
+.journal[data-narrow][data-view="read"] .j-browser {
+  transform: translateX(-25%);
+  visibility: hidden;
+}
+.j-show-mobile {
+  display: none;
+}
+.journal[data-narrow] .j-show-mobile {
+  display: inline-flex !important;
+}
+.journal[data-narrow] .j-sheet {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  border-radius: 18px 18px 0 0 !important;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+  box-shadow: var(--j-shadow);
+}
+
+/* Compact: give the height back to reading. */
+.journal[data-compact] .j-timeline {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.journal[data-compact] .j-tl-labels {
+  display: none;
+}
+/* Ticks only, unless the timeline is showing a search, character, thread or lens. */
+.journal[data-compact] .j-tl-head:not([data-active]) {
+  display: none;
+}
+.journal[data-compact] .j-tl-head {
+  margin-bottom: 4px;
+}
+.journal[data-compact] .j-tl-eyebrow {
+  display: none;
+}
+.journal[data-compact] .j-banner {
+  height: 140px;
+}
+.j-topbar {
+  transition: transform 0.2s ease;
+}
+.j-topbar[data-hidden] {
+  transform: translateY(-100%);
+}
+
+/* Touch screens: 44pt targets. */
+@media (pointer: coarse) {
+  .journal .j-btn,
+  .journal .j-seg button,
+  .journal .j-chip,
+  .journal .j-icon-btn {
+    min-height: 44px;
   }
-  .j-panes {
-    position: relative;
-  }
-  .j-browser,
-  .j-reader {
-    position: absolute !important;
-    inset: 0;
-    width: 100% !important;
-  }
-  .j-reader {
-    transform: translateX(100%);
-    visibility: hidden;
-  }
-  .journal[data-view="read"] .j-reader {
-    transform: none;
-    visibility: visible;
-  }
-  .journal[data-view="read"] .j-browser {
-    transform: translateX(-25%);
-    visibility: hidden;
-  }
-  .j-show-mobile {
-    display: inline-flex !important;
-  }
-  .j-sheet {
-    position: fixed !important;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 60;
-    border-radius: 18px 18px 0 0 !important;
-    padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
-    box-shadow: var(--j-shadow);
+  .journal .j-icon-btn {
+    min-width: 44px;
   }
   .j-row {
     padding: 15px 14px;
-  }
-  .journal .j-btn,
-  .journal .j-seg button,
-  .journal .j-chip {
-    min-height: 44px;
   }
   .j-tick {
     min-width: 3px;
   }
 }
-.j-show-mobile {
-  display: none;
+
+.j-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--j-line-strong);
+  color: var(--j-soft);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.j-icon-btn:hover {
+  color: var(--j-text);
+  border-color: var(--j-sage-line);
+}
+.j-icon-btn[aria-pressed="true"] {
+  color: var(--j-text);
+  border-color: var(--j-hl);
+  box-shadow: inset 0 0 0 1px var(--j-hl);
+}
+.j-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--j-sage);
+  color: var(--j-on-sage);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

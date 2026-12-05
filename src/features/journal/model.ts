@@ -34,7 +34,10 @@ export type JournalModel = {
   highlight: Highlight;
   partyAt: string | null;
   location: (id: string | null | undefined) => Location | undefined;
-  select: (id: string, opts?: { tab?: ReaderTab }) => void;
+  /** Select a session. `fromList`: picked in the session list, so the list stays where it is. */
+  select: (id: string, opts?: { tab?: ReaderTab; fromList?: boolean }) => void;
+  /** A session to bring into view in the list (changes `seq` on each request). */
+  reveal: { id: string | null; seq: number };
   tab: ReaderTab;
   setTab: (t: ReaderTab) => void;
   reading: boolean;

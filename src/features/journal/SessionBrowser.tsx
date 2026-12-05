@@ -36,6 +36,24 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
     wasSearching.current = searching;
   }, [searching]);
 
+  // A session picked outside the list (timeline, prev/next, links): scroll its row into view once
+  // its group has opened. Only rows already in an open group count; Threads lists beats, not rows.
+  useEffect(() => {
+    const id = m.reveal.id;
+    if (!id) return;
+    // Runs after the render that opened the session's chapter (both are set in the same update).
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>(`.j-row[data-session-id="${CSS.escape(id)}"]`);
+    if (!list || !row) return;
+    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    const bottom = top + row.offsetHeight;
+    if (top >= 0 && bottom <= list.clientHeight) return; // already visible
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || getComputedStyle(list).visibility === "hidden";
+    const target = list.scrollTop + (top < 0 ? top - 8 : bottom - list.clientHeight + 8);
+    list.scrollTo({ top: target, behavior: still ? "auto" : "smooth" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m.reveal.seq]);
+
   // Escape closes the filter sheet.
   useEffect(() => {
     if (!filtersOpen) return;
@@ -200,7 +218,13 @@ function SessionRow({ s, m }: { s: Session; m: JournalModel }) {
   const dim = m.lensOn && !mine && !current;
   const places = s.placeIds.map((id) => m.location(id)?.name ?? id);
   return (
-    <button type="button" className={`j-row ${dim ? "j-row--dim" : ""}`} aria-current={current ? "true" : undefined} onClick={() => m.select(s.id)}>
+    <button
+      type="button"
+      className={`j-row ${dim ? "j-row--dim" : ""}`}
+      data-session-id={s.id}
+      aria-current={current ? "true" : undefined}
+      onClick={() => m.select(s.id, { fromList: true })}
+    >
       <span className={`pt-px text-[14px] tabular-nums ${current ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{s.n}</span>
       <span className="font-book text-[16.5px] leading-snug font-semibold text-(--j-text)">
         {s.episode.title}
@@ -351,7 +375,7 @@ function ThreadList({ m }: { m: JournalModel }) {
                         type="button"
                         className="j-beat"
                         aria-current={b.session.id === m.selected?.id ? "true" : undefined}
-                        onClick={() => m.select(b.session.id)}
+                        onClick={() => m.select(b.session.id, { fromList: true })}
                         title={`Open session ${b.session.n}`}
                       >
                         <span className={`pt-px text-[13px] tabular-nums ${b.session.id === m.selected?.id ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{b.session.n}</span>
@@ -403,7 +427,14 @@ function SearchResults({ m }: { m: JournalModel }) {
         const current = s.id === m.selected?.id;
         const places = s.placeIds.map((id) => m.location(id)?.name ?? id);
         return (
-          <button key={s.id} type="button" className="j-row" aria-current={current ? "true" : undefined} onClick={() => m.select(s.id, { tab: excerpt.field === "notes" ? "notes" : "summary" })}>
+          <button
+            key={s.id}
+            type="button"
+            className="j-row"
+            data-session-id={s.id}
+            aria-current={current ? "true" : undefined}
+            onClick={() => m.select(s.id, { tab: excerpt.field === "notes" ? "notes" : "summary", fromList: true })}
+          >
             <span className="pt-px text-[14px] text-(--j-sage) tabular-nums">{s.n}</span>
             <span className="font-book text-[16.5px] leading-snug font-semibold">{s.episode.title}</span>
             <span />

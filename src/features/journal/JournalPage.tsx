@@ -134,6 +134,9 @@ export function JournalPage() {
   const [presenting, setPresenting] = useState(false);
   const [animKey, setAnimKey] = useState(0);
   const readerRef = useRef<HTMLElement | null>(null);
+  /** The next selection came from a row in the list: don't move the list. */
+  const fromList = useRef(false);
+  const [reveal, setReveal] = useState<{ id: string | null; seq: number }>({ id: null, seq: 0 });
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   const line = hash.startsWith("#L") ? Number(hash.slice(2)) || null : null;
@@ -147,10 +150,14 @@ export function JournalPage() {
   }, [selected?.id]);
 
   // New selection: back to the top of the reader, fade in. A passage link opens the full notes.
+  // Unless it was picked in the list itself, show it in the list too (timeline, prev/next, links).
   useEffect(() => {
     if (readerRef.current) readerRef.current.scrollTop = 0;
     setAnimKey((k) => k + 1);
     if (line) setTab("notes");
+    if (selected && !fromList.current) setReveal((r) => ({ id: selected.id, seq: r.seq + 1 }));
+    fromList.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id, line]);
 
   const isOpen = useCallback((key: string) => openList.includes(key), [openList]);
@@ -160,8 +167,9 @@ export function JournalPage() {
   );
 
   const select = useCallback(
-    (id: string, opts?: { tab?: ReaderTab }) => {
+    (id: string, opts?: { tab?: ReaderTab; fromList?: boolean }) => {
       setTab(opts?.tab ?? "summary");
+      fromList.current = !!opts?.fromList;
       if (id === selectedId && episodeId) {
         if (readerRef.current) readerRef.current.scrollTop = 0;
         return;
@@ -271,6 +279,7 @@ export function JournalPage() {
     backToList: () => navigate("/journal"),
     readerRef,
     searchRef,
+    reveal,
     animKey,
     line,
   };

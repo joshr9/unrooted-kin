@@ -4,7 +4,7 @@ import { initials, portraitCrop, type CastEntry } from "@/domain/characters";
 import { cn } from "@/lib/utils";
 import "./characters.css";
 
-export type PortraitSize = "kin" | "tile" | "thumb" | "hero" | "rel";
+export type PortraitSize = "kin" | "tile" | "thumb" | "hero" | "rel" | "mini";
 
 /** Atlas zoom and initials size per use. Thumbs are fixed boxes; the rest fill their column at 3:4. */
 const SPEC: Record<PortraitSize, { zoom: number; font: number; box: string }> = {
@@ -13,6 +13,8 @@ const SPEC: Record<PortraitSize, { zoom: number; font: number; box: string }> = 
   hero: { zoom: 5, font: 80, box: "w-full aspect-[3/4] rounded-[6px]" },
   thumb: { zoom: 8, font: 13, box: "h-[52px] w-[40px] shrink-0 rounded-[4px]" },
   rel: { zoom: 9, font: 12, box: "h-[46px] w-[36px] shrink-0 rounded-[4px]" },
+  /** Faction member faces on a Lore lane. */
+  mini: { zoom: 8, font: 7, box: "h-[21px] w-[16px] shrink-0 rounded-[3px]" },
 };
 
 /**

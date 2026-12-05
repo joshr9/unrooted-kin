@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lore entry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Caveat:wght@500&amp;family=Cinzel:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ld button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}
+.ld .atlas{background-image:url(/_blob/24112c0362d71f7d8bf7c5ab607ef1ae);background-repeat:no-repeat}
+.ld .hv{transition:color .15s}.ld .hv:hover{color:#3e5a47}
+.ld .dot{transition:transform .15s}.ld .dot:hover{transform:translate(-50%,-50%) scale(1.5)!important}
+.ld :focus-visible{outline:2px solid #3e5a47;outline-offset:2px}
+</style>
+</helmet>
+<div class="ld" style="font-family:'Alegreya Sans',system-ui,sans-serif;color:#2a2925;font-size:15px;line-height:1.5">
+  <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><p style="color:#57544c">Loading…</p></sc-if>
+  <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;align-items:center;gap:12px">
+    <p style="margin:0;font-family:Cinzel,serif;font-size:12px;letter-spacing:.28em;color:#57544c">{{eyebrow}}</p>
+    <span style="flex:1"></span>
+    <button type="button" onClick="{{edit}}" style="font-size:13.5px;color:#3e5a47">Edit</button>
+    <button type="button" onClick="{{addBeat}}" style="font-size:13.5px;color:#3e5a47">Add a beat</button>
+    <sc-if value="{{isPanel}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{close}}" aria-label="Close" style="width:32px;height:32px;display:grid;place-items:center;color:#57544c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></sc-if>
+  </div>
+  <h1 style="margin:12px 0 0;font-family:Alegreya,serif;font-weight:700;font-style:{{titleStyle}};font-size:{{titleSize}};line-height:1.02;letter-spacing:-.01em">{{title}}</h1>
+  <sc-if value="{{hasAliases}}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;font-family:Alegreya,serif;font-style:italic;font-size:18px;color:#6f6b62">also {{aliases}}</p></sc-if>
+  <p style="margin:18px 0 0;max-width:660px;font-family:Alegreya,serif;font-size:{{sumSize}};line-height:1.45">{{summary}}</p>
+  <p style="margin:14px 0 0;font-size:14.5px;color:#57544c">{{metaLine}}</p>
+  <sc-if value="{{hasFlag}}" hint-placeholder-val="{{ false }}"><p style="margin:10px 0 0;font-size:14px;color:#7a5d1f"><strong>Open question.</strong> {{flag}}</p></sc-if>
+
+  <div style="position:relative;margin:30px 0 0;height:46px" aria-hidden="true">
+    <span style="position:absolute;left:0;right:0;top:14px;height:1px;background:#e3dccb"></span>
+    <span style="position:absolute;top:13px;height:3px;left:{{spanL}};width:{{spanW}};background:#c9d6ca;border-radius:2px"></span>
+    <sc-for list="{{ticks}}" as="t" hint-placeholder-count="11"><span style="position:absolute;left:{{t.x}};top:8px;width:1px;height:13px;background:#d3c9b3"></span></sc-for>
+    <sc-for list="{{dots}}" as="b" hint-placeholder-count="6"><span class="dot" title="{{b.tip}}" style="position:absolute;left:{{b.x}};top:15px;width:9px;height:9px;border-radius:50%;background:{{b.color}};transform:translate(-50%,-50%);box-shadow:0 0 0 2px #f6f2e9"></span></sc-for>
+    <span style="position:absolute;left:0;top:28px;font-size:11.5px;color:#8a8578">Session 1</span>
+    <span style="position:absolute;right:0;top:28px;font-size:11.5px;color:#8a8578">{{lastN}}</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:{{cols}};gap:{{colGap}};margin-top:36px;align-items:start">
+    <div>
+      <sc-if value="{{hasBeats}}" hint-placeholder-val="{{ true }}">
+        <h2 style="margin:0 0 4px;font-family:Cinzel,serif;font-size:{{h2Size}};font-weight:600">What we know, over time</h2>
+        <ol style="list-style:none;margin:0;padding:0">
+          <sc-for list="{{beats}}" as="b" hint-placeholder-count="4">
+            <li style="display:grid;grid-template-columns:{{numCol}} minmax(0,1fr);gap:16px;padding:16px 10px;margin:0 -10px;border-bottom:1px solid #e3dccb;border-radius:6px;background:{{b.bg}};box-shadow:{{b.ring}}">
+              <button type="button" class="hv" onClick="{{b.open}}" title="{{b.title}}" style="align-self:start;padding-top:3px;font-size:12.5px;letter-spacing:.06em;color:#3e5a47;font-weight:500">SESSION {{b.n}}</button>
+              <span><span style="font-family:Alegreya,serif;font-size:{{beatSize}};line-height:1.5">{{b.t}}</span><span style="display:flex;gap:10px;margin-top:3px;font-size:12px;color:#6f6b62"><span style="display:inline-flex;align-items:center;gap:5px;color:{{b.color}};letter-spacing:.06em;text-transform:uppercase"><span style="width:7px;height:7px;border-radius:50%;background:{{b.color}}"></span>{{b.c}}</span><sc-if value="{{b.hasLoc}}" hint-placeholder-val="{{ false }}"><span>{{b.loc}}</span></sc-if></span></span>
+            </li>
+          </sc-for>
+        </ol>
+      </sc-if>
+      <sc-if value="{{noBeats}}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin:0 0 10px;font-family:Cinzel,serif;font-size:{{h2Size}};font-weight:600">Where it comes up</h2>
+        <p style="margin:0 0 6px;font-family:Alegreya,serif;font-style:italic;font-size:17px;color:#6f6b62">No dated beats yet. These sessions mention it:</p>
+      </sc-if>
+      <p style="margin:18px 0 0;font-family:Alegreya,serif;font-size:17px;line-height:1.9"><sc-for list="{{sess}}" as="s" hint-placeholder-count="3"><button type="button" class="hv" onClick="{{s.open}}" style="margin-right:16px;text-decoration:underline;text-decoration-color:#d3c9b3;text-underline-offset:5px"><span style="color:#3e5a47;font-weight:700">{{s.n}}</span> {{s.title}}</button></sc-for></p>
+    </div>
+    <aside style="display:flex;flex-direction:column;gap:30px">
+      <sc-if value="{{hasPeople}}" hint-placeholder-val="{{ true }}"><section>
+        <h3 style="margin:0 0 12px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">{{peopleLabel}}</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px">
+          <sc-for list="{{people}}" as="p" hint-placeholder-count="6"><button type="button" class="hv" onClick="{{p.open}}" style="display:flex;flex-direction:column;gap:6px"><span style="position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:4px;overflow:hidden;background:{{p.tone}}"><span class="atlas" style="position:absolute;inset:0;background-size:800% auto;background-position:{{p.pos}}"></span><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,20,.05),rgba(20,22,20,.35))"></span><span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:600;font-size:16px;color:#fbf9f4;text-shadow:0 2px 10px rgba(0,0,0,.55)">{{p.ini}}</span></span><span style="font-family:Alegreya,serif;font-weight:700;font-size:14px;line-height:1.2">{{p.name}}</span></button></sc-for>
+        </div>
+      </section></sc-if>
+      <sc-if value="{{hasPlaces}}" hint-placeholder-val="{{ true }}"><section><h3 style="margin:0 0 8px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">PLACES</h3><p style="margin:0;font-family:Alegreya,serif;font-size:17px;line-height:1.7">{{places}}</p></section></sc-if>
+      <sc-if value="{{hasRelated}}" hint-placeholder-val="{{ true }}"><section><h3 style="margin:0 0 8px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;font-weight:500;color:#57544c">CONNECTED LORE</h3>
+        <sc-for list="{{related}}" as="r" hint-placeholder-count="2"><button type="button" class="hv" onClick="{{r.open}}" style="display:block;width:100%;padding:7px 0;border-bottom:1px solid #e3dccb;font-family:Alegreya,serif;font-weight:700;font-size:17px">{{r.title}} <span style="font-family:'Alegreya Sans',sans-serif;font-weight:400;font-size:12px;color:#6f6b62;letter-spacing:.06em;text-transform:uppercase;margin-left:6px">{{r.kind}}</span></button></sc-for>
+      </section></sc-if>
+      <p style="margin:0;font-family:Caveat,cursive;font-size:24px;color:#6f6b62">{{memoryPrompt}}</p>
+    </aside>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"loreId":{"editor":"text","default":"thread-dorian-family"},"variant":{"editor":"enum","options":["page","panel"],"default":"page"},"onPick":{"editor":null},"onClose":{"editor":null},"onToast":{"editor":null},"focusN":{"editor":"int","default":0},"$preview":{"width":1060,"height":1300}}'>
+const DATA_URL = '/_blob/9b5b523cd323b7842858b2f98494456b';
+const TONES = ['#e6ede4', '#f5ecd6', '#e3eaf0', '#ece4ef', '#f6e5dc', '#ece7dc'];
+const CERT = { fact: '#3e5a47', rumor: '#b07d22', theory: '#4d6a84', vision: '#6d527a' };
+const KIND = { thread: 'STORY THREAD', mystery: 'MYSTERY', faction: 'FACTION', artifact: 'ARTIFACT', discovery: 'DISCOVERY' };
+const KIND_SHORT = { thread: 'Thread', mystery: 'Mystery', faction: 'Faction', artifact: 'Artifact', discovery: 'Discovery' };
+let N = 54;
+const X = (n) => (((n - 1) / (N - 1)) * 100).toFixed(2) + '%';
+const hash = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const tone = (id) => TONES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const ini = (n) => n.replace(/[^A-Za-z' ]/g, '').split(/\s+/).filter((w) => w && !/^(the|of|dr)$/i.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+function crop(id, p, z) {
+  p = p || { x: 0.5, y: 0.5 }; const h = hash(id);
+  const x = Math.min(0.98, Math.max(0.02, p.x + ((h % 100) / 100 - 0.5) * 0.06)), y = Math.min(0.98, Math.max(0.02, p.y + (((h >> 7) % 100) / 100 - 0.5) * 0.05));
+  const r = (z * 0.75) / (4 / 3);
+  return Math.max(0, Math.min(100, ((x * z - 0.5) / (z - 1)) * 100)).toFixed(1) + '% ' + Math.max(0, Math.min(100, ((y * r - 0.5) / (r - 1)) * 100)).toFixed(1) + '%';
+}
+let CACHE = null;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { data: CACHE }; }
+  componentDidMount() { if (!CACHE) fetch(DATA_URL).then((r) => r.json()).then((d) => { CACHE = d; this.setState({ data: d }); }); }
+  toast(m) { this.props.onToast && this.props.onToast(m); }
+  renderVals() {
+    const d = this.state.data, panel = this.props.variant === 'panel';
+    const base = { loading: !d, ready: !!d, isPanel: panel, close: () => this.props.onClose && this.props.onClose(),
+      titleSize: panel ? '36px' : '60px', sumSize: panel ? '19px' : '23px', h2Size: panel ? '19px' : '26px', beatSize: panel ? '17px' : '19px',
+      numCol: panel ? '86px' : '110px', cols: panel ? 'minmax(0,1fr)' : 'minmax(0,1fr) 300px', colGap: panel ? '36px' : '72px',
+      edit: () => this.toast('Prototype: opens the existing lore editor'), addBeat: () => this.toast('Prototype: opens the existing Add a beat dialog') };
+    if (!d) return Object.assign(base, { ticks: [], dots: [], beats: [], sess: [], people: [], related: [] });
+    const byId = {}; d.lore.forEach((l) => { byId[l.id] = l; });
+    N = Math.max.apply(null, Object.keys(d.titles).map(Number));
+    const l = byId[this.props.loreId] || d.lore[0], T = d.titles;
+    const open = (n) => () => this.toast('Prototype: opens Session ' + n + ' in the Journal');
+    const people = l.chars.map((id) => d.chars[id] ? { id, c: d.chars[id] } : null).filter(Boolean)
+      .sort((a, b) => (a.c.kind === 'party' ? 0 : 1) - (b.c.kind === 'party' ? 0 : 1) || a.c.first - b.c.first)
+      .map(({ id, c }) => ({ name: c.name, ini: ini(c.name), tone: tone(id), pos: crop(id, c.metPos, 8), open: () => this.toast('Prototype: opens ' + c.name + ' on the Characters page') }));
+    const beats = l.beats.slice().sort((a, b) => a.n - b.n);
+    let metaLine = '';
+    if (l.first == null) metaLine = 'Not yet tied to a session.';
+    else if (l.kind === 'thread') metaLine = 'Followed from session ' + l.first + ' to ' + l.last + ' · ' + beats.length + ' beats';
+    else if (l.kind === 'mystery') metaLine = 'Raised in session ' + l.first + (l.last > l.first ? ' · latest clue in session ' + l.last : '') + ' · ' + beats.length + (beats.length === 1 ? ' clue' : ' clues');
+    else if (l.kind === 'faction') metaLine = (l.first === l.last ? 'In session ' + l.first : 'Active from session ' + l.first + ' to ' + l.last) + ' · ' + people.length + (people.length === 1 ? ' known member' : ' known members');
+    else metaLine = l.first === l.last ? 'Appears in session ' + l.first : 'First appears in session ' + l.first + ' · last in ' + l.last;
+    const sessAll = Array.from(new Set(l.sess.concat(beats.map((b) => b.n)))).sort((a, b) => b - a);
+    return Object.assign(base, {
+      lastN: String(N), eyebrow: KIND[l.kind] || l.kind.toUpperCase(), title: l.title, titleStyle: l.kind === 'mystery' ? 'italic' : 'normal',
+      hasAliases: l.aliases.length > 0, aliases: l.aliases.join(', '), summary: l.summary, metaLine, hasFlag: !!l.flag, flag: l.flag,
+      spanL: l.first != null ? X(l.first) : '0%', spanW: l.first != null ? ((((l.last - l.first) / (N - 1)) * 100) || 0.4).toFixed(2) + '%' : '0%',
+      ticks: d.chapters.slice(1).map((c) => ({ x: X(c.from_ - 0.5) })),
+      dots: (beats.length ? beats : l.sess.map((n) => ({ n, t: 'Mentioned', c: 'fact' }))).map((b) => ({ x: X(b.n), color: CERT[b.c] || CERT.fact, tip: 'Session ' + b.n + ': ' + b.t })),
+      hasBeats: beats.length > 0, noBeats: !beats.length,
+      beats: beats.map((b) => ({ bg: b.n === this.props.focusN ? '#f5ecd6' : 'transparent', ring: b.n === this.props.focusN ? 'inset 0 0 0 1px #e3cf9e' : 'none', n: b.n, t: b.t, c: b.c, color: CERT[b.c] || CERT.fact, title: T[b.n], hasLoc: !!(b.loc && d.locs[b.loc]), loc: b.loc ? d.locs[b.loc] : '', open: open(b.n) })),
+      sess: sessAll.map((n) => ({ n, title: T[n], open: open(n) })),
+      people, hasPeople: people.length > 0, peopleLabel: l.kind === 'faction' ? 'MEMBERS' : 'PEOPLE',
+      hasPlaces: l.locs.length > 0, places: l.locs.map((x) => d.locs[x]).join(' · '),
+      related: l.related.filter((id) => byId[id]).map((id) => ({ title: byId[id].title, kind: KIND_SHORT[byId[id].kind], open: () => this.props.onPick && this.props.onPick(id) })),
+      hasRelated: l.related.some((id) => byId[id]),
+      memoryPrompt: l.kind === 'mystery' ? 'Got a theory? Add it as a memory.' : 'Something to add? Write a memory.',
+    });
+  }
+}
+</script>
+</body>
+</html>

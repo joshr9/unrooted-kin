@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal — A+ combined</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Inter+Tight:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111312}*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}input,select{font:inherit}
+a{color:#9DB8A0}a:hover{color:#C4D8C6}
+.atlas{background-image:url(/_blob/24112c0362d71f7d8bf7c5ab607ef1ae);background-repeat:no-repeat}
+.row{display:block;width:100%;padding:14px 16px;border-radius:10px;transition:background .18s ease}.row:hover{background:rgba(236,232,225,.045)}.row.on{background:rgba(157,184,160,.13)}
+.ghd{transition:background .18s ease}.ghd:hover{background:rgba(236,232,225,.035)}.chev{transition:transform .2s ease}
+.navi{transition:background .15s,color .15s}.navi:hover{background:rgba(236,232,225,.05);color:#ECE8E1}
+.chip{transition:background .15s,border-color .15s}.chip:hover{border-color:rgba(157,184,160,.55);background:rgba(157,184,160,.08)}
+.seg .on{background:#2A302C;color:#ECE8E1}.qbtn:hover{color:#ECE8E1;border-color:rgba(236,232,225,.25)}
+.pn{transition:border-color .15s,background .15s}.pn:hover{border-color:rgba(157,184,160,.5);background:rgba(157,184,160,.05)}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:rgba(157,184,160,.3);color:#F6F2EA;border-radius:3px;padding:0 2px}
+.scr{scrollbar-width:thin;scrollbar-color:#2c312e transparent}
+.tk{flex:1;min-width:2px;height:12px;border-radius:2px;background:rgba(236,232,225,.22);transition:height .2s ease,background .2s ease}.tk:hover{background:#ECE8E1;height:20px}.tk.dim{background:rgba(236,232,225,.07)}.tk.hit{background:#E0B97A;height:18px}.tk.on{background:#9DB8A0;height:26px}.tk.lt{box-shadow:0 -4px 0 -1px #C4D8C6}
+.slbl:hover{color:#ECE8E1}.tk.me{background:#C4D8C6;height:18px}.row.dim{opacity:.42}.row.dim:hover{opacity:1}
+:focus-visible{outline:2px solid #9DB8A0;outline-offset:2px}.beat{transition:background .15s}.beat:hover{background:rgba(236,232,225,.045)}
+.fa{animation:fa .32s ease}.fb{animation:fb .32s ease}.present{animation:fa .35s ease}@keyframes fa{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes fb{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.browser,.reader{transition:transform .3s ease}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1100px){.rail{width:64px!important;padding:12px 8px!important}.rail .lbl{display:none}.browser{width:330px!important}}
+@media (max-width:760px){.spine-lbl,.spine-hint,.rail,.crumbs,.topsearch,.saved{display:none!important}.panes{position:relative}.browser,.reader{position:absolute!important;inset:0;width:100%!important}.reader{transform:translateX(100%)}.m-read .reader{transform:none}.m-read .browser{transform:translateX(-25%);visibility:hidden}.mback{display:inline-flex!important}.fpanel{position:fixed!important;left:0;right:0;bottom:0;z-index:30;border-radius:18px 18px 0 0!important;padding-bottom:28px!important;box-shadow:0 -16px 48px rgba(0,0,0,.6)}.cols{flex-direction:column!important;padding:0 20px 48px!important}.side{width:auto!important}.rhead{padding:0 20px!important}.ttl{font-size:28px!important}.row{padding:16px}}
+</style>
+</helmet>
+<div class="{{rootCls}}" style="height:100vh;display:flex;flex-direction:column;background:#111312;color:#ECE8E1;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;overflow:hidden">
+
+<header style="height:56px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid rgba(236,232,225,.08);background:#0D0F0E">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9DB8A0" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M3 12h18M15.5 8.5 12 12l-3.5 3.5"></path></svg>
+  <span style="font-family:'Inter Tight',Inter,sans-serif;font-weight:600;letter-spacing:.14em;font-size:13px;text-transform:uppercase">Unrooted Kin</span>
+  <span class="crumbs" style="display:flex;align-items:center;gap:8px;color:#A9A59C;font-size:13px"><span style="width:1px;height:18px;background:rgba(236,232,225,.14)"></span>Dirge<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span style="color:#ECE8E1">Journal</span></span>
+  <span style="flex:1"></span>
+  <button class="topsearch qbtn" onClick="{{focusSearch}}" style="display:flex;align-items:center;gap:10px;width:260px;height:34px;padding:0 12px;border:1px solid rgba(236,232,225,.1);border-radius:8px;color:#A9A59C;font-size:13px" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Search the atlas…<span style="margin-left:auto;font-size:11px;color:#8C887F">⌘K</span></button>
+  <span class="saved" style="display:flex;align-items:center;gap:6px;color:#A9A59C;font-size:12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9DB8A0" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Saved</span>
+  <button type="button" aria-label="Switch theme" style="width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:#A9A59C"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+  <span style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:28px;height:28px;border-radius:50%;background:#2A302C;display:grid;place-items:center;font-size:12px;color:#C4D8C6">D</span>Dorian</span>
+</header>
+
+<div class="bodyw" style="flex:1;display:flex;min-height:0">
+
+  <nav class="rail" aria-label="App" style="width:200px;flex:none;display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-right:1px solid rgba(236,232,225,.07);background:#0F1110">
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#A9A59C;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"></path><path d="M9 4v14M15 6v14"></path></svg><span class="lbl">Map</span></a>
+    <a class="navi" href="#" aria-current="page" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#ECE8E1;background:rgba(157,184,160,.14);text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9DB8A0" stroke-width="1.7" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3ZM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7Z"></path></svg><span class="lbl">Journal</span></a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#A9A59C;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"></path></svg><span class="lbl">Party</span></a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#A9A59C;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"></path></svg><span class="lbl">Characters</span></a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#A9A59C;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 13 9 5 9-5"></path></svg><span class="lbl">Lore</span></a>
+    <span style="flex:1"></span>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;color:#8C887F;font-size:13px;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg><span class="lbl">My character</span></a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;color:#8C887F;font-size:13px;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3h11v14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h11v1"></path><path d="M8 3a3 3 0 0 0-3 3v10M11 8h5M11 12h5"></path></svg><span class="lbl">Session mode</span></a>
+    <a class="navi" href="#" style="display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:8px;color:#8C887F;font-size:13px;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.7 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></svg><span class="lbl">Settings</span></a>
+  </nav>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">
+  <section aria-label="Campaign timeline" style="flex:none;padding:12px 24px 10px;border-bottom:1px solid rgba(236,232,225,.07);background:#0F1110">
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px">
+      <span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A9A59C;font-weight:600">Campaign · 54 sessions</span>
+      <span class="spine-hint" style="font-size:12px;color:{{spineHintColor}}">{{spineHint}}</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end;height:28px">
+      <sc-for list="{{segments}}" as="g" hint-placeholder-count="11">
+        <div title="{{g.title}}" style="flex-grow:{{g.grow}};flex-basis:0;display:flex;gap:2px;align-items:flex-end;height:28px">
+          <sc-for list="{{g.ticks}}" as="t" hint-placeholder-count="4"><button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-label="{{t.label}}" title="{{t.label}}"></button></sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <div class="spine-lbl" style="display:flex;gap:6px;margin-top:5px">
+      <sc-for list="{{segments}}" as="g" hint-placeholder-count="11"><button type="button" class="slbl" onClick="{{g.jump}}" title="{{g.title}}" style="flex-grow:{{g.grow}};flex-basis:0;min-width:0;font-size:11px;color:{{g.labelColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid {{g.lineColor}};padding-top:4px">{{g.title}}</button></sc-for>
+    </div>
+  </section>
+  <div class="panes" style="flex:1;display:flex;min-height:0">
+
+  <sc-if value="{{showBrowser}}" hint-placeholder-val="{{ true }}">
+  <aside class="browser scr" aria-label="Sessions" style="width:400px;flex:none;display:flex;flex-direction:column;min-height:0;border-right:1px solid rgba(236,232,225,.07);background:#121514">
+    <div style="padding:20px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid rgba(236,232,225,.06)">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <h1 style="margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:20px;font-weight:600;letter-spacing:-.01em">Journal</h1>
+        <span style="color:#A9A59C;font-size:13px">54 sessions</span>
+        <button type="button" onClick="{{toggleLens}}" aria-pressed="{{lens}}" title="Highlight sessions where Dorian is in a recorded key moment" style="margin-left:auto;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 5px;border-radius:15px;border:1px solid {{lensBorder}};background:{{lensBg}};font-size:12px;color:{{lensColor}}"><span style="width:20px;height:20px;border-radius:50%;background:#2A302C;display:grid;place-items:center;font-size:10px;color:#C4D8C6">D</span>Dorian’s lens</button>
+        <button type="button" onClick="{{addSession}}" class="qbtn" aria-label="Add session" title="Add session" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid rgba(236,232,225,.1);border-radius:7px;color:#A9A59C;font-size:12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add</button>
+      </div>
+      <label style="position:relative;display:block">
+        <span style="position:absolute;left:12px;top:10px;color:#8C887F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+        <input type="search" aria-label="Search sessions" placeholder="Search sessions, people, places…" value="{{q}}" onChange="{{onQ}}" ref="{{searchRef}}" style="width:100%;height:38px;padding:0 12px 0 38px;border-radius:9px;border:1px solid rgba(236,232,225,.1);background:#191D1B;color:#ECE8E1;outline:none">
+      </label>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" onClick="{{toggleFilters}}" class="qbtn" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid rgba(236,232,225,.1);border-radius:7px;color:#C9C5BC;font-size:12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>Filters{{filterCount}}</button>
+        <div class="seg" role="group" aria-label="Group by" style="display:flex;padding:2px;border-radius:8px;background:#191D1B;border:1px solid rgba(236,232,225,.07)">
+          <button type="button" class="{{segChap}}" onClick="{{setChapters}}" style="height:26px;padding:0 9px;border-radius:6px;font-size:12px;color:#A9A59C">Chapters</button>
+          <button type="button" class="{{segLoc}}" onClick="{{setLocations}}" style="height:26px;padding:0 9px;border-radius:6px;font-size:12px;color:#A9A59C">Locations</button>
+          <button type="button" class="{{segThr}}" onClick="{{setThreads}}" style="height:26px;padding:0 9px;border-radius:6px;font-size:12px;color:#A9A59C">Threads</button>
+        </div>
+        <button type="button" onClick="{{toggleSort}}" class="qbtn" style="margin-left:auto;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;border-radius:7px;color:#A9A59C;font-size:12px;border:1px solid transparent" aria-label="{{sortLabel}}" title="{{sortLabel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"></path></svg>{{sortShort}}</button>
+      </div>
+      <sc-if value="{{filtersOpen}}" hint-placeholder-val="{{ false }}">
+        <div class="fpanel" style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:10px;background:#181C1A;border:1px solid rgba(236,232,225,.08)">
+          <div style="display:flex;align-items:center"><span style="font-size:12px;color:#A9A59C;letter-spacing:.06em;text-transform:uppercase">Filter sessions</span><button type="button" onClick="{{toggleFilters}}" aria-label="Close filters" style="margin-left:auto;color:#A9A59C;width:28px;height:28px;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A9A59C">Location
+            <select value="{{loc}}" onChange="{{onLoc}}" style="height:36px;border-radius:8px;border:1px solid rgba(236,232,225,.12);background:#111312;color:#ECE8E1;padding:0 8px"><option value="">Any location</option><sc-for list="{{locOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A9A59C">Character
+            <select value="{{chr}}" onChange="{{onChr}}" style="height:36px;border-radius:8px;border:1px solid rgba(236,232,225,.12);background:#111312;color:#ECE8E1;padding:0 8px"><option value="">Any character</option><sc-for list="{{charOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <sc-for list="{{active}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.clear}}" class="chip" style="display:flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 10px;border-radius:13px;border:1px solid rgba(157,184,160,.35);color:#C4D8C6;font-size:12px">{{a.label}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></sc-for>
+          <button type="button" onClick="{{clearAll}}" style="font-size:12px;color:#A9A59C;text-decoration:underline;text-underline-offset:3px;padding:4px">Clear filters</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <div class="scr" style="flex:1;overflow:auto;padding:8px 8px 24px">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><p style="padding:20px;color:#A9A59C">Loading the campaign…</p></sc-if>
+
+      <sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}">
+        <p style="margin:8px 12px 10px;font-size:12px;color:#A9A59C">{{resultLabel}}</p>
+        <sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+          <button type="button" class="{{r.cls}}" onClick="{{r.pick}}" style="display:flex;flex-direction:column;gap:4px">
+            <span style="display:flex;gap:10px;align-items:baseline"><span style="font-variant-numeric:tabular-nums;color:#9DB8A0;font-size:12px;min-width:22px">{{r.n}}</span><span style="font-weight:500;color:#ECE8E1">{{r.title}}</span></span>
+            <span style="padding-left:32px;font-size:13px;color:#B8B4AB;line-height:1.55"><sc-for list="{{r.parts}}" as="p" hint-placeholder-count="3"><sc-if value="{{p.hit}}" hint-placeholder-val="{{ false }}"><mark>{{p.t}}</mark></sc-if><sc-if value="{{p.plain}}" hint-placeholder-val="{{ true }}">{{p.t}}</sc-if></sc-for></span>
+            <span style="padding-left:32px;font-size:11px;color:#8C887F">{{r.hits}} · {{r.place}}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+          <div style="margin:24px 12px;padding:20px;border:1px dashed rgba(236,232,225,.14);border-radius:12px;display:flex;flex-direction:column;gap:10px">
+            <span style="font-weight:500">Nothing in 54 sessions mentions “{{q}}”{{filterSuffix}}</span>
+            <span style="font-size:13px;color:#A9A59C">Search covers titles, summaries and the full original notes. Spellings vary in the notes — try a shorter word, or one of these:</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{suggest}}" as="s" hint-placeholder-count="3"><button type="button" class="chip" onClick="{{s.pick}}" style="height:28px;padding:0 12px;border-radius:14px;border:1px solid rgba(236,232,225,.14);font-size:12px;color:#C9C5BC">{{s.label}}</button></sc-for></div>
+            <sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clearAll}}" style="align-self:flex-start;font-size:12px;color:#9DB8A0">Clear filters and search again</button></sc-if>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{isBrowse}}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{isLocMode}}" hint-placeholder-val="{{ false }}"><p style="margin:8px 12px 6px;font-size:12px;color:#8C887F;line-height:1.5">{{locNote}}</p></sc-if>
+        <sc-if value="{{noGroups}}" hint-placeholder-val="{{ false }}"><div style="margin:20px 12px;padding:18px;border:1px dashed rgba(236,232,225,.14);border-radius:12px;display:flex;flex-direction:column;gap:8px"><span style="font-weight:500">No sessions match these filters</span><span style="font-size:13px;color:#A9A59C">Try one filter at a time; a place and a character only match sessions where both were recorded.</span><button type="button" onClick="{{clearAll}}" style="align-self:flex-start;font-size:12px;color:#9DB8A0">Clear filters</button></div></sc-if>
+        <sc-if value="{{isThrMode}}" hint-placeholder-val="{{ false }}">
+          <p style="margin:8px 12px 10px;font-size:12px;color:#8C887F;line-height:1.5">Threads and mysteries from the Lore records, latest activity first. Each beat is marked as fact, rumor, theory or vision. Whether a thread is resolved isn’t recorded yet.</p>
+          <sc-for list="{{threadGroups}}" as="g" hint-placeholder-count="4">
+            <section style="border-bottom:1px solid rgba(236,232,225,.06)">
+              <button type="button" class="ghd" onClick="{{g.toggle}}" aria-expanded="{{g.isOpen}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px">
+                <span style="flex:none;width:8px;height:8px;border-radius:{{g.shape}};background:{{g.color}}"></span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column">
+                  <span style="font-weight:500;color:#ECE8E1">{{g.title}}</span>
+                  <span style="font-size:12px;color:#A9A59C">{{g.kind}} · {{g.meta}}<sc-if value="{{g.me}}" hint-placeholder-val="{{ false }}"><span style="color:#C4D8C6"> · Dorian</span></sc-if></span>
+                </span>
+                <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9A59C" stroke-width="2" aria-hidden="true" style="transform:{{g.rot}}"><path d="m9 6 6 6-6 6"></path></svg>
+              </button>
+              <sc-if value="{{g.isOpen}}" hint-placeholder-val="{{ false }}">
+                <p style="margin:0 12px 10px 32px;font-size:13px;color:#C9C5BC;line-height:1.55">{{g.summary}}</p>
+                <ol style="list-style:none;margin:0 0 12px;padding:0">
+                  <sc-for list="{{g.beats}}" as="b" hint-placeholder-count="3">
+                    <li><button type="button" class="beat" onClick="{{b.pick}}" title="Open session {{b.n}}" style="width:100%;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:9px 12px 9px 14px;border-radius:8px;background:{{b.bg}}">
+                      <span style="font-variant-numeric:tabular-nums;font-size:12px;color:{{b.numColor}};padding-top:1px">{{b.n}}</span>
+                      <span style="font-size:13px;color:#D9D5CC;line-height:1.5">{{b.t}} <span style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:{{b.color}};white-space:nowrap">{{b.c}}</span></span>
+                    </button></li>
+                  </sc-for>
+                </ol>
+              </sc-if>
+            </section>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isChapMode}}" hint-placeholder-val="{{ true }}"><p style="margin:8px 12px 6px;font-size:11px;color:#8C887F;letter-spacing:.04em">Chapter names are editorial groupings, pending review</p></sc-if>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+          <section style="border-bottom:1px solid rgba(236,232,225,.06)">
+            <button type="button" class="ghd" onClick="{{g.toggle}}" aria-expanded="{{g.isOpen}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px">
+              <span class="atlas" style="width:40px;height:40px;flex:none;border-radius:8px;background-size:700% auto;background-position:{{g.thumb}};box-shadow:inset 0 0 0 1px rgba(236,232,225,.1)"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column">
+                <span style="font-weight:500;color:#ECE8E1;font-size:14px">{{g.title}}</span>
+                <span style="font-size:12px;color:#A9A59C">{{g.meta}}<sc-if value="{{g.current}}" hint-placeholder-val="{{ false }}"><span style="color:#9DB8A0"> · Current</span></sc-if></span>
+              </span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9A59C" stroke-width="2" aria-hidden="true" style="transform:{{g.rot}}"><path d="m9 6 6 6-6 6"></path></svg>
+            </button>
+            <sc-if value="{{g.isOpen}}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:2px;padding:0 0 10px">
+                <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+                  <button type="button" class="{{r.cls}}" onClick="{{r.pick}}" aria-current="{{r.cur}}" style="display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;row-gap:3px">
+                    <span style="font-variant-numeric:tabular-nums;font-size:13px;color:{{r.numColor}};padding-top:1px">{{r.n}}</span>
+                    <span style="font-weight:500;color:#ECE8E1;line-height:1.35">{{r.title}}<sc-if value="{{r.me}}" hint-placeholder-val="{{ false }}"><span title="Dorian is in this session" style="margin-left:6px;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2A302C;font-size:9px;color:#C4D8C6;vertical-align:1px">D</span></sc-if><sc-if value="{{r.flag}}" hint-placeholder-val="{{ false }}"><span title="Has a data note" style="margin-left:6px;font-size:10px;color:#E0B97A;border:1px solid rgba(224,185,122,.4);border-radius:4px;padding:0 4px;vertical-align:2px">note</span></sc-if></span>
+                    <span></span>
+                    <span class="clamp2" style="font-size:13px;color:#A9A59C;line-height:1.5">{{r.summary}}</span>
+                    <span></span>
+                    <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#8C887F"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>{{r.place}}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </sc-if>
+    </div>
+  </aside>
+  </sc-if>
+
+  <main class="reader scr" ref="{{readerRef}}" style="flex:1;min-width:0;overflow:auto;background:#111312;position:relative">
+    <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+    <div style="position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 24px;background:rgba(17,19,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(236,232,225,.06);min-height:48px">
+      <button type="button" class="mback" onClick="{{mBack}}" style="display:none;align-items:center;gap:6px;height:32px;padding:0 6px;color:#C9C5BC;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>Sessions</button>
+      <sc-if value="{{notLatest}}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{goLatest}}" class="chip" style="display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(157,184,160,.3);font-size:12px;color:#C9C5BC;min-width:0;overflow:hidden;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#9DB8A0;flex:none"></span>Latest: {{latestN}} · {{latestTitle}} — the party is in {{partyAt}}</button>
+      </sc-if>
+      <span style="flex:1"></span>
+      <button type="button" onClick="{{startPresent}}" class="qbtn" title="Show this recap full screen for the table" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid rgba(236,232,225,.1);border-radius:7px;font-size:12px;color:#C9C5BC;white-space:nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"></rect><path d="M8 20h8M12 16v4"></path></svg>Present</button>
+      <button type="button" onClick="{{toggleReading}}" class="qbtn" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid rgba(236,232,225,.1);border-radius:7px;font-size:12px;color:#C9C5BC;white-space:nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3ZM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7Z"></path></svg>{{readingLabel}}</button>
+    </div>
+
+    <div class="atlas" role="img" aria-label="{{bannerAlt}}" style="height:210px;margin:-48px 0 0;background-size:300% auto;background-position:{{bannerPos}};position:relative">
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,19,18,.15) 0%,rgba(17,19,18,.35) 55%,#111312 100%)"></div>
+      <div class="rhead" style="position:absolute;left:0;right:0;bottom:14px;padding:0 48px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:{{eyebrowColor}};font-weight:600">{{eyebrow}}</span>
+        <span style="font-size:12px;color:#C9C5BC">· {{chapterTitle}}</span>
+      </div>
+    </div>
+
+    <div class="rhead {{animCls}}" style="padding:0 48px;max-width:1120px">
+      <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap">
+        <span style="font-variant-numeric:tabular-nums;color:#9DB8A0;font-size:14px;font-weight:500">Session {{selN}}</span>
+        <sc-if value="{{hasHeadingNote}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#8C887F">{{headingNote}}</span></sc-if>
+      </div>
+      <h2 class="ttl" style="margin:6px 0 10px;font-family:'Inter Tight',Inter,sans-serif;font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.02em;max-width:760px">{{selTitle}}</h2>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#A9A59C;font-size:13px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+        <sc-for list="{{selLocs}}" as="l" hint-placeholder-count="2"><span style="display:inline-flex;align-items:center;gap:6px"><sc-if value="{{l.arrow}}" hint-placeholder-val="{{ false }}"><span style="color:#6E6B64">→</span></sc-if><button type="button" onClick="{{l.pick}}" title="Filter sessions by this place" style="color:#D9D5CC;text-decoration:underline;text-decoration-color:rgba(157,184,160,.45);text-underline-offset:4px">{{l.name}}</button></span></sc-for>
+        <sc-if value="{{noLocs}}" hint-placeholder-val="{{ false }}"><span>No place recorded</span></sc-if>
+      </div>
+
+      <sc-if value="{{isLatest}}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <button type="button" onClick="{{readLatest}}" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;background:#9DB8A0;color:#0F1311;font-weight:600;font-size:14px">Read latest session<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          <button type="button" onClick="{{startPresent}}" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;border:1px solid rgba(236,232,225,.16);font-size:14px;color:#ECE8E1">Present recap</button>
+          <span style="font-size:13px;color:#A9A59C">The party ended the session in <span style="color:#ECE8E1;font-weight:500">{{partyAt}}</span></span>
+        </div>
+      </sc-if>
+
+      <div style="margin-top:24px;display:flex;align-items:center;gap:4px;border-bottom:1px solid rgba(236,232,225,.08);flex-wrap:wrap">
+        <button type="button" onClick="{{tabSummary}}" aria-pressed="{{onSummary}}" style="height:40px;padding:0 4px;margin-right:18px;font-size:14px;color:{{sumColor}};box-shadow:inset 0 -2px 0 {{sumLine}}">Summary</button>
+        <button type="button" onClick="{{tabNotes}}" aria-pressed="{{onNotes}}" style="height:40px;padding:0 4px;font-size:14px;color:{{notesColor}};box-shadow:inset 0 -2px 0 {{notesLine}}">Full notes</button>
+        <span style="flex:1"></span>
+        <button type="button" onClick="{{showMap}}" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 6px;font-size:13px;color:#9DB8A0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"></path></svg>Show on map</button>
+      </div>
+    </div>
+
+    <div class="cols {{animCls}}" style="display:flex;gap:56px;padding:28px 48px 64px;max-width:1120px;align-items:flex-start">
+      <article style="flex:1;min-width:0;max-width:680px">
+        <sc-if value="{{onSummary}}" hint-placeholder-val="{{ true }}">
+          <p style="margin:0 0 28px;font-size:18px;line-height:1.65;color:#E4E0D8">{{selSummary}}</p>
+          <sc-if value="{{hasEvents}}" hint-placeholder-val="{{ true }}">
+            <h3 style="margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A9A59C;font-weight:600">Key moments</h3>
+            <ol style="list-style:none;margin:0 0 32px;padding:0;display:flex;flex-direction:column">
+              <sc-for list="{{events}}" as="e" hint-placeholder-count="3">
+                <li style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid rgba(236,232,225,.07)">
+                  <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:{{e.color}};padding-top:3px">{{e.k}}</span>
+                  <span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:500;color:#ECE8E1">{{e.t}}<sc-if value="{{e.me}}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#C4D8C6;border:1px solid rgba(157,184,160,.4);border-radius:4px;padding:1px 5px;vertical-align:2px">Dorian</span></sc-if></span><span style="color:#B8B4AB;font-size:14px">{{e.s}}</span><span style="font-size:12px;color:#8C887F">{{e.where}}</span></span>
+                </li>
+              </sc-for>
+            </ol>
+          </sc-if>
+          <sc-if value="{{hasThreads}}" hint-placeholder-val="{{ true }}">
+            <h3 style="margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A9A59C;font-weight:600">Discoveries &amp; open threads</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:28px">
+              <sc-for list="{{threads}}" as="t" hint-placeholder-count="2"><button type="button" class="pn" onClick="{{t.pick}}" title="{{t.hint}}" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:#171A19;border:1px solid rgba(236,232,225,.06);color:#ECE8E1"><span style="font-size:11px;color:{{t.color}};letter-spacing:.06em;text-transform:uppercase;width:84px;flex:none">{{t.kind}}</span><span style="flex:1">{{t.title}}</span><sc-if value="{{t.linked}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:#8C887F;white-space:nowrap">Follow →</span></sc-if></button></sc-for>
+            </div>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{onNotes}}" hint-placeholder-val="{{ false }}">
+          <figure style="margin:0 0 24px">
+            <div class="atlas" role="img" aria-label="{{mapAlt}}" style="position:relative;width:100%;aspect-ratio:2.4/1;border-radius:12px;overflow:hidden;background-size:{{mapSize}};background-position:{{mapPos}};box-shadow:inset 0 0 0 1px rgba(236,232,225,.1)">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><polyline points="{{routePts}}" fill="none" stroke="#F2EEE6" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" opacity=".9"></polyline></svg>
+              <sc-for list="{{pins}}" as="p" hint-placeholder-count="2">
+                <span style="position:absolute;left:{{p.left}};top:{{p.top}};transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;pointer-events:none">
+                  <span style="width:22px;height:22px;border-radius:50%;background:#9DB8A0;color:#0F1311;display:grid;place-items:center;font-size:11px;font-weight:600;box-shadow:0 0 0 3px rgba(15,18,17,.6)">{{p.i}}</span>
+                  <span style="font-size:12px;font-weight:500;color:#F6F2EA;text-shadow:0 1px 6px rgba(0,0,0,.95);white-space:nowrap">{{p.name}}</span>
+                </span>
+              </sc-for>
+              <sc-if value="{{partyVisible}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{partyLeft}};top:{{partyTop}};transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;pointer-events:none"><span style="width:13px;height:13px;transform:rotate(45deg);background:#E0B97A;box-shadow:0 0 0 3px rgba(15,18,17,.6)"></span><span style="font-size:11px;color:#F6E7CC;text-shadow:0 1px 6px rgba(0,0,0,.95);white-space:nowrap">Party now</span></span></sc-if>
+            </div>
+            <figcaption style="margin-top:8px;font-size:12px;color:#8C887F">{{mapCaption}}</figcaption>
+          </figure>
+          <p style="margin:0 0 20px;font-size:12px;color:#8C887F">Original notes, unedited · {{sourceLabel}}</p>
+          <sc-for list="{{paras}}" as="p" hint-placeholder-count="4"><p style="margin:0 0 1.1em;font-size:17px;line-height:1.75;color:#E4E0D8;max-width:66ch">{{p.p}}</p></sc-for>
+        </sc-if>
+
+        <nav aria-label="Session order" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:36px">
+          <sc-if value="{{hasPrev}}" hint-placeholder-val="{{ true }}"><button type="button" class="pn" onClick="{{goPrev}}" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid rgba(236,232,225,.09)"><span style="font-size:11px;color:#A9A59C;letter-spacing:.06em;text-transform:uppercase">← Previous · Session {{prevN}}</span><span style="font-weight:500">{{prevTitle}}</span></button></sc-if>
+          <sc-if value="{{noPrev}}" hint-placeholder-val="{{ false }}"><span style="padding:14px 16px;font-size:12px;color:#8C887F">This is where the campaign begins.</span></sc-if>
+          <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}"><button type="button" class="pn" onClick="{{goNext}}" style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid rgba(236,232,225,.09);text-align:right;align-items:flex-end"><span style="font-size:11px;color:#A9A59C;letter-spacing:.06em;text-transform:uppercase">Next · Session {{nextN}} →</span><span style="font-weight:500">{{nextTitle}}</span></button></sc-if>
+          <sc-if value="{{noNext}}" hint-placeholder-val="{{ false }}"><span style="padding:14px 16px;font-size:12px;color:#8C887F;text-align:right">This is the latest session.</span></sc-if>
+        </nav>
+        <p style="margin:10px 0 0;font-size:11px;color:#8C887F">Previous and Next always follow campaign order, whatever the list's sort.</p>
+      </article>
+
+      <aside class="side" style="width:260px;flex:none;display:flex;flex-direction:column;gap:28px">
+        <section>
+          <h3 style="margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A9A59C;font-weight:600">Characters</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{people}}" as="c" hint-placeholder-count="5"><button type="button" class="chip" onClick="{{c.pick}}" title="Filter sessions by {{c.name}}" style="height:28px;padding:0 10px;border-radius:14px;border:1px solid {{c.border}};font-size:12px;color:#D9D5CC">{{c.name}}{{c.you}}</button></sc-for>
+            <sc-if value="{{noPeople}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#8C887F">None recorded</span></sc-if>
+          </div>
+        </section>
+        <sc-if value="{{hasLore}}" hint-placeholder-val="{{ true }}">
+        <section>
+          <h3 style="margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A9A59C;font-weight:600">Lore</h3>
+          <div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{loreList}}" as="l" hint-placeholder-count="3"><a href="#" style="font-size:13px;color:#D9D5CC;text-decoration:none;padding:5px 0;border-bottom:1px solid rgba(236,232,225,.05)">{{l.title}}</a></sc-for></div>
+        </section>
+        </sc-if>
+        <sc-if value="{{hasFlags}}" hint-placeholder-val="{{ false }}">
+        <section style="padding:12px 14px;border-radius:10px;border:1px solid rgba(224,185,122,.3);background:rgba(224,185,122,.05)">
+          <h3 style="margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#E0B97A;font-weight:600">Data note</h3>
+          <sc-for list="{{flags}}" as="f" hint-placeholder-count="1"><p style="margin:0;font-size:13px;color:#D9D5CC">{{f.t}}</p></sc-for>
+        </section>
+        </sc-if>
+      </aside>
+    </div>
+    </sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><p style="padding:48px;color:#E0B97A">The campaign data didn’t load. Reload to try again.</p></sc-if>
+  </main>
+  </div>
+  </div>
+</div>
+
+<sc-if value="{{presenting}}" hint-placeholder-val="{{ false }}">
+<div class="present" role="dialog" aria-modal="true" aria-label="Recap for the table" style="position:fixed;inset:0;z-index:100;background:#0A0C0B;overflow:auto;color:#F2EEE6;font-family:Inter,system-ui,sans-serif">
+  <div class="atlas" aria-hidden="true" style="position:absolute;inset:0;background-size:240% auto;background-position:{{presentPos}};opacity:.4"></div>
+  <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg,#0A0C0B 0%,rgba(10,12,11,.9) 45%,rgba(10,12,11,.55) 100%)"></div>
+  <div style="position:relative;max-width:1180px;margin:0 auto;min-height:100%;padding:6vh 6vw;display:flex;flex-direction:column;gap:3.2vh">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <span style="font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#C4D8C6;font-weight:600">{{presentEyebrow}}</span>
+      <span style="font-size:13px;color:#A9A59C">{{chapterTitle}}</span>
+      <span style="flex:1"></span>
+      <button type="button" onClick="{{stopPresent}}" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:rgba(236,232,225,.08);font-size:14px">Close<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </div>
+    <div style="max-width:900px">
+      <p style="margin:0 0 10px;font-size:18px;color:#9DB8A0;font-variant-numeric:tabular-nums">Session {{selN}}</p>
+      <h1 style="margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:clamp(40px,6vw,76px);line-height:1.02;font-weight:600;letter-spacing:-.025em">{{selTitle}}</h1>
+    </div>
+    <p style="margin:0;max-width:880px;font-size:clamp(20px,2.1vw,28px);line-height:1.5;color:#E8E4DC">{{selSummary}}</p>
+    <p style="margin:0;font-size:18px;color:#C9C5BC">{{presentWhere}}</p>
+    <sc-if value="{{hasEvents}}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:1vh">
+        <sc-for list="{{events}}" as="e" hint-placeholder-count="3"><div style="padding:18px 20px;border-radius:14px;background:rgba(23,27,25,.82);border:1px solid rgba(236,232,225,.08)"><span style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:{{e.color}}">{{e.k}}</span><p style="margin:6px 0 4px;font-size:20px;font-weight:600;line-height:1.25">{{e.t}}</p><p style="margin:0;font-size:16px;color:#C9C5BC;line-height:1.5">{{e.s}}</p></div></sc-for>
+      </div>
+    </sc-if>
+    <span style="flex:1"></span>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:2vh;border-top:1px solid rgba(236,232,225,.1)">
+      <sc-if value="{{hasPrev}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{goPrev}}" style="height:44px;padding:0 18px;border-radius:22px;background:rgba(236,232,225,.06);font-size:15px">← Session {{prevN}}</button></sc-if>
+      <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{goNext}}" style="height:44px;padding:0 18px;border-radius:22px;background:rgba(236,232,225,.06);font-size:15px">Session {{nextN}} →</button></sc-if>
+      <span style="flex:1"></span>
+      <span style="font-size:13px;color:#8C887F">Unrooted Kin · Dirge</span>
+    </div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#232826;border:1px solid rgba(236,232,225,.12);font-size:13px;color:#ECE8E1;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:40">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const DATA_URL = '/_blob/2056458db3d244e94007964e9bc3d71b';
+const KEY = 'uk-journal-Aplus';
+const SAGE = '#9DB8A0';
+const ME = 'dorian';
+const CERT_COLOR = { fact: '#A9A59C', rumor: '#E0B97A', theory: '#9FC0DA', vision: '#C5A8D6' };
+const KIND_COLOR = { battle: '#E3A08A', discovery: '#E0B97A', encounter: '#9FC0DA', event: '#A9A59C' };
+function bp(pos, z, aspect) {
+  if (!pos) return '50% 50%';
+  const r = (z * 0.75) / aspect;
+  const cx = Math.max(0, Math.min(100, ((pos.x * z - 0.5) / (z - 1)) * 100));
+  const cy = Math.max(0, Math.min(100, ((pos.y * r - 0.5) / (r - 1)) * 100));
+  return cx.toFixed(1) + '% ' + cy.toFixed(1) + '%';
+}
+function excerpt(s, q) {
+  const fields = [s.title, s.summary, s.text];
+  for (const f of fields) {
+    const i = f.toLowerCase().indexOf(q);
+    if (i < 0) continue;
+    const a = Math.max(0, i - 70), b = Math.min(f.length, i + q.length + 110);
+    return [
+      { t: (a > 0 ? '…' : '') + f.slice(a, i), hit: false, plain: true },
+      { t: f.slice(i, i + q.length), hit: true, plain: false },
+      { t: f.slice(i + q.length, b) + (b < f.length ? '…' : ''), hit: false, plain: true },
+    ];
+  }
+  return null;
+}
+function frame(points, aspect) {
+  const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const sx = Math.max(...xs) - Math.min(...xs), sy = Math.max(...ys) - Math.min(...ys);
+  const k = 0.75 * aspect;
+  const Z = Math.max(1.3, Math.min(3.4, 0.7 / Math.max(sx, 0.01), 0.7 / (k * Math.max(sy, 0.01))));
+  const r = k * Z;
+  const ox = Math.max(0, Math.min(Z - 1, cx * Z - 0.5)), oy = Math.max(0, Math.min(r - 1, cy * r - 0.5));
+  const at = (p) => ({ left: (p.x * Z - ox) * 100, top: (p.y * r - oy) * 100 });
+  return { size: (Z * 100).toFixed(1) + '% auto', pos: (ox / (Z - 1) * 100).toFixed(1) + '% ' + (oy / (r - 1) * 100).toFixed(1) + '%', at };
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    this.state = { data: null, failed: false, group: s.group || 'chapters', sort: s.sort || 'newest', open: s.open || null, sel: s.sel || null,
+      tab: 'summary', q: '', loc: '', chr: '', reading: false, filtersOpen: false, toast: '', mRead: false,
+      lens: !!s.lens, thread: '', presenting: false, anim: 'fa' };
+    this.readerRef = (el) => { this.readerEl = el; };
+    this.searchRef = (el) => { this.searchEl = el; };
+  }
+  componentDidMount() {
+    fetch(DATA_URL).then((r) => r.json()).then((data) => {
+      const S = data.sessions, latest = S[S.length - 1];
+      const patch = { data };
+      if (!this.state.sel || !S.some((x) => x.id === this.state.sel)) patch.sel = latest.id;
+      if (!this.state.open) patch.open = [latest.ch];
+      this.setState(patch);
+    }).catch(() => this.setState({ failed: true }));
+  }
+  save(patch) {
+    this.setState(patch, () => {
+      try { const s = this.state; localStorage.setItem(KEY, JSON.stringify({ group: s.group, sort: s.sort, open: s.open, sel: s.sel, lens: s.lens })); } catch (e) {}
+    });
+  }
+  select(id, tab, ch) {
+    const open = (this.state.open || []).slice(); if (ch && !open.includes(ch)) open.push(ch);
+    this.save({ sel: id, tab: tab || 'summary', mRead: true, open, anim: this.state.anim === 'fa' ? 'fb' : 'fa' }); if (this.readerEl) this.readerEl.scrollTop = 0;
+  }
+  followThread(id) {
+    const open = (this.state.open || []).slice(); if (!open.includes('T:' + id)) open.push('T:' + id);
+    this.save({ group: 'threads', open }); this.setState({ thread: id, q: '', mRead: false, reading: false });
+  }
+  toggleThread(id) {
+    const o = (this.state.open || []).slice(), k = 'T:' + id, i = o.indexOf(k);
+    if (i >= 0) { o.splice(i, 1); this.save({ open: o }); if (this.state.thread === id) this.setState({ thread: '' }); }
+    else { o.push(k); this.save({ open: o }); this.setState({ thread: id }); }
+  }
+  toggle(id) { const o = (this.state.open || []).slice(); const i = o.indexOf(id); if (i >= 0) o.splice(i, 1); else o.push(id); this.save({ open: o }); }
+  flash(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  renderVals() {
+    const st = this.state, d = st.data;
+    const h = {
+      readerRef: this.readerRef, loading: !d && !st.failed, failed: st.failed, ready: !!d, toast: st.toast, hasToast: !!st.toast,
+      q: st.q, loc: st.loc, chr: st.chr, filtersOpen: st.filtersOpen, showBrowser: !st.reading,
+      rootCls: st.mRead ? 'm-read' : '', readingLabel: st.reading ? 'Exit reading mode' : 'Reading mode',
+      onQ: (e) => this.setState({ q: e.target.value }),
+      onLoc: (e) => this.setState({ loc: e.target.value }),
+      onChr: (e) => this.setState({ chr: e.target.value }),
+      clearAll: () => this.setState({ loc: '', chr: '', q: '', thread: '' }),
+      toggleFilters: () => this.setState({ filtersOpen: !st.filtersOpen }),
+      setChapters: () => this.save({ group: 'chapters' }),
+      setLocations: () => this.save({ group: 'locations' }),
+      setThreads: () => this.save({ group: 'threads' }), segThr: st.group === 'threads' ? 'on' : '',
+      searchRef: this.searchRef, focusSearch: () => { this.setState({ reading: false, mRead: false }); setTimeout(() => this.searchEl && this.searchEl.focus(), 0); },
+      lens: st.lens, toggleLens: () => this.save({ lens: !st.lens }),
+      lensBorder: st.lens ? 'rgba(157,184,160,.6)' : 'rgba(236,232,225,.1)', lensBg: st.lens ? 'rgba(157,184,160,.14)' : 'transparent', lensColor: st.lens ? '#ECE8E1' : '#A9A59C',
+      presenting: st.presenting, startPresent: () => this.setState({ presenting: true }), stopPresent: () => this.setState({ presenting: false }),
+      animCls: st.anim, sortShort: st.sort === 'newest' ? 'Newest' : 'Oldest',
+      toggleSort: () => this.save({ sort: st.sort === 'newest' ? 'oldest' : 'newest' }),
+      tabSummary: () => this.setState({ tab: 'summary' }),
+      tabNotes: () => this.setState({ tab: 'notes' }),
+      toggleReading: () => this.setState({ reading: !st.reading }),
+      mBack: () => this.setState({ mRead: false }),
+      addSession: () => this.flash('Prototype: opens the existing Add session form'),
+      segChap: st.group === 'chapters' ? 'on' : '', segLoc: st.group === 'locations' ? 'on' : '',
+      sortLabel: st.sort === 'newest' ? 'Newest first' : 'Oldest first',
+      onSummary: st.tab === 'summary', onNotes: st.tab === 'notes',
+      sumColor: st.tab === 'summary' ? '#ECE8E1' : '#A9A59C', notesColor: st.tab === 'notes' ? '#ECE8E1' : '#A9A59C',
+      sumLine: st.tab === 'summary' ? SAGE : 'transparent', notesLine: st.tab === 'notes' ? SAGE : 'transparent',
+    };
+    if (!d) return Object.assign(h, { groups: [], results: [], segments: [], pins: [], threadGroups: [], events: [], isBrowse: false, isSearch: false });
+    const S = d.sessions, latest = S[S.length - 1], L = d.locations, C = d.characters, LO = d.lore;
+    const byId = {}; S.forEach((s) => { byId[s.id] = s; });
+    const chap = {}; d.chapters.forEach((c) => { chap[c.id] = c; });
+    const locName = (id) => (L[id] && L[id].name) || id;
+    const q = st.q.trim().toLowerCase();
+    const filt = (s) => (!st.loc || s.locs.includes(st.loc) || s.events.some((e) => e.loc === st.loc)) && (!st.chr || s.chars.includes(st.chr));
+    const newest = st.sort === 'newest';
+    const ord = (a) => (newest ? a.slice().reverse() : a);
+    const sel = byId[st.sel] || latest;
+    const filtering = !!(st.loc || st.chr);
+    const row = (s, extra) => Object.assign({
+      id: s.id, n: s.n, title: s.title, summary: s.summary,
+      place: s.locs.length ? s.locs.map(locName).join(' → ') : 'No place recorded',
+      me: st.lens && s.chars.includes(ME),
+      cls: (s.id === sel.id ? 'row on' : 'row') + (st.lens && !s.chars.includes(ME) && s.id !== sel.id ? ' dim' : ''), cur: s.id === sel.id ? 'true' : 'false', numColor: s.id === sel.id ? SAGE : '#8C887F',
+      flag: s.flags.length > 0, pick: () => this.select(s.id),
+    }, extra || {});
+    let groups = [], results = [];
+    const locMap = {}; let appearances = 0;
+    S.forEach((s) => s.locs.forEach((l) => { (locMap[l] = locMap[l] || []).push(s); appearances++; }));
+    if (q) {
+      results = ord(S).filter(filt).map((s) => {
+        const ex = excerpt(s, q); if (!ex) return null;
+        const n = s.text.toLowerCase().split(q).length - 1;
+        return row(s, { parts: ex, hits: n ? n + (n === 1 ? ' mention' : ' mentions') + ' in the notes' : 'In the title or summary' });
+      }).filter(Boolean);
+    } else if (st.group === 'chapters') {
+      groups = ord(d.chapters).map((c) => {
+        const all = S.filter((s) => s.ch === c.id), m = ord(all.filter(filt));
+        if (filtering && !m.length) return null;
+        const isOpen = filtering || (st.open || []).includes(c.id);
+        return { title: c.title, meta: (filtering ? m.length + ' of ' : '') + all.length + ' sessions · ' + c.from_ + '–' + c.to, isOpen,
+          rot: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', thumb: bp(L[c.focus] && L[c.focus].pos, 7, 1), rows: m.map((s) => row(s)),
+          toggle: () => this.toggle(c.id), current: c.id === latest.ch };
+      }).filter(Boolean);
+    } else if (st.group === 'locations') {
+      groups = Object.keys(locMap).map((k) => {
+        const all = locMap[k], m = ord(all.filter(filt));
+        if (!m.length || (st.loc && k !== st.loc)) return null;
+        const first = all[0].n, last = all[all.length - 1].n, isOpen = !!st.loc || (st.open || []).includes('L:' + k);
+        return { title: locName(k), first, last, meta: (filtering ? m.length + ' of ' : '') + all.length + (all.length === 1 ? ' session' : ' sessions') + (first === last ? ' · ' + first : ' · ' + first + '–' + last),
+          isOpen, rot: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', thumb: bp(L[k] && L[k].pos, 7, 1), rows: m.map((s) => row(s)),
+          toggle: () => this.toggle('L:' + k), current: latest.locs[latest.locs.length - 1] === k };
+      }).filter(Boolean).sort((a, b) => (newest ? b.last - a.last : a.first - b.first));
+    }
+    const usedLocs = Object.keys(locMap).sort((a, b) => locName(a).localeCompare(locName(b)));
+    const usedChars = Object.keys(C).sort((a, b) => ((C[a].kind === 'party') === (C[b].kind === 'party') ? C[a].name.localeCompare(C[b].name) : C[a].kind === 'party' ? -1 : 1));
+    const active = [];
+    if (st.loc) active.push({ label: 'Place: ' + locName(st.loc), clear: () => this.setState({ loc: '' }) });
+    if (st.chr) active.push({ label: 'Character: ' + (C[st.chr] ? C[st.chr].name : st.chr), clear: () => this.setState({ chr: '' }) });
+    if (st.thread && LO[st.thread]) active.push({ label: 'Thread: ' + LO[st.thread].title, clear: () => this.setState({ thread: '' }) });
+    const idx = S.indexOf(sel), prev = S[idx - 1], next = S[idx + 1], ch = chap[sel.ch];
+    const posLoc = sel.locs.slice().reverse().find((l) => L[l] && L[l].pos);
+    const bannerAt = posLoc || ch.focus;
+    const isLatest = sel.id === latest.id;
+    const partyAt = locName(latest.locs[latest.locs.length - 1]);
+    const people = sel.chars.filter((id) => C[id]).sort((a, b) => (C[a].kind === 'party' ? 0 : 1) - (C[b].kind === 'party' ? 0 : 1))
+      .map((id) => ({ name: C[id].name, you: id === ME ? ' · you' : '', border: C[id].kind === 'party' ? 'rgba(157,184,160,.45)' : 'rgba(236,232,225,.12)', pick: () => this.setState({ chr: id, mRead: false, filtersOpen: false }) }));
+    const threads = sel.lore.filter((id) => LO[id] && (LO[id].kind === 'thread' || LO[id].kind === 'mystery'))
+      .map((id) => ({ title: LO[id].title, kind: LO[id].kind === 'thread' ? 'Thread' : 'Mystery', color: LO[id].kind === 'thread' ? SAGE : '#C5A8D6', linked: true, hint: 'Follow this thread across the campaign', pick: () => this.followThread(id) }));
+    sel.events.filter((e) => e.k === 'discovery').forEach((e) => threads.unshift({ title: e.t + ' — ' + e.s, kind: 'Discovery', color: '#E0B97A', linked: false, hint: '', pick: () => {} }));
+    const loreList = sel.lore.filter((id) => LO[id] && LO[id].kind !== 'thread' && LO[id].kind !== 'mystery').map((id) => ({ title: LO[id].title }));
+    const fc = (st.loc ? 1 : 0) + (st.chr ? 1 : 0);
+    const narrowing = filtering || !!q;
+    const matches = (s) => filt(s) && (!q || !!excerpt(s, q));
+    const nMatch = S.filter(matches).length;
+    const thrIds = Object.keys(LO).filter((id) => LO[id].kind === 'thread' || LO[id].kind === 'mystery');
+    const focus = st.thread && LO[st.thread] ? LO[st.thread] : null;
+    const focusSet = focus ? new Set(focus.beats.map((b) => b.n)) : null;
+    let hl = null, hlCls = ' hit', spineHint = 'Click any mark to open that session · the outlined mark is the latest', spineHintColor = '#8C887F';
+    if (narrowing) { hl = matches; spineHint = nMatch + ' of 54 sessions match — lit in gold'; spineHintColor = '#E0B97A'; }
+    else if (focus) { hl = (s) => focusSet.has(s.n); spineHint = focus.title + ': ' + focus.beats.length + ' beats across ' + focusSet.size + ' sessions — lit in gold'; spineHintColor = '#E0B97A'; }
+    else if (st.lens) { hl = (s) => s.chars.includes(ME); hlCls = ' me'; spineHint = 'Dorian is in the recorded key moments of ' + S.filter(hl).length + ' of 54 sessions'; spineHintColor = '#C4D8C6'; }
+    const threadGroups = thrIds.map((id) => {
+      const t = LO[id], last = t.beats.length ? t.beats[t.beats.length - 1].n : 0, first = t.beats.length ? t.beats[0].n : 0;
+      const isOpen = (st.open || []).includes('T:' + id);
+      return { title: t.title, last, first, kind: t.kind === 'thread' ? 'Thread' : 'Mystery', color: t.kind === 'thread' ? SAGE : '#C5A8D6', shape: t.kind === 'thread' ? '50%' : '2px',
+        meta: t.beats.length + (t.beats.length === 1 ? ' beat' : ' beats') + ' · latest in session ' + last, me: false, summary: t.summary, isOpen,
+        rot: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', toggle: () => this.toggleThread(id),
+        beats: ord(t.beats).map((b) => { const ss = S.find((x) => x.n === b.n); return { n: b.n, t: b.t, c: b.c, color: CERT_COLOR[b.c] || '#A9A59C',
+          bg: b.n === sel.n ? 'rgba(157,184,160,.12)' : 'transparent', numColor: b.n === sel.n ? SAGE : '#8C887F', pick: () => ss && this.select(ss.id, null, ss.ch) }; }) };
+    }).sort((a, b) => (newest ? b.last - a.last : a.first - b.first));
+    const segments = d.chapters.map((c) => {
+      const ss = S.filter((s) => s.ch === c.id);
+      return { title: c.title + ' · ' + c.from_ + '–' + c.to, grow: ss.length, jump: () => this.select(ss[ss.length - 1].id, null, c.id),
+        labelColor: c.id === sel.ch ? '#ECE8E1' : '#8C887F', lineColor: c.id === sel.ch ? SAGE : 'rgba(236,232,225,.1)',
+        ticks: ss.map((s) => ({ label: 'Session ' + s.n + ': ' + s.title, pick: () => this.select(s.id, null, s.ch),
+          cls: 'tk' + (s.id === sel.id ? ' on' : hl ? (hl(s) ? hlCls : ' dim') : '') + (s.id === latest.id ? ' lt' : '') })) };
+    });
+    const pos = (id) => L[id] && L[id].pos;
+    const mapped = sel.locs.filter(pos);
+    const fr = frame(mapped.length ? mapped.map(pos) : [pos(ch.focus)], 2.4);
+    const inView = (a) => a.left > 2 && a.left < 98 && a.top > 4 && a.top < 96;
+    const pins = mapped.map((l, i) => Object.assign({ i: i + 1, name: locName(l) }, fr.at(pos(l)))).filter(inView).map((p) => ({ i: p.i, name: p.name, left: p.left.toFixed(2) + '%', top: p.top.toFixed(2) + '%' }));
+    const lastLoc = latest.locs[latest.locs.length - 1];
+    const pa = pos(lastLoc) ? fr.at(pos(lastLoc)) : null;
+    const unmapped = sel.locs.length - mapped.length;
+    const suggest = ['Luna', 'Guttrender', 'Skyrend', 'Heartseed'].map((w) => ({ label: w, pick: () => this.setState({ q: w, loc: '', chr: '' }) }));
+    return Object.assign(h, {
+      segments, spineHint, spineHintColor, threadGroups, isThrMode: st.group === 'threads' && !q,
+      noGroups: !q && st.group !== 'threads' && groups.length === 0,
+      presentPos: bp(L[bannerAt] && L[bannerAt].pos, 2.4, 0.56), presentEyebrow: isLatest ? 'Previously on Unrooted Kin' : 'From the journal',
+      presentWhere: isLatest ? 'Where we left off: ' + partyAt : (sel.locs.length ? 'This session: ' + sel.locs.map(locName).join(' → ') : ''),
+      mapSize: fr.size, mapPos: fr.pos, pins, routePts: mapped.map((l) => { const a = fr.at(pos(l)); return a.left.toFixed(2) + ',' + a.top.toFixed(2); }).join(' '),
+      partyVisible: !!pa && inView(pa) && !isLatest, partyLeft: pa ? pa.left.toFixed(2) + '%' : '0', partyTop: pa ? pa.top.toFixed(2) + '%' : '0',
+      mapAlt: 'Dirge atlas with this session’s route: ' + (sel.locs.map(locName).join(', ') || 'no place recorded'),
+      mapCaption: mapped.length ? 'Route in the order the notes describe it' + (unmapped ? ' · ' + unmapped + ' place' + (unmapped === 1 ? ' isn’t' : 's aren’t') + ' on the map yet' : '') + (!!pa && inView(pa) && !isLatest ? ' · ◆ where the party is now' : '') : 'No mapped place for this session; showing ' + ch.title + '.',
+      isSearch: !!q, isBrowse: !q, isChapMode: st.group === 'chapters', isLocMode: st.group === 'locations',
+      results, noResults: !!q && !results.length, groups, suggest,
+      resultLabel: results.length + (results.length === 1 ? ' session matches' : ' sessions match') + ' · titles, summaries and full notes',
+      filterSuffix: fc ? ' with these filters' : '',
+      locNote: 'Grouped by place. A session that visits several places appears under each: ' + S.length + ' sessions, ' + appearances + ' appearances.',
+      locOpts: usedLocs.map((id) => ({ id, name: locName(id) })), charOpts: usedChars.map((id) => ({ id, name: C[id].name })),
+      active, hasActive: active.length > 0, filterCount: fc ? ' · ' + fc : '',
+      notLatest: !isLatest, isLatest, latestN: latest.n, latestTitle: latest.title, partyAt,
+      goLatest: () => this.select(latest.id, null, latest.ch), readLatest: () => { this.setState({ tab: 'notes' }); if (this.readerEl) this.readerEl.scrollTop = 0; },
+      eyebrow: isLatest ? 'Previously on…' : 'Session ' + sel.n + ' of ' + S.length, eyebrowColor: isLatest ? '#C4D8C6' : '#ECE8E1',
+      chapterTitle: ch.title, bannerPos: bp(L[bannerAt] && L[bannerAt].pos, 3, 0.2), bannerAlt: 'Detail of the Dirge atlas around ' + locName(bannerAt),
+      selN: sel.n, selTitle: sel.title, selSummary: sel.summary,
+      hasHeadingNote: sel.heading !== 'Episode ' + sel.n, headingNote: 'Heading in the notes: “' + sel.heading + '”',
+      selLocs: sel.locs.map((l, i) => ({ name: locName(l), arrow: i > 0, pick: () => this.setState({ loc: l, mRead: false }) })), noLocs: !sel.locs.length,
+      events: sel.events.map((e) => ({ me: st.lens && !!e.c && e.c.includes(ME), k: e.k, t: e.t, s: e.s, where: locName(e.loc), color: KIND_COLOR[e.k] || '#A9A59C' })), hasEvents: sel.events.length > 0,
+      threads, hasThreads: threads.length > 0, loreList, hasLore: loreList.length > 0,
+      people, noPeople: !people.length, flags: sel.flags.map((t) => ({ t })), hasFlags: sel.flags.length > 0,
+      paras: sel.text.split(/\n\s*\n/).map((p) => ({ p: p.trim() })).filter((x) => x.p),
+      sourceLabel: 'heading “' + sel.heading + '” in the campaign notes',
+      showMap: () => this.flash('Prototype: opens the Map centred on ' + locName(bannerAt)),
+      hasPrev: !!prev, noPrev: !prev, prevN: prev ? prev.n : '', prevTitle: prev ? prev.title : '', goPrev: () => prev && this.select(prev.id, st.tab, prev.ch),
+      hasNext: !!next, noNext: !next, nextN: next ? next.n : '', nextTitle: next ? next.title : '', goNext: () => next && this.select(next.id, st.tab, next.ch),
+    });
+  }
+}
+</script>
+</body>
+</html>

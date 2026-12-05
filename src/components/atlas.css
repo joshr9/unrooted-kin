@@ -1,0 +1,184 @@
+/*
+ * Shared editorial building blocks (see docs/lore-redesign/shared-patterns.md): filter pills,
+ * the my-character lens toggle, the campaign axis and beat dots. Colours come from the app
+ * tokens so both themes work; nothing here sets a font family other than via utilities.
+ */
+
+/* ── Filter pills ─────────────────────────────────────────────────────────── */
+.fp-pill {
+  color: var(--color-ink-soft);
+  transition: background-color 0.15s, color 0.15s;
+}
+.fp-pill:hover {
+  background: rgb(127 110 80 / 0.1);
+}
+.fp-count {
+  color: var(--color-ink-faint);
+}
+/* The selected pill is filled ink with light text; declared after the defaults so it wins. */
+.fp-pill[aria-pressed="true"],
+.fp-pill[aria-pressed="true"]:hover {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+.fp-pill[aria-pressed="true"] .fp-count {
+  color: var(--color-line-strong);
+}
+
+/* ── My-character lens ────────────────────────────────────────────────────── */
+.lens-toggle {
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.lens-toggle:hover {
+  background: rgb(127 110 80 / 0.1);
+}
+.lens-toggle[aria-pressed="true"] {
+  border-color: var(--color-forest);
+  background: var(--color-forest-wash);
+}
+
+/* ── Campaign axis ────────────────────────────────────────────────────────── */
+.axis-chapter {
+  border-left: 1px solid var(--color-line-strong);
+  color: var(--color-ink-soft);
+  transition: background-color 0.15s, color 0.15s;
+}
+.axis-chapter:hover {
+  background: rgb(127 110 80 / 0.1);
+  color: var(--color-ink);
+}
+.axis-chapter[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+.axis-latest {
+  background: var(--color-forest);
+  color: var(--color-ivory);
+}
+.axis-grid {
+  background: var(--color-line);
+}
+.axis-now {
+  border-left: 1px dashed color-mix(in srgb, var(--color-forest) 40%, transparent);
+}
+.axis-guide {
+  background: var(--color-gold);
+  opacity: 0.7;
+}
+.axis-span {
+  background: color-mix(in srgb, var(--color-forest) 22%, transparent);
+}
+.axis-span[data-mentions-only] {
+  background: var(--color-line);
+}
+
+/* ── Beat dots ────────────────────────────────────────────────────────────── */
+.beat-dot {
+  --c: var(--color-forest);
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--c);
+  border: 2.5px solid var(--color-ivory);
+  transition: transform 0.15s, opacity 0.2s;
+}
+/* A larger invisible hit area, so small dots are still easy to click and tap. */
+.beat-dot::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+.beat-dot[data-c="rumor"] { --c: var(--color-gold); }
+.beat-dot[data-c="theory"] { --c: var(--color-sky); }
+.beat-dot[data-c="vision"] { --c: var(--color-plum); }
+.beat-dot[data-c="mention"] {
+  background: var(--color-ivory);
+  border: 1.5px solid var(--color-ink-faint);
+}
+.beat-dot[data-hit] {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
+}
+.beat-dot[data-faded] {
+  opacity: 0.35;
+}
+.beat-dot[data-focus] {
+  box-shadow: 0 0 0 2px var(--color-ivory), 0 0 0 4px var(--color-gold);
+}
+.beat-dot:hover,
+.beat-dot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.4);
+  z-index: 15;
+  opacity: 1;
+}
+.beat-dot:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+}
+
+/* Tooltips take no space until shown, so they never cause horizontal scroll. */
+.beat-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  width: 260px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow: var(--shadow-float);
+  /* Undo the dot's scale so the text stays crisp and readable. */
+  transform: scale(0.715);
+  transform-origin: bottom left;
+}
+.beat-tip[data-side="left"] { left: -10px; }
+.beat-tip[data-side="right"] { right: -10px; transform-origin: bottom right; }
+.beat-dot:hover .beat-tip,
+.beat-dot:focus-visible .beat-tip {
+  display: block;
+}
+.beat-tip-head {
+  color: var(--color-line-strong);
+}
+.beat-tip-foot {
+  color: var(--color-line-strong);
+  opacity: 0.85;
+}
+/* Touch: no hover tooltips; tapping opens the entry. */
+@media (hover: none), (max-width: 700px) {
+  .beat-dot:hover .beat-tip,
+  .beat-dot:focus-visible .beat-tip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-pill,
+  .lens-toggle,
+  .axis-chapter,
+  .beat-dot {
+    transition: none;
+  }
+  .beat-dot:hover,
+  .beat-dot:focus-visible {
+    transform: translate(-50%, -50%);
+  }
+  .beat-tip {
+    transform: none;
+  }
+}
+
+/* The session guide shows in every track while the pointer is over the board. */
+[data-guide] .axis-guide {
+  display: block;
+}

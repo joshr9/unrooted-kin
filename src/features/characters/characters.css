@@ -57,20 +57,6 @@
   background: rgb(127 110 80 / 0.09);
 }
 
-.ch-pill {
-  transition: background-color 0.15s, color 0.15s;
-}
-.ch-pill:hover {
-  background: rgb(127 110 80 / 0.1);
-}
-.ch-pill[aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-ivory);
-}
-.ch-pill[aria-pressed="true"] .ch-count {
-  color: var(--color-line-strong);
-}
-
 .ch-kin {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -103,8 +89,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ch-tile .ch-img,
   .ch-name,
-  .ch-row,
-  .ch-pill {
+  .ch-row {
     transition: none;
   }
   .ch-tile:hover .ch-img {

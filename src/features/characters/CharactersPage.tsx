@@ -1,7 +1,9 @@
 import { LayoutGrid, List, Plus, Search } from "lucide-react";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigationType, useSearchParams } from "react-router";
+import { Fragment, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { useSession } from "@/app/session";
+import { useReturnPosition, useStoredPrefs } from "@/app/useReturnPosition";
+import { EditorialHeader, FilterPills } from "@/components/editorial";
 import {
   characterPrefsKey,
   indexView,
@@ -20,7 +22,7 @@ import {
 } from "@/domain/characters";
 import { cn } from "@/lib/utils";
 import { useMyCharacter } from "../memories/memories";
-import { INDEX_URL_KEY, useCast } from "./cast";
+import { useCast } from "./cast";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { CharacterEditor } from "./editors";
 
@@ -43,8 +45,6 @@ const SECTION: Record<Section["tier"], { title: string; note: string }> = {
   once: { title: "Met once", note: "each is linked from the session where they appeared" },
 };
 
-const SCROLL_KEY = "unrooted-kin:characters:scroll";
-
 export function CharactersPage() {
   const { canEdit, campaignId, user } = useSession();
   const me = useMyCharacter();
@@ -52,19 +52,9 @@ export function CharactersPage() {
   const [params, setParams] = useSearchParams();
   const tier = parseTier(params.get("tier"));
   const q = params.get("q") ?? "";
-  const [prefs, setPrefs] = usePrefs(characterPrefsKey(campaignId, user?.id ?? null));
+  const [prefs, setPrefs] = useStoredPrefs<CharacterPrefs>(characterPrefsKey(campaignId, user?.id ?? null), parseCharacterPrefs);
   const [creating, setCreating] = useState(false);
-  const scroller = useScrollMemory();
-  const loc = useLocation();
-
-  // Remember where the list was, so a profile's back link returns to the same tier and search.
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(INDEX_URL_KEY, loc.pathname + loc.search);
-    } catch {
-      // Storage blocked: back goes to the plain list.
-    }
-  }, [loc.pathname, loc.search]);
+  const scroller = useReturnPosition("characters");
 
   const setParam = (key: "tier" | "q", value: string) =>
     setParams(
@@ -84,32 +74,26 @@ export function CharactersPage() {
   return (
     <div ref={scroller} className="characters h-full overflow-y-auto">
       <div className="mx-auto max-w-[1240px] px-[18px] pt-6 pb-14 sm:px-8 sm:pt-10 lg:px-14 lg:pt-14 lg:pb-24">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="font-serif text-[12px] tracking-[0.28em] text-ink-soft uppercase">Characters</p>
-            <h1 className="mt-2.5 font-serif text-[44px] leading-none font-semibold tracking-[-0.01em] sm:text-[72px]">Who we’ve met</h1>
-          </div>
-          {canEdit && (
-            <button type="button" onClick={() => setCreating(true)} className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
-              <Plus className="size-4" aria-hidden /> New character
-            </button>
-          )}
-        </div>
-        <p className="mt-4 max-w-[640px] font-book text-[19px] leading-snug text-ink-soft italic sm:text-[22px]">{introLine(counts)}</p>
+        <EditorialHeader
+          eyebrow="Characters"
+          title="Who we’ve met"
+          intro={introLine(counts)}
+          action={
+            canEdit && (
+              <button type="button" onClick={() => setCreating(true)} className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
+                <Plus className="size-4" aria-hidden /> New character
+              </button>
+            )
+          }
+        />
 
         <div className="mt-8 flex flex-wrap items-center gap-1.5 border-b border-line pb-[18px] font-sans sm:mt-11">
-          {PILLS.map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={tier === k}
-              onClick={() => setParam("tier", k)}
-              className="ch-pill h-[34px] rounded-[17px] px-3.5 text-[14px] text-ink-soft"
-            >
-              {label}
-              <span className="ch-count ml-[5px] text-[12px] text-ink-faint">{k === "all" ? counts.all : counts[k]}</span>
-            </button>
-          ))}
+          <FilterPills
+            items={PILLS.map(([k, label]) => ({ key: k, label, count: k === "all" ? counts.all : counts[k] }))}
+            value={tier}
+            onChange={(k) => setParam("tier", k)}
+            label="Who to show"
+          />
           <span className="hidden flex-1 sm:block" />
           <label className="relative order-last w-full sm:order-none sm:w-[240px]">
             <Search className="pointer-events-none absolute top-[9px] left-3 size-[15px] text-ink-faint" aria-hidden />
@@ -145,7 +129,7 @@ export function CharactersPage() {
                 aria-label={label}
                 aria-pressed={prefs.view === k}
                 onClick={() => setPrefs({ view: k })}
-                className="ch-pill grid h-7 w-[30px] place-items-center rounded-[14px] text-ink-soft"
+                className="fp-pill grid h-7 w-[30px] place-items-center rounded-[14px]"
               >
                 <Icon className="size-3.5" aria-hidden />
               </button>
@@ -268,67 +252,4 @@ function Row({ entry, me }: { entry: CastEntry; me: boolean }) {
       <span className="hidden w-[190px] shrink-0 text-right font-sans text-[13px] text-ink-faint md:block">{metAt(entry)}</span>
     </Link>
   );
-}
-
-/** Sort and view, remembered per campaign and person (as the Journal does). */
-function usePrefs(key: string) {
-  const [prefs, setState] = useState<CharacterPrefs>(() => {
-    try {
-      return parseCharacterPrefs(localStorage.getItem(key));
-    } catch {
-      return parseCharacterPrefs(null);
-    }
-  });
-  const setPrefs = useCallback(
-    (patch: Partial<CharacterPrefs>) =>
-      setState((p) => {
-        const next = { ...p, ...patch };
-        try {
-          localStorage.setItem(key, JSON.stringify(next));
-        } catch {
-          // Storage full or blocked: settings just won't persist.
-        }
-        return next;
-      }),
-    [key],
-  );
-  return [prefs, setPrefs] as const;
-}
-
-/** Keeps the list's scroll position, restoring it on Back or the profile's "Who we've met" link. */
-function useScrollMemory() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const navType = useNavigationType();
-  const loc = useLocation();
-  const restore = navType === "POP" || (loc.state as { restoreScroll?: boolean } | null)?.restoreScroll === true;
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (restore) {
-      const y = Number(sessionStorage.getItem(SCROLL_KEY) ?? 0);
-      if (y) el.scrollTop = y;
-    }
-    const save = () => {
-      try {
-        sessionStorage.setItem(SCROLL_KEY, String(el.scrollTop));
-      } catch {
-        // Storage blocked: Back starts at the top.
-      }
-    };
-    // Saved as it scrolls (throttled) and once more on the way out.
-    let last = 0;
-    const onScroll = () => {
-      const now = Date.now();
-      if (now - last > 120) {
-        last = now;
-        save();
-      }
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      save();
-      el.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-  return ref;
 }

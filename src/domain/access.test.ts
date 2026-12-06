@@ -6,8 +6,10 @@ import {
   canManageMembers,
   canSeeNote,
   canSetCharacterFor,
+  canEditOwnCharacter,
   canWrite,
   isShareableChange,
+  playerCharacterPatch,
   isTonight,
   memoriesAsText,
   tonightsSharedMemories,
@@ -72,6 +74,23 @@ describe("access rules", () => {
     // Everything else needs an editor.
     expect(canWrite(luna, "locations", [], existing, "upsert")).toBe(false);
     expect(canWrite(scribe, "episodes", [], existing, "remove")).toBe(true);
+  });
+
+  it("players edit only the player fields of the character they play", () => {
+    const dorianPlayer: Viewer = { ...luna, characterId: "dorian" };
+    const dorian = { id: "dorian", name: "Dorian", notes: "Surname inferred", ownWords: "", goals: [], portraitPath: null, editedByUser: false };
+    const existing = (id: string) => (id === "dorian" ? dorian : undefined);
+    expect(canEditOwnCharacter(dorianPlayer, "dorian")).toBe(true);
+    expect(canEditOwnCharacter(dorianPlayer, "ash")).toBe(false);
+    expect(canEditOwnCharacter(luna, "dorian")).toBe(false);
+    expect(canEditOwnCharacter(scribe, "ash")).toBe(true);
+    const mine = { ...dorian, ownWords: "A paladin.", goals: [{ id: "g", text: "Find my family", done: false }], editedByUser: true, updatedAt: "now" };
+    expect(canWrite(dorianPlayer, "characters", [mine], existing, "upsert")).toBe(true);
+    expect(canWrite(dorianPlayer, "characters", [{ ...mine, notes: "mine now" }], existing, "upsert")).toBe(false);
+    expect(canWrite(dorianPlayer, "characters", [{ ...mine, id: "ash" }], existing, "upsert")).toBe(false);
+    expect(canWrite(dorianPlayer, "characters", [{ id: "dorian" }], existing, "remove")).toBe(false);
+    expect(canWrite(luna, "characters", [mine], existing, "upsert")).toBe(false);
+    expect(playerCharacterPatch(mine)).toEqual({ portraitPath: null, ownWords: "A paladin.", goals: mine.goals });
   });
 
   it("keeps private notes out of the shared history", () => {

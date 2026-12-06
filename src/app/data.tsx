@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { describe, inverse, mergeChanges, type Activity, type Change } from "@/domain/activity";
-import { canWrite, isShareableChange } from "@/domain/access";
+import { canEditContent, canWrite, isShareableChange, playerCharacterPatch } from "@/domain/access";
 import { CampaignData, keyOf, type CollectionKey } from "@/domain/schema";
 import { planSeed } from "@/domain/seedMerge";
 import { applyRemovals, applyUpserts } from "@/persistence/demoRepository";
@@ -100,7 +100,7 @@ export function useCampaignMutations() {
       quiet = false,
     ) => {
       if (!allowed) {
-        const message = "You can't change that: players can add and edit their own memories only.";
+        const message = "You can't change that: players can edit their own memories and their own character only.";
         save.set({ state: "error", message });
         throw new Error(message);
       }
@@ -131,9 +131,16 @@ export function useCampaignMutations() {
   const before = (prev: CampaignData, k: CollectionKey, id: string) =>
     ((prev[k] as Record<string, unknown>[]).find((r) => keyOf(k, r) === id) ?? null) as Record<string, unknown> | null;
 
-  const existingNote = (id: string) => qc.getQueryData<CampaignData>(key)?.notes.find((n) => n.id === id);
+  const existingIn = (k: CollectionKey) => (id: string) =>
+    (qc.getQueryData<CampaignData>(key)?.[k] as Record<string, unknown>[] | undefined)?.find((r) => keyOf(k, r) === id);
   const allowed = (k: CollectionKey, records: Record<string, unknown>[], op: "upsert" | "remove") =>
-    canWrite(viewer, k, records as never, existingNote, op);
+    canWrite(viewer, k, records as never, existingIn(k), op);
+  /** A player can't write the characters table; their own character goes through update_my_character. */
+  const persistUpsert = async (k: CollectionKey, records: Record<string, unknown>[]) => {
+    if (k === "characters" && !canEditContent(viewer)) {
+      for (const r of records) await repo.updateOwnCharacter(campaignId!, String(r.id), playerCharacterPatch(r));
+    } else await repo.upsert(campaignId!, k, records as never);
+  };
 
   return useMemo(
     () => ({
@@ -143,7 +150,7 @@ export function useCampaignMutations() {
         const stamped = (records as Record<string, unknown>[]).map((r) => ({ ...r, updatedAt: stamp }));
         return run(
           (d) => applyUpserts(d, { [k]: stamped }),
-          () => repo.upsert(campaignId!, k, stamped as CampaignData[K]),
+          () => persistUpsert(k, stamped),
           label,
           (prev) => stamped.map((r) => ({ collection: k, key: keyOf(k, r), before: before(prev, k, keyOf(k, r)), after: r })),
           allowed(k, stamped, "upsert"),
@@ -199,7 +206,7 @@ export function useCampaignMutations() {
           (d) => applyRemovals(applyUpserts(d, upserts), removals),
           async () => {
             for (const [k, ids] of rms) if (ids.length) await repo.remove(campaignId!, k, ids);
-            for (const [k, recs] of ups) if (recs.length) await repo.upsert(campaignId!, k, recs as never);
+            for (const [k, recs] of ups) if (recs.length) await persistUpsert(k, recs);
           },
           "Undoing…",
           undefined,

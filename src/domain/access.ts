@@ -6,6 +6,8 @@ export type Viewer = {
   mode: "demo" | "supabase";
   userId: string | null;
   role: Role;
+  /** The character this viewer plays, if they've claimed one. */
+  characterId?: string | null;
 };
 
 /** Episodes, places, characters, lore, maps, images: the note taker (editor) and owners. */
@@ -29,19 +31,51 @@ export const canSetCharacterFor = (v: Viewer, memberUserId: string) =>
   v.role === "owner" || (!!v.userId && v.userId === memberUserId);
 
 /**
+ * What a player may change on the character they play (mirrors update_my_character in
+ * supabase/migrations). Everything else on the page is the note taker's record.
+ */
+export const PLAYER_CHARACTER_FIELDS = ["portraitPath", "ownWords", "goals"] as const;
+export type PlayerCharacterField = (typeof PLAYER_CHARACTER_FIELDS)[number];
+/** Bookkeeping that changes with any save; the database sets these itself. */
+const BOOKKEEPING = new Set(["updatedAt", "editedByUser"]);
+
+/** Editors edit any character; a player edits the player fields of the one they play. */
+export const canEditOwnCharacter = (v: Viewer, characterId: string) => canEditContent(v) || (!!v.characterId && v.characterId === characterId);
+
+/** True when `next` differs from `prev` only in fields a player may change. */
+export function onlyPlayerFieldsChanged(prev: Record<string, unknown>, next: Record<string, unknown>) {
+  const allowed = new Set<string>([...PLAYER_CHARACTER_FIELDS, ...BOOKKEEPING]);
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+  return [...keys].every((k) => allowed.has(k) || JSON.stringify(prev[k]) === JSON.stringify(next[k]));
+}
+
+/** The part of a character a player's save sends to the database. */
+export const playerCharacterPatch = (c: Record<string, unknown>) =>
+  Object.fromEntries(PLAYER_CHARACTER_FIELDS.filter((k) => k in c).map((k) => [k, c[k]])) as Partial<Record<PlayerCharacterField, unknown>>;
+
+/**
  * Can this viewer write this batch? Notes are judged one by one against the record already
  * stored (if any): a player may change only notes that are theirs. Everything else needs an editor.
  */
 export function canWrite(
   v: Viewer,
   collection: string,
-  records: Pick<Note, "id" | "authorId" | "private">[],
-  existing: (id: string) => Pick<Note, "authorId" | "private"> | undefined,
+  records: { id: string; [field: string]: unknown }[],
+  /** The stored record with this id in the same collection. */
+  existing: (id: string) => object | undefined,
   op: "upsert" | "remove",
 ) {
-  if (collection !== "notes") return canEditContent(v);
+  if (canEditContent(v) && collection !== "notes") return true;
+  if (collection === "characters" && op === "upsert") {
+    // A player saving their own character: only the player fields may differ.
+    return records.every((r) => {
+      const prev = existing(r.id) as Record<string, unknown> | undefined;
+      return !!prev && canEditOwnCharacter(v, r.id) && onlyPlayerFieldsChanged(prev, r as Record<string, unknown>);
+    });
+  }
+  if (collection !== "notes") return false;
   return records.every((r) => {
-    const prev = existing(r.id);
+    const prev = existing(r.id) as Pick<Note, "authorId" | "private"> | undefined;
     if (op === "remove") return prev ? canDeleteNote(v, prev) : true;
     return prev ? canEditNote(v, prev) : true;
   });

@@ -197,6 +197,14 @@ export const Relationship = z.object({
   episodeId: Id.nullable().default(null),
 });
 
+/** Something a player's character is after. Resolved goals stay, crossed out. */
+export const Goal = z.object({
+  id: Id,
+  text: z.string().min(1).max(500),
+  done: z.boolean().default(false),
+});
+export type Goal = z.infer<typeof Goal>;
+
 export const Character = z.object({
   ...base,
   name: z.string(),
@@ -211,6 +219,10 @@ export const Character = z.object({
   /** Non-empty when the identity is uncertain (possible duplicate, conflicting details). */
   identityFlag: z.string().default(""),
   notes: z.string().default(""),
+  /** Written by the player who plays this character: who they are, in the player's voice. */
+  ownWords: z.string().max(20000).default(""),
+  /** The player's own list of what the character is chasing. */
+  goals: z.array(Goal).max(50).default([]),
   facts: z.array(Fact).default([]),
   sourceRefs: z.array(SourceRef).default([]),
 });

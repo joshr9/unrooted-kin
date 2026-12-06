@@ -11,6 +11,7 @@ import {
   shortName,
   threadsFor,
 } from "@/domain/characters";
+import { canEditOwnCharacter } from "@/domain/access";
 import { sessionNumber } from "@/domain/journal";
 import { Character as CharacterSchema, type Certainty, type Episode, type Fact } from "@/domain/schema";
 import { indexEpisodes } from "@/domain/timeline";
@@ -21,6 +22,7 @@ import { useCast } from "./cast";
 import { RETURN_STATE, returnUrl } from "@/app/useReturnPosition";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { CharacterEditor, FactDialog } from "./editors";
+import { Goals, OwnWords } from "./PlayerSections";
 
 const CERTAINTY_TONE: Record<Exclude<Certainty, "fact">, string> = {
   rumor: "text-gold-ink",
@@ -35,7 +37,7 @@ export function CharacterPage() {
   const { characterId } = useParams();
   const data = useCampaign();
   const cast = useCast();
-  const { canEdit } = useSession();
+  const { canEdit, viewer } = useSession();
   const me = useMyCharacter();
   const m = useCampaignMutations();
   const upload = useUpload();
@@ -77,6 +79,9 @@ export function CharacterPage() {
   const name = shortName(c.name);
   const sceneCount = entry.sceneEpisodes.length;
   const hasPortrait = !!c.portraitPath;
+  // The Kin's players write their own character's words, goals and portrait.
+  const isKin = c.kind === "party";
+  const canEditSheet = isKin && canEditOwnCharacter(viewer, c.id);
   const save = (next: Partial<typeof c>, message: string) =>
     m.upsert("characters", [CharacterSchema.parse({ ...c, ...next, editedByUser: c.origin === "source" || c.editedByUser })], message);
 
@@ -96,7 +101,7 @@ export function CharacterPage() {
             <CharacterPortrait entry={entry} size="hero" />
             <div className="mt-2.5 flex items-center justify-between gap-3 font-sans text-[13px] text-ink-faint">
               <span>{hasPortrait ? "" : entry.metArea ? `Placeholder: the atlas around ${entry.metArea.name}` : "No portrait yet"}</span>
-              {canEdit && (
+              {(canEdit || canEditSheet) && (
                 <>
                   <button type="button" onClick={() => fileRef.current?.click()} disabled={upload.isPending} className="shrink-0 font-medium text-forest hover:underline disabled:opacity-60">
                     {upload.isPending ? "Uploading…" : hasPortrait ? "Change portrait" : "Add portrait"}
@@ -168,6 +173,7 @@ export function CharacterPage() {
 
         <div className="mt-14 grid grid-cols-1 items-start gap-14 lg:mt-[72px] lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-[72px]">
           <div>
+            {isKin && <OwnWords name={name} text={c.ownWords} editable={canEditSheet} onSave={(ownWords) => save({ ownWords }, "Saving…")} />}
             <h2 className="mb-1.5 font-serif text-[26px] font-semibold">What we know, over time</h2>
             {facts.length === 0 ? (
               <p className="mt-3 font-book text-[18px] text-ink-faint italic">Nothing dated yet. Their encounters are below.</p>
@@ -213,6 +219,7 @@ export function CharacterPage() {
           </div>
 
           <aside className="flex flex-col gap-10">
+            {isKin && <Goals name={name} goals={c.goals} editable={canEditSheet} onSave={(goals, message) => save({ goals }, message)} headingClass={sideHeading} />}
             {rels.length > 0 && (
               <section>
                 <h3 className={sideHeading}>Relationships</h3>

@@ -66,6 +66,16 @@ export class DemoRepository implements CampaignRepository {
     );
   }
 
+  updateOwnCharacter(campaignId: string, characterId: string, patch: Record<string, unknown>) {
+    const stamp = new Date().toISOString();
+    return this.mutate(campaignId, (d) => ({
+      ...d,
+      characters: d.characters.map((c) =>
+        c.id === characterId ? { ...c, ...patch, updatedAt: stamp, editedByUser: c.origin === "source" || c.editedByUser } : c,
+      ),
+    }));
+  }
+
   private async readTombstones(campaignId: string): Promise<Set<string>> {
     return new Set(((await get(tombKey(campaignId), store)) as string[] | undefined) ?? []);
   }

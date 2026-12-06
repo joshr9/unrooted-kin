@@ -14,6 +14,8 @@ export interface CampaignRepository {
   /** Replace every collection (used by confirmed JSON import). */
   replaceAll(campaignId: string, data: CampaignData): Promise<void>;
   updateCampaign(campaignId: string, patch: Partial<Pick<CampaignData["campaign"], "name" | "worldName" | "description">>): Promise<void>;
+  /** A player saving the player fields (portrait, own words, goals) of the character they play. */
+  updateOwnCharacter(campaignId: string, characterId: string, patch: Record<string, unknown>): Promise<void>;
   uploadImage(campaignId: string, kind: AssetKind, file: File): Promise<string>;
   /** Turn a stored image path into something an <img> can show (signed URL / object URL). */
   imageUrl(path: string): Promise<string | null>;

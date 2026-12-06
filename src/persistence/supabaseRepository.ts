@@ -126,6 +126,11 @@ export class SupabaseRepository implements CampaignRepository {
     }
   }
 
+  async updateOwnCharacter(campaignId: string, characterId: string, patch: Record<string, unknown>) {
+    const { error } = await this.db.rpc("update_my_character", { p_campaign_id: campaignId, p_character_id: characterId, p_patch: patch });
+    this.fail("Saving your character", error);
+  }
+
   async tombstones(campaignId: string): Promise<Set<string>> {
     const { data, error } = await this.db
       .from("deleted_records")

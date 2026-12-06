@@ -2,7 +2,7 @@
 // notes workspace. The top of the page follows the night: the recap leads before anything is
 // written, then folds away to one line so capture takes over.
 import { Check, ChevronRight, ExternalLink, MapPin, Plus, ScrollText } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignQuery } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -15,7 +15,7 @@ import { isMemory, type TableStage } from "@/domain/sessionNotes";
 import { signed } from "@/domain/ddbSheet";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
-import { SheetTabs } from "../characters/SheetSection";
+import { SheetTabs, type SheetTab } from "../characters/SheetSection";
 import { PreviouslyOn } from "../journal/JournalPage";
 import { useMyCharacter } from "../memories/memories";
 import { SortNotesBanner } from "./SessionNotesCards";
@@ -74,52 +74,60 @@ export function TableTop({ stage }: { stage: TableStage }) {
 }
 
 /** "At the table", with where the Kin are. */
-export function TableHeader() {
+export function TableHeader({ className }: { className?: string }) {
   const here = useWhereTheKinAre();
   return (
-    <EditorialHeader
-      title="At the table"
-      action={
-        here && (
-          <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest">
-            <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
-          </Link>
-        )
-      }
-    />
+    <div className={className}>
+      <EditorialHeader
+        title="At the table"
+        action={
+          here && (
+            <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest">
+              <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
+            </Link>
+          )
+        }
+      />
+    </div>
   );
 }
 
-/** The sort banner and the recap: open before play, one line after. */
+const isWide = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+
+/**
+ * The sort banner and the recap, folded to one line that opens in place. On a wide screen it
+ * starts open before play; on a phone it always starts folded, so tonight is what shows.
+ */
 export function TableRecap({ stage, className }: { stage: TableStage; className?: string }) {
   const data = useCampaign();
+  const here = useWhereTheKinAre();
   const last = [...data.episodes].sort((a, b) => b.order - a.order)[0];
+  const [open, setOpen] = useState(() => stage === "before" && isWide());
   return (
     <div className={className}>
       <SortNotesBanner className="mt-3" />
-      {stage === "before" ? (
-        <div className="mt-3"><PreviouslyOn compact /></div>
-      ) : (
-        last && (
-          <details className="group mt-3 rounded-xl border border-gold/40 bg-gold-wash/40">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-[13.5px] text-ink-soft [&::-webkit-details-marker]:hidden">
-              <ScrollText className="size-4 shrink-0 text-gold-ink" />
-              <span className="min-w-0 flex-1 truncate">
-                Previously on · <span className="font-book font-semibold text-ink">{last.title}</span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" />
-            </summary>
-            <div className="px-2 pb-2"><PreviouslyOn compact /></div>
-          </details>
-        )
+      {last && (
+        <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group mt-3 rounded-xl border border-gold/40 bg-gold-wash/40">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-[13.5px] text-ink-soft [&::-webkit-details-marker]:hidden">
+            <ScrollText className="size-4 shrink-0 text-gold-ink" />
+            <span className="min-w-0 flex-1 truncate">
+              Previously on · <span className="font-book font-semibold text-ink">{last.title}</span>
+              {here && !last.title.includes(here.name) && <span className="lg:hidden"> · {here.name}</span>}
+            </span>
+            <span className="text-[12.5px] max-lg:hidden">{open ? "Hide" : "Show"}</span>
+            <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" />
+          </summary>
+          <div className="px-2 pb-2"><PreviouslyOn compact /></div>
+        </details>
       )}
     </div>
   );
 }
 
 /**
- * The numbers called out mid-fight, in one line that stays put: HP, AC, initiative, passive
- * Perception, spell DC and attack, and slots. Tapping it opens the full sheet.
+ * The numbers called out mid-fight, in one line that stays put: max HP, AC, initiative, passive
+ * Perception, spell DC and attack. Only numbers that don't change in play: current HP and spent
+ * slots live in D&D Beyond, so the bar doesn't pretend to know them. Tapping it opens Stats.
  */
 export function VitalsBar({ onOpen, className }: { onOpen: () => void; className?: string }) {
   const me = useMyCharacter();
@@ -127,32 +135,24 @@ export function VitalsBar({ onOpen, className }: { onOpen: () => void; className
   if (!s) return null;
   const caster = s.spellcasting[0];
   const items: [string, string | number][] = [
-    ["HP", s.maxHp ?? "—"],
+    ["Max HP", s.maxHp ?? "—"],
     ["AC", s.ac ?? "—"],
     ["Init", s.initiative === null ? "—" : signed(s.initiative)],
     ["PP", s.passivePerception ?? "—"],
     ...(caster ? ([["DC", caster.dc], ["Hit", signed(caster.attack)]] as [string, string | number][]) : []),
   ];
-  const slots = s.spellSlots.filter((n) => n > 0);
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Your sheet: ${items.map(([k, v]) => `${k} ${v}`).join(", ")}. Open the full sheet.`}
-      className={cn("flex w-full items-baseline justify-between gap-x-1.5 overflow-x-auto py-1.5 text-left whitespace-nowrap [scrollbar-width:none]", className)}
+      aria-label={`Your sheet: ${items.map(([k, v]) => `${k} ${v}`).join(", ")}. Open your stats.`}
+      className={cn("flex w-full items-baseline justify-between gap-x-1.5 overflow-x-auto py-1 text-left whitespace-nowrap [scrollbar-width:none]", className)}
     >
       {items.map(([k, v]) => (
         <span key={k} className="shrink-0">
           <span className="font-ledger text-[11.5px] text-ink-soft">{k}</span><b className="ml-[3px] font-book text-[15px]">{v}</b>
         </span>
       ))}
-      {slots.length > 0 && (
-        <span className="flex shrink-0 gap-[4px] font-sans text-[9px] tracking-[-0.04em] text-forest" aria-hidden>
-          {slots.map((n, i) => (
-            <span key={i}>{"●".repeat(n)}</span>
-          ))}
-        </span>
-      )}
     </button>
   );
 }
@@ -161,16 +161,30 @@ export function VitalsBar({ onOpen, className }: { onOpen: () => void; className
  * The viewer's own character sheet at the table: the numbers they reach for mid-fight. A Kin
  * player without a linked sheet gets a pointer to their profile instead; anyone else, nothing.
  */
-export function MySheet({ className, id }: { className?: string; id?: string }) {
+export function MySheet({
+  className,
+  id,
+  tab,
+  onTab,
+  tabsClassName,
+  headingClassName,
+}: {
+  className?: string;
+  id?: string;
+  tab?: SheetTab;
+  onTab?: (tab: SheetTab) => void;
+  tabsClassName?: string;
+  headingClassName?: string;
+}) {
   const me = useMyCharacter();
   if (!me || me.kind !== "party") return null;
   const sheet = me.sheet;
   return (
     <section id={id} className={className}>
-      <h2 className="eyebrow mb-2">Your sheet</h2>
+      <h2 className={cn("eyebrow mb-2", headingClassName)}>Your sheet</h2>
       {sheet?.stats ? (
         <>
-          <SheetTabs sheet={{ ...sheet, stats: sheet.stats }} compact />
+          <SheetTabs sheet={{ ...sheet, stats: sheet.stats }} compact tab={tab} onTab={onTab} tabsClassName={tabsClassName} />
           <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-forest hover:underline">
             Open in D&amp;D Beyond <ExternalLink className="size-3.5" aria-hidden />
           </a>

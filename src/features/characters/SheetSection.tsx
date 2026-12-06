@@ -162,26 +162,47 @@ export function SheetSection({
   );
 }
 
-type Tab = "stats" | "actions" | "spells";
+export type SheetTab = "stats" | "actions" | "spells";
+type Tab = SheetTab;
+
+/** Which tabs a stat block fills, in the profile's order. */
+export function sheetTabsFor(stats: SheetStats): [SheetTab, string][] {
+  return [
+    ["stats", "Stats"],
+    ...(stats.attacks.length || stats.actions.length ? ([["actions", "Actions"]] as [SheetTab, string][]) : []),
+    ...(stats.spells.length || stats.spellSlots.length ? ([["spells", "Spells"]] as [SheetTab, string][]) : []),
+  ];
+}
 
 /**
  * The sheet as tabs, like D&D Beyond's: Stats, Actions, Spells (a tab with nothing in it is left
  * out). Rows open in place to show what they do; numbers and terms carry short hints.
  */
-export function SheetTabs({ sheet, compact = false }: { sheet: CharacterSheet & { stats: SheetStats }; compact?: boolean }) {
+export function SheetTabs({
+  sheet,
+  compact = false,
+  tab: controlled,
+  onTab,
+  tabsClassName,
+}: {
+  sheet: CharacterSheet & { stats: SheetStats };
+  compact?: boolean;
+  /** Set from outside (Session mode on a phone picks the tab from its own switch). */
+  tab?: SheetTab;
+  onTab?: (tab: SheetTab) => void;
+  tabsClassName?: string;
+}) {
   const stats = sheet.stats;
   const details = useSheetDetails(sheet);
-  const tabs: [Tab, string][] = [
-    ["stats", "Stats"],
-    ...(stats.attacks.length || stats.actions.length ? ([["actions", "Actions"]] as [Tab, string][]) : []),
-    ...(stats.spells.length || stats.spellSlots.length ? ([["spells", "Spells"]] as [Tab, string][]) : []),
-  ];
-  const [tab, setTab] = useState<Tab>("stats");
+  const tabs = sheetTabsFor(stats);
+  const [own, setOwn] = useState<Tab>("stats");
+  const tab = controlled ?? own;
+  const setTab = (t: Tab) => (onTab ? onTab(t) : setOwn(t));
   const current = tabs.some(([t]) => t === tab) ? tab : "stats";
   return (
     <DetailsProvider value={details}>
       {tabs.length > 1 && (
-        <div role="tablist" aria-label="Character sheet" className="mb-2 flex gap-1 rounded-lg bg-parchment/70 p-1">
+        <div role="tablist" aria-label="Character sheet" className={cn("mb-2 flex gap-1 rounded-lg bg-parchment/70 p-1", tabsClassName)}>
           {tabs.map(([t, label]) => (
             <button
               key={t}

@@ -1,5 +1,5 @@
 import { BookOpenText, Lock, NotebookPen, Send } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -11,6 +11,7 @@ import { PageFrame } from "../journal/JournalPage";
 import { cn } from "@/lib/utils";
 import { MemoryCard, newMemory, useMyCharacter, WritingAs } from "../memories/memories";
 import { NoteTakerTable } from "./SessionNotesPage";
+import { sheetTabsFor, type SheetTab } from "../characters/SheetSection";
 import { MySheet, Reference, TableHeader, TableRecap, useTableRefresh, useTonightsMemories, useWhereTheKinAre, VitalsBar } from "./table";
 
 /**
@@ -23,12 +24,13 @@ export function SessionPage() {
   return role === "editor" ? <NoteTakerTable /> : <CaptureTable />;
 }
 
-type View = "tonight" | "sheet" | "party";
+type View = "tonight" | SheetTab | "party";
 
 /**
- * Players' view of the table. On a phone it's three views (tonight's feed, your sheet, the
- * party) under a bar of your vitals that stays put; switching keeps a half-written memory. On a
- * wide screen the feed and a sticky column with your sheet sit side by side.
+ * Players' view of the table. On a phone: a pinned bar with your vitals and a switch between
+ * tonight's feed and your sheet's tabs (Actions and Spells first, for a fight; the party sits
+ * under Stats). Views are hidden rather than unmounted, so a half-written memory survives. On a
+ * wide screen: the recap and feed on the left, your sheet in a sticky column from the top.
  */
 function CaptureTable() {
   const data = useCampaign();
@@ -37,40 +39,50 @@ function CaptureTable() {
   const tonight = useTonightsMemories();
   const visible = data.notes.filter((n) => canSeeNote(viewer, n));
   const stage = tableStage(visible, data.episodes, tonight.length);
+  const stats = me?.kind === "party" ? (me.sheet?.stats ?? null) : null;
+  const sheetTabs = stats ? sheetTabsFor(stats) : [];
+  const order: SheetTab[] = ["actions", "spells", "stats"];
+  const views: [View, string][] = [
+    ["tonight", "Tonight"],
+    ...order.flatMap((t) => sheetTabs.filter(([x]) => x === t)),
+    ...(stats ? [] : ([["party", "Party"]] as [View, string][])),
+  ];
   const [view, setView] = useState<View>("tonight");
-  const views: [View, string][] = [["tonight", "Tonight"], ...(me?.kind === "party" ? ([["sheet", "My sheet"]] as [View, string][]) : []), ["party", "Party"]];
+  const [sheetTab, setSheetTab] = useState<SheetTab>("stats");
   const shown = views.some(([v]) => v === view) ? view : "tonight";
-  // Hidden rather than unmounted on a phone, so the composer keeps what's being written.
-  const only = (v: View) => shown !== v && "max-lg:hidden";
-  const openSheet = () => {
-    setView("sheet");
-    requestAnimationFrame(() => document.getElementById("my-sheet")?.scrollIntoView({ block: "start" }));
+  const pick = (v: View) => {
+    setView(v);
+    if (v !== "tonight" && v !== "party") setSheetTab(v);
+    document.querySelector("main .overflow-y-auto")?.scrollTo({ top: 0 });
   };
+  const onSheet = shown !== "tonight" && shown !== "party";
+  // On a phone only the current view shows; on a wide screen everything does.
+  const phone = (show: boolean) => !show && "max-lg:hidden";
 
   return (
     <PageFrame wide>
-      <TableHeader />
-      <div className="sticky top-0 z-20 -mx-4 mt-2 border-b border-line bg-ivory/95 px-4 pb-2 backdrop-blur sm:-mx-8 sm:px-8 lg:hidden">
-        <VitalsBar onOpen={openSheet} />
-        <div role="tablist" aria-label="At the table" className="mt-1 flex gap-1 rounded-lg bg-parchment/70 p-1">
+      <TableHeader className="max-lg:hidden" />
+      <div className="sticky top-0 z-20 -mx-4 -mt-4 border-b border-line bg-ivory/95 px-4 pt-0.5 pb-1.5 backdrop-blur sm:-mx-8 sm:-mt-6 sm:px-8 lg:hidden">
+        <VitalsBar onOpen={() => pick("stats")} />
+        <div role="tablist" aria-label="At the table" className="flex gap-1 rounded-lg bg-parchment/70 p-0.5">
           {views.map(([v, label]) => (
             <button
               key={v}
               type="button"
               role="tab"
               aria-selected={shown === v}
-              onClick={() => setView(v)}
-              className={cn("flex-1 rounded-md px-2 py-1.5 font-ledger text-[14px] tracking-[0.04em]", shown === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+              onClick={() => pick(v)}
+              className={cn("min-h-8 flex-1 rounded-md px-1.5 py-1 font-ledger text-[13.5px] tracking-[0.03em]", shown === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
             >
               {label}
             </button>
           ))}
         </div>
       </div>
-      <TableRecap stage={stage} className={cn(only("tonight"))} />
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-        <div className={cn("flex min-w-0 flex-col", only("tonight"))}>
+      <div className="grid gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+        <div className={cn("flex min-h-[calc(100dvh-134px-env(safe-area-inset-top))] min-w-0 flex-col max-lg:-mb-6 sm:max-lg:-mb-8 lg:min-h-0", phone(shown === "tonight"))}>
+          <TableRecap stage={stage} />
           <NotesPresence stage={stage} />
           <h2 className="eyebrow mt-4 mb-2">Tonight</h2>
           {tonight.length > 0 ? (
@@ -82,11 +94,18 @@ function CaptureTable() {
               Nothing jotted yet. When something matters (a name, a clue, a promise), write it below.
             </p>
           )}
+          <div className="flex-1" />
           <Composer />
         </div>
-        <aside className="min-w-0 space-y-6 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
-          <MySheet id="my-sheet" className={cn("scroll-mt-32", only("sheet"))} />
-          <Reference className={cn(only("party"))} />
+        <aside className={cn("min-w-0 space-y-6 max-lg:pt-3 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]", phone(shown !== "tonight"))}>
+          <MySheet
+            className={cn(phone(onSheet || shown === "party"))}
+            headingClassName="max-lg:sr-only"
+            tabsClassName="max-lg:hidden"
+            tab={sheetTab}
+            onTab={setSheetTab}
+          />
+          <Reference className={cn(phone(shown === "stats" || shown === "party"))} />
         </aside>
       </div>
     </PageFrame>
@@ -147,6 +166,18 @@ function Composer() {
   const [body, setBody] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  // Who it's from and "Only me" show while writing (or while a private note is set up).
+  const active = focused || !!body || isPrivate;
+
+  // One line until there's more to say, then it grows with the text (to a point).
+  useLayoutEffect(() => {
+    const t = field.current;
+    if (!t) return;
+    t.style.height = "auto";
+    t.style.height = `${Math.min(t.scrollHeight + 2, 168)}px`;
+  }, [body]);
 
   async function jot(e: FormEvent) {
     e.preventDefault();
@@ -172,29 +203,36 @@ function Composer() {
   return (
     <form
       onSubmit={jot}
-      className="sticky bottom-0 z-10 -mx-1 mt-4 border-t border-line bg-ivory/95 px-1 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur"
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      }}
+      className="sticky bottom-0 z-10 -mx-1 mt-4 border-t border-line bg-ivory/95 px-1 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur"
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <WritingAs />
-        <label className="flex items-center gap-1.5 text-[13px] text-ink-soft">
-          <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="accent-[var(--color-forest)]" />
-          <Lock className="size-3.5" /> Only me
-        </label>
-      </div>
+      {active && (
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <WritingAs />
+          <label className="flex items-center gap-1.5 text-[13px] text-ink-soft">
+            <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="accent-[var(--color-forest)]" />
+            <Lock className="size-3.5" /> Only me
+          </label>
+        </div>
+      )}
       <div className="flex items-end gap-2">
         <Textarea
+          ref={field}
           aria-label="Jot a memory"
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) jot(e as unknown as FormEvent);
           }}
-          placeholder={here ? `Jot it down (filed under ${here.name})…` : "Jot it down…"}
-          rows={2}
-          className="min-h-14 flex-1 font-hand text-[20px] leading-snug"
+          placeholder={here ? `Jot it down (${here.name})…` : "Jot it down…"}
+          rows={1}
+          className="min-h-11 flex-1 resize-none overflow-y-auto rounded-[22px] px-4 py-1.5 font-hand text-[20px] leading-snug max-md:text-[20px]"
         />
-        <Button type="submit" variant="primary" disabled={busy || !body.trim()} aria-label="Save memory">
-          <Send /> <span className="max-sm:hidden">Save</span>
+        <Button type="submit" variant="primary" disabled={busy || !body.trim()} aria-label="Save memory" className="size-11 rounded-full p-0">
+          <Send />
         </Button>
       </div>
     </form>

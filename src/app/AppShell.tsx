@@ -17,6 +17,12 @@ const NAV = [
   { to: "/characters", label: "Characters", icon: Users },
   { to: "/lore", label: "Lore", icon: Layers },
 ];
+/** On phones the top bar carries these too, beside the four sections (same as the desktop side nav). */
+const PHONE_NAV: { to: string; label: string; icon: typeof MapIcon; end?: boolean }[] = [
+  ...NAV,
+  { to: "/session", label: "Session mode", icon: ScrollText },
+  { to: "/me", label: "My character", icon: UserRound },
+];
 const SECONDARY = [
   { to: "/me", label: "My character", icon: UserRound },
   { to: "/session", label: "Session mode", icon: ScrollText },
@@ -36,9 +42,9 @@ export function AppShell() {
       {/* Padded by the safe areas: with viewport-fit=cover the page runs under the status bar and
           camera (on a closed Duo the whole header sat behind Safari's blurred top edge). */}
       <header className="parchment box-content flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel pt-[env(safe-area-inset-top)] pr-[max(12px,env(safe-area-inset-right))] pl-[max(12px,env(safe-area-inset-left))] sm:h-16 sm:pr-[max(20px,env(safe-area-inset-right))] sm:pl-[max(20px,env(safe-area-inset-left))]">
-        {/* Phones: the four sections live here, so the bottom stays free for content and Safari's own bar. */}
+        {/* Phones: the sections live here, so the bottom stays free for content and Safari's own bar. */}
         <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 md:hidden">
-          {NAV.map((n) => (
+          {PHONE_NAV.map((n) => (
             <NavLink
               key={n.to}
               to={keepSearch(n.to)}
@@ -46,21 +52,17 @@ export function AppShell() {
               aria-label={n.label}
               className={({ isActive }) =>
                 cn(
-                  "flex h-9 shrink-0 items-center gap-1.5 rounded-full text-[14px] whitespace-nowrap transition-colors",
-                  isActive ? "bg-forest-wash px-3 text-forest-deep" : "w-9 justify-center text-ink-soft hover:bg-black/[0.04]",
+                  "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors",
+                  isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-black/[0.04]",
                 )
               }
             >
-              {({ isActive }) => (
-                <>
-                  {/* The compass is the Map tab: the brand mark already means "home, the map". */}
-                  {n.end ? (
-                    <img src="/compass.svg" alt="" className="size-[22px] shrink-0" />
-                  ) : (
-                    <n.icon className="size-[19px] shrink-0" strokeWidth={1.7} aria-hidden />
-                  )}
-                  {isActive && <span aria-hidden>{n.label}</span>}
-                </>
+              {/* The compass is the Map tab: the brand mark already means "home, the map". Six tabs don't
+                  fit a 375px bar with a label, so the active one is the filled icon (each page has its heading). */}
+              {n.end ? (
+                <img src="/compass.svg" alt="" className="size-[22px] shrink-0" />
+              ) : (
+                <n.icon className="size-[19px] shrink-0" strokeWidth={1.7} aria-hidden />
               )}
             </NavLink>
           ))}
@@ -259,14 +261,14 @@ function UserMenu() {
             )}
           </div>
           <div className="my-1 h-px bg-line" />
-          {/* Phones: the top bar holds the section tabs, so these move in here. */}
+          {/* Phones: the top bar holds the section tabs (Session and Me included), so theme and Settings move in here. */}
           <div className="md:hidden">
             <Popover.Close asChild>
               <button type="button" onClick={toggleTheme} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]">
                 {candle ? <Sun className="size-4" /> : <Flame className="size-4" />} {candle ? "Daylight theme" : "Candlelight theme"}
               </button>
             </Popover.Close>
-            {SECONDARY.filter((n) => n.to !== "/me").map((n) => (
+            {SECONDARY.filter((n) => n.to === "/settings").map((n) => (
               <Popover.Close asChild key={n.to}>
                 <NavLink to={n.to} className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
                   <n.icon className="size-4" /> {n.label}

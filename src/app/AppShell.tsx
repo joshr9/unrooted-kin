@@ -1,6 +1,6 @@
 import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Link2 } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useAutoSeed, useCampaign, useSaveStatus } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -10,6 +10,7 @@ import { FirstRunCharacterPrompt, useJoinLink } from "@/features/me/CharacterPic
 import { cn } from "@/lib/utils";
 import { GlobalSearch } from "./GlobalSearch";
 import { UndoToast } from "./UndoToast";
+import { useHideOnScroll } from "./useHideOnScroll";
 
 const NAV = [
   { to: "/", label: "Map", icon: MapIcon, end: true },
@@ -36,12 +37,24 @@ export function AppShell() {
   const seed = useAutoSeed();
   const keepSearch = (to: string) => (to === "/" ? { pathname: "/", search: loc.pathname === "/" ? loc.search : "" } : to);
   const [collapsed, setCollapsed] = useNavCollapsed();
+  const headerRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const barHidden = useHideOnScroll(mainRef, headerRef, loc.pathname);
 
   return (
     <div className="flex h-dvh flex-col bg-ivory">
       {/* Padded by the safe areas: with viewport-fit=cover the page runs under the status bar and
           camera (on a closed Duo the whole header sat behind Safari's blurred top edge). */}
-      <header className="parchment box-content flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel pt-[env(safe-area-inset-top)] pr-[max(12px,env(safe-area-inset-right))] pl-[max(12px,env(safe-area-inset-left))] sm:h-16 sm:pr-[max(20px,env(safe-area-inset-right))] sm:pl-[max(20px,env(safe-area-inset-left))]">
+      {/* Phones: slides away while reading down and returns on the first scroll up (useHideOnScroll).
+          Height, not a transform, so the page below grows into the space; the safe-area padding stays. */}
+      <header
+        ref={headerRef}
+        inert={barHidden}
+        className={cn(
+          "parchment box-content flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel pt-[env(safe-area-inset-top)] pr-[max(12px,env(safe-area-inset-right))] pl-[max(12px,env(safe-area-inset-left))] transition-[height,opacity] duration-200 ease-out motion-reduce:transition-none sm:h-16 sm:pr-[max(20px,env(safe-area-inset-right))] sm:pl-[max(20px,env(safe-area-inset-left))]",
+          barHidden && "h-0 overflow-hidden opacity-0 sm:h-0",
+        )}
+      >
         {/* Phones: the sections live here, so the bottom stays free for content and Safari's own bar. */}
         <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 md:hidden">
           {PHONE_NAV.map((n) => (
@@ -182,7 +195,7 @@ export function AppShell() {
           </div>
         </nav>
 
-        <main className="min-h-0 min-w-0 flex-1">
+        <main ref={mainRef} className="min-h-0 min-w-0 flex-1">
           <Outlet />
         </main>
         <UndoToast />

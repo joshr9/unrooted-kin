@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Field, Input, PickMany, Select, Textarea } from "@/components/ui/input";
 import {
   Event as EventSchema,
   Location as LocationSchema,
@@ -117,7 +117,7 @@ export function LocationEditor({
           <Field label="Name">
             <Input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Type">
               <Select value={type} onChange={(e) => setType(e.target.value as Location["type"])}>
                 {LocationType.options.map((t) => (
@@ -229,7 +229,7 @@ export function EventEditor({
           <Field label="Title">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Episode">
               <EpisodeSelect value={episodeId} onChange={setEpisodeId} allowNone={false} />
             </Field>
@@ -252,17 +252,13 @@ export function EventEditor({
           <Field label="Summary">
             <Textarea value={summary} onChange={(e) => setSummary(e.target.value)} />
           </Field>
-          <Field label="Characters" hint="Hold ⌘/Ctrl to pick several">
-            <select
-              multiple
-              className="h-32 w-full rounded-lg border border-line bg-card p-1 text-sm"
+          <Field label="Characters">
+            <PickMany
+              label="Characters"
               value={chars}
-              onChange={(e) => setChars([...e.target.selectedOptions].map((o) => o.value))}
-            >
-              {[...data.characters].sort((a, b) => a.name.localeCompare(b.name)).map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+              onChange={setChars}
+              options={[...data.characters].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, label: c.name }))}
+            />
           </Field>
           <div className="flex justify-between gap-2 pt-1">
             {event ? (

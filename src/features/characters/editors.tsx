@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Field, Input, PickMany, Select, Textarea } from "@/components/ui/input";
 import { Character as CharacterSchema, type Character, type Fact } from "@/domain/schema";
 import { uniqueId } from "@/lib/utils";
 import { EpisodeSelect } from "../location/editors";
@@ -28,7 +28,7 @@ export function FactDialog({ open, onOpenChange, onSave }: { open: boolean; onOp
           }}
         >
           <Field label="Fact"><Textarea value={text} onChange={(e) => setText(e.target.value)} required autoFocus /></Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Field label="As of"><EpisodeSelect value={episodeId} onChange={setEpisodeId} noneLabel="Undated" /></Field>
             <Field label="How sure">
               <Select value={certainty} onChange={(e) => setCertainty(e.target.value as Fact["certainty"])}>
@@ -85,7 +85,7 @@ export function CharacterEditor({ open, onOpenChange, character }: { open: boole
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={character ? `Edit ${character.name}` : "New character"}>
         <form onSubmit={submit} className="space-y-4">
-          <div className="grid grid-cols-[1fr_160px] gap-3">
+          <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
             <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} required autoFocus /></Field>
             <Field label="Kind">
               <Select value={kind} onChange={(e) => setKind(e.target.value as Character["kind"])}>
@@ -95,7 +95,7 @@ export function CharacterEditor({ open, onOpenChange, character }: { open: boole
           </div>
           {kind !== "party" && (
             <label className="flex items-start gap-2.5 text-[13.5px]">
-              <input type="checkbox" checked={companion} onChange={(e) => setCompanion(e.target.checked)} className="mt-0.5 accent-[var(--color-forest)]" />
+              <input type="checkbox" checked={companion} onChange={(e) => setCompanion(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--color-forest)]" />
               <span>
                 <span className="font-medium">Rides with the Kin</span>
                 <span className="block text-[12.5px] text-ink-faint">A companion, like Meep or Fenrir: shown with The Kin on the Characters page.</span>
@@ -104,10 +104,8 @@ export function CharacterEditor({ open, onOpenChange, character }: { open: boole
           )}
           <Field label="Aliases & spellings" hint="Comma-separated"><Input value={aliases} onChange={(e) => setAliases(e.target.value)} /></Field>
           <Field label="Description"><Textarea value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-          <Field label="Affiliations" hint="Hold ⌘/Ctrl to pick several">
-            <select multiple value={affiliations} onChange={(e) => setAffiliations([...e.target.selectedOptions].map((o) => o.value))} className="h-28 w-full rounded-lg border border-line bg-card p-1 text-sm">
-              {data.lore.filter((l) => l.kind === "faction").map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
-            </select>
+          <Field label="Affiliations">
+            <PickMany label="Affiliations" value={affiliations} onChange={setAffiliations} options={data.lore.filter((l) => l.kind === "faction").map((l) => ({ id: l.id, label: l.title }))} />
           </Field>
           <Field label="Identity question" hint="Leave empty if this person's identity is settled"><Input value={identityFlag} onChange={(e) => setIdentityFlag(e.target.value)} /></Field>
           <Field label="Notes"><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>

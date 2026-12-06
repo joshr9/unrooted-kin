@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useVisibleViewport, viewportVars } from "@/lib/useVisibleViewport";
 import { useNavigate } from "react-router";
 import { useCampaign } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -76,7 +77,7 @@ export function GlobalSearch() {
               so results are never hidden behind it. Wider screens: a centred card. */}
           <D.Content
             aria-describedby={undefined}
-            style={vv ? ({ "--vv-top": `${vv.top}px`, "--vv-h": `${vv.height}px` } as React.CSSProperties) : undefined}
+            style={viewportVars(vv)}
             className="fixed z-[1201] flex flex-col overflow-hidden bg-panel focus:outline-none max-md:inset-x-0 max-md:top-[var(--vv-top,0px)] max-md:h-[var(--vv-h,100dvh)] max-md:pt-[env(safe-area-inset-top)] md:top-[12vh] md:left-1/2 md:w-[min(620px,calc(100vw-24px))] md:-translate-x-1/2 md:rounded-2xl md:border md:border-line md:shadow-float"
           >
             <D.Title className="sr-only">Search the atlas</D.Title>
@@ -219,22 +220,4 @@ function Palette({ close }: { close: () => void }) {
       </p>
     </>
   );
-}
-
-/** The part of the screen the on-screen keyboard leaves visible (phones), while `on`. */
-function useVisibleViewport(on: boolean) {
-  const [vv, setVv] = useState<{ top: number; height: number } | null>(null);
-  useEffect(() => {
-    const v = window.visualViewport;
-    if (!on || !v) return setVv(null);
-    const sync = () => setVv({ top: v.offsetTop, height: v.height });
-    sync();
-    v.addEventListener("resize", sync);
-    v.addEventListener("scroll", sync);
-    return () => {
-      v.removeEventListener("resize", sync);
-      v.removeEventListener("scroll", sync);
-    };
-  }, [on]);
-  return vv;
 }

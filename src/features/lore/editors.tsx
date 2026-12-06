@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Field, Input, PickMany, Select, Textarea } from "@/components/ui/input";
 import { Lore as LoreSchema, LoreKind, type Lore } from "@/domain/schema";
 import { uniqueId } from "@/lib/utils";
 
@@ -42,26 +42,24 @@ export function LoreEditor({ open, onOpenChange, entry }: { open: boolean; onOpe
     onOpenChange(false);
     if (!entry) navigate(`/lore/${id}`);
   }
-  const multi = (value: string[], set: (v: string[]) => void, opts: { id: string; label: string }[]) => (
-    <select multiple value={value} onChange={(e) => set([...e.target.selectedOptions].map((o) => o.value))} className="h-24 w-full rounded-lg border border-line bg-card p-1 text-sm">
-      {opts.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-    </select>
+  const multi = (label: string, value: string[], set: (v: string[]) => void, opts: { id: string; label: string }[]) => (
+    <PickMany label={label} value={value} onChange={set} options={opts} />
   );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={entry ? `Edit ${entry.title}` : "New lore entry"}>
         <form onSubmit={submit} className="space-y-4">
-          <div className="grid grid-cols-[1fr_170px] gap-3">
+          <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
             <Field label="Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus /></Field>
             <Field label="Kind"><Select value={kind} onChange={(e) => setKind(e.target.value as Lore["kind"])}>{LoreKind.options.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</Select></Field>
           </div>
           <Field label="Summary"><Textarea value={summary} onChange={(e) => setSummary(e.target.value)} /></Field>
           <Field label="Other names" hint="Comma-separated"><Input value={aliases} onChange={(e) => setAliases(e.target.value)} /></Field>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Field label="People">{multi(chars, setChars, [...data.characters].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, label: c.name })))}</Field>
-            <Field label="Places">{multi(places, setPlaces, [...data.locations].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, label: c.name })))}</Field>
-            <Field label="Connected">{multi(related, setRelated, data.lore.filter((x) => x.id !== entry?.id).map((c) => ({ id: c.id, label: c.title })))}</Field>
+          <div className="space-y-4">
+            <Field label="People">{multi("People", chars, setChars, [...data.characters].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, label: c.name })))}</Field>
+            <Field label="Places">{multi("Places", places, setPlaces, [...data.locations].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, label: c.name })))}</Field>
+            <Field label="Connected">{multi("Connected", related, setRelated, data.lore.filter((x) => x.id !== entry?.id).map((c) => ({ id: c.id, label: c.title })))}</Field>
           </div>
           <div className="flex justify-between gap-2">
             {entry ? <Button variant="ghost" size="sm" onClick={async () => { await m.remove("lore", [entry.id]); onOpenChange(false); navigate("/lore"); }}>Delete</Button> : <span />}

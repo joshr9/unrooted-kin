@@ -1,0 +1,1078 @@
+{
+ "success": true,
+ "data": {
+  "name": "Dorian Bane",
+  "race": {
+   "fullName": "Human",
+   "baseName": "Human",
+   "baseRaceName": "Human",
+   "weightSpeeds": {
+    "normal": {
+     "walk": 30,
+     "fly": 0,
+     "burrow": 0,
+     "swim": 0,
+     "climb": 0
+    },
+    "encumbered": null,
+    "heavilyEncumbered": null,
+    "pushDragLift": null,
+    "override": null
+   }
+  },
+  "classes": [
+   {
+    "level": 10,
+    "isStartingClass": true,
+    "definition": {
+     "name": "Paladin",
+     "hitDice": 10
+    },
+    "subclassDefinition": {
+     "name": "Oath of Vengeance"
+    }
+   }
+  ],
+  "stats": [
+   {
+    "id": 1,
+    "name": null,
+    "value": 18
+   },
+   {
+    "id": 2,
+    "name": null,
+    "value": 14
+   },
+   {
+    "id": 3,
+    "name": null,
+    "value": 16
+   },
+   {
+    "id": 4,
+    "name": null,
+    "value": 8
+   },
+   {
+    "id": 5,
+    "name": null,
+    "value": 12
+   },
+   {
+    "id": 6,
+    "name": null,
+    "value": 16
+   }
+  ],
+  "bonusStats": [
+   {
+    "id": 1,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 2,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 3,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 4,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 5,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 6,
+    "name": null,
+    "value": null
+   }
+  ],
+  "overrideStats": [
+   {
+    "id": 1,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 2,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 3,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 4,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 5,
+    "name": null,
+    "value": null
+   },
+   {
+    "id": 6,
+    "name": null,
+    "value": null
+   }
+  ],
+  "baseHitPoints": 64,
+  "bonusHitPoints": null,
+  "overrideHitPoints": null,
+  "characterValues": [
+   {
+    "typeId": 26,
+    "value": 3
+   },
+   {
+    "typeId": 10,
+    "value": 1
+   },
+   {
+    "typeId": 12,
+    "value": 1
+   }
+  ],
+  "modifiers": {
+   "race": [
+    {
+     "type": "proficiency",
+     "subType": "stealth",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 13856144
+    },
+    {
+     "type": "size",
+     "subType": "medium",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 13856147
+    },
+    {
+     "type": "language",
+     "subType": "common",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 13856150
+    },
+    {
+     "type": "language",
+     "subType": "halfling",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 13856150
+    },
+    {
+     "type": "language",
+     "subType": "elvish",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 13856150
+    }
+   ],
+   "class": [
+    {
+     "type": "proficiency",
+     "subType": "charisma-saving-throws",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "wisdom-saving-throws",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "intimidation",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "medicine",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "simple-weapons",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "martial-weapons",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "light-armor",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "medium-armor",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "shields",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "proficiency",
+     "subType": "heavy-armor",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292281
+    },
+    {
+     "type": "set",
+     "subType": "subclass",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292288
+    },
+    {
+     "type": "set",
+     "subType": "extra-attacks",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 10292290
+    },
+    {
+     "type": "bonus",
+     "subType": "saving-throws",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292292
+    },
+    {
+     "type": "immunity",
+     "subType": "frightened",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10292295
+    }
+   ],
+   "background": [
+    {
+     "type": "proficiency",
+     "subType": "arcana",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 406485
+    },
+    {
+     "type": "proficiency",
+     "subType": "history",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 406485
+    },
+    {
+     "type": "proficiency",
+     "subType": "calligraphers-supplies",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 406485
+    }
+   ],
+   "item": [
+    {
+     "type": "advantage",
+     "subType": "stealth",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 4608
+    },
+    {
+     "type": "set",
+     "subType": "innate-speed-flying",
+     "value": 40,
+     "fixedValue": 40,
+     "componentId": 4608
+    },
+    {
+     "type": "bonus",
+     "subType": "hit-points",
+     "value": null,
+     "fixedValue": 8,
+     "componentId": 5134
+    },
+    {
+     "type": "bonus",
+     "subType": "armor-class",
+     "value": 3,
+     "fixedValue": 3,
+     "componentId": 5158
+    },
+    {
+     "type": "bonus",
+     "subType": "magic",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 5245
+    },
+    {
+     "type": "bonus",
+     "subType": "hit-points",
+     "value": null,
+     "fixedValue": 2,
+     "componentId": 8960641
+    },
+    {
+     "type": "set",
+     "subType": "strength-score",
+     "value": 21,
+     "fixedValue": 21,
+     "componentId": 4706
+    },
+    {
+     "type": "bonus",
+     "subType": "magic",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 9694007
+    },
+    {
+     "type": "bonus",
+     "subType": "melee-weapon-attacks",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 10253621
+    },
+    {
+     "type": "bonus",
+     "subType": "hit-points",
+     "value": null,
+     "fixedValue": 4,
+     "componentId": 10332814
+    },
+    {
+     "type": "bonus",
+     "subType": "magic",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 10335784
+    },
+    {
+     "type": "damage",
+     "subType": "necrotic",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 10335784
+    },
+    {
+     "type": "bonus",
+     "subType": "magic",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 10376977
+    },
+    {
+     "type": "bonus",
+     "subType": "armor-class",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 11407876
+    },
+    {
+     "type": "damage",
+     "subType": "radiant",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 11407876
+    }
+   ],
+   "feat": [
+    {
+     "type": "bonus",
+     "subType": "charisma-score",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 1789092
+    },
+    {
+     "type": "bonus",
+     "subType": "charisma-score",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 1789092
+    },
+    {
+     "type": "damage",
+     "subType": "one-handed-melee-attacks",
+     "value": 2,
+     "fixedValue": 2,
+     "componentId": 1789131
+    },
+    {
+     "type": "ignore",
+     "subType": "dual-wield-modifier-restrictions",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789207
+    },
+    {
+     "type": "proficiency",
+     "subType": "poisoners-kit",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 2075941
+    },
+    {
+     "type": "set",
+     "subType": "speed-flying",
+     "value": 30,
+     "fixedValue": 30,
+     "componentId": 2450531
+    },
+    {
+     "type": "bonus",
+     "subType": "wisdom-score",
+     "value": 2,
+     "fixedValue": 2,
+     "componentId": 1789181
+    },
+    {
+     "type": "bonus",
+     "subType": "constitution-score",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 1789181
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "sap-longsword",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "sap-longsword-silver",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "sap-longsword-silver",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "vex-rapier",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "vex-rapier-silver",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "vex-rapier-wooden",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "vex-rapier-silver",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "weapon-mastery",
+     "subType": "vex-rapier-wooden",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1789212
+    },
+    {
+     "type": "bonus",
+     "subType": "constitution-score",
+     "value": 1,
+     "fixedValue": 1,
+     "componentId": 1878696
+    },
+    {
+     "type": "proficiency",
+     "subType": "constitution-saving-throws",
+     "value": null,
+     "fixedValue": null,
+     "componentId": 1878696
+    }
+   ],
+   "condition": []
+  },
+  "inventory": [
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 4581,
+     "name": "Bag of Holding",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 4603,
+     "name": "Circlet of Blasting",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": true,
+    "definition": {
+     "id": 4608,
+     "name": "Cloak of the Bat",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": true,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 4706,
+     "name": "Potion of Hill Giant Strength",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 4715,
+     "name": "Potion of Water Breathing",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 5134,
+     "name": "Potion of Healing (Superior)",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 5158,
+     "name": "Shield, +3",
+     "armorTypeId": 4,
+     "armorClass": 2,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 5245,
+     "name": "Longsword, +1",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 8960641,
+     "name": "Potion of Healing",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 9228941,
+     "name": "Prosthetic Limb",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 9229192,
+     "name": "Wand of Pyrotechnics",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 9694007,
+     "name": "Venomtip",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 9820275,
+     "name": "Argent Fang Talisman",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 9901042,
+     "name": "Loup of Identification",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 10253621,
+     "name": "Captain's Cutlass of Command",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 10332814,
+     "name": "Eldertwist Sap",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 10335784,
+     "name": "Bloodlick",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 10376977,
+     "name": "Echo Forged Dagger",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 10830017,
+     "name": "Kilt of Shielding",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 11407876,
+     "name": "Shadow Stalker",
+     "armorTypeId": 2,
+     "armorClass": 14,
+     "canAttune": false,
+     "magic": true
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 8,
+     "name": "Shield",
+     "armorTypeId": 4,
+     "armorClass": 2,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 13,
+     "name": "Breastplate",
+     "armorTypeId": 2,
+     "armorClass": 14,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 14,
+     "name": "Half Plate",
+     "armorTypeId": 2,
+     "armorClass": 15,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 3,
+     "name": "Dagger",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 8,
+     "name": "Javelin",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 31,
+     "name": "Trident",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 37,
+     "name": "Longbow",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 125,
+     "name": "Poisoner's Kit",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 204,
+     "name": "Antitoxin",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": true,
+    "isAttuned": false,
+    "definition": {
+     "id": 399,
+     "name": "Backpack",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 511,
+     "name": "Emblem",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 204,
+     "name": "Antitoxin",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 504,
+     "name": "Alchemist's Fire",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 252,
+     "name": "Ruby",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 252,
+     "name": "Ruby",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 250,
+     "name": "Blue Sapphire",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 1,
+     "name": "Crossbow, Hand",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 89,
+     "name": "Tent, Two-Person",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 411,
+     "name": "Rations",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 412,
+     "name": "Robe",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 431,
+     "name": "Blanket",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 434,
+     "name": "Tinderbox",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 496,
+     "name": "Lamp",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   },
+   {
+    "equipped": false,
+    "isAttuned": false,
+    "definition": {
+     "id": 507,
+     "name": "Holy Water",
+     "armorTypeId": null,
+     "armorClass": null,
+     "canAttune": false,
+     "magic": false
+    }
+   }
+  ]
+ }
+}

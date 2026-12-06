@@ -34,7 +34,7 @@ export const canSetCharacterFor = (v: Viewer, memberUserId: string) =>
  * What a player may change on the character they play (mirrors update_my_character in
  * supabase/migrations). Everything else on the page is the note taker's record.
  */
-export const PLAYER_CHARACTER_FIELDS = ["portraitPath", "ownWords", "goals"] as const;
+export const PLAYER_CHARACTER_FIELDS = ["portraitPath", "ownWords", "goals", "sheet"] as const;
 export type PlayerCharacterField = (typeof PLAYER_CHARACTER_FIELDS)[number];
 /** Bookkeeping that changes with any save; the database sets these itself. */
 const BOOKKEEPING = new Set(["updatedAt", "editedByUser"]);

@@ -60,6 +60,18 @@ do $$ begin
     raise exception 'player wrote the characters table directly';
   end if;
 end $$;
+-- A D&D Beyond link, with or without stats; nothing else passes for one.
+select public.update_my_character((select campaign from ctx), 'dorian',
+  '{"sheet":{"url":"https://www.dndbeyond.com/characters/123456","ddbId":"123456","stats":{"name":"Dorian","level":10},"fetchedAt":"2026-12-06T00:00:00.000Z"}}');
+do $$ begin
+  if (select data->'sheet'->'stats'->>'level' from public.characters where id = 'dorian') <> '10' then raise exception 'sheet not saved'; end if;
+end $$;
+select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":{"url":"https://evil.example/characters/1","ddbId":"1"}}') $q$, 'D&D Beyond');
+select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":{"url":"https://www.dndbeyond.com/characters/2","ddbId":"1"}}') $q$, 'D&D Beyond');
+select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":"https://www.dndbeyond.com/characters/1"}') $q$, 'D&D Beyond');
+select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":{"url":"https://www.dndbeyond.com/characters/1"}}') $q$, 'D&D Beyond');
+select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'ash', '{"sheet":null}') $q$, 'only change the character you play');
+select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":null}');
 -- Clearing the portrait is fine.
 select public.update_my_character((select campaign from ctx), 'dorian', '{"portraitPath":null}');
 

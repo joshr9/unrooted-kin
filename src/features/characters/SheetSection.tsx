@@ -1,0 +1,189 @@
+// A Kin character's D&D Beyond sheet on their profile: the player pastes the link once, and the
+// atlas keeps a stat block from it. D&D Beyond stays the real sheet; this is the summary.
+import { ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  abilityMod,
+  classLine,
+  ddbSheetUrl,
+  isSheetStale,
+  parseDdbLink,
+  SHEET_ERROR_TEXT,
+  signed,
+  updatedAgo,
+  type SheetFetchError,
+} from "@/domain/ddbSheet";
+import { SheetStats, type CharacterSheet } from "@/domain/schema";
+
+/** Pull the stat block for a D&D Beyond character through the atlas's /api/ddb helper. */
+export async function fetchSheetStats(ddbId: string): Promise<{ stats: SheetStats } | { error: SheetFetchError }> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/ddb/${encodeURIComponent(ddbId)}`, { headers: { accept: "application/json" } });
+  } catch {
+    return { error: "unreachable" };
+  }
+  const body = (await res.json().catch(() => null)) as { stats?: unknown; error?: string } | null;
+  if (res.ok) {
+    const stats = SheetStats.safeParse(body?.stats);
+    return stats.success ? { stats: stats.data } : { error: "unreadable" };
+  }
+  const known = body?.error && body.error in SHEET_ERROR_TEXT ? (body.error as SheetFetchError) : "unreachable";
+  return { error: known };
+}
+
+const ABILITY_LABEL = [
+  ["str", "Str"],
+  ["dex", "Dex"],
+  ["con", "Con"],
+  ["int", "Int"],
+  ["wis", "Wis"],
+  ["cha", "Cha"],
+] as const;
+
+const textAction = "font-sans text-[14px] text-forest underline-offset-4 hover:underline disabled:opacity-60";
+
+export function SheetSection({
+  name,
+  sheet,
+  editable,
+  autoRefresh,
+  onSave,
+  headingClass,
+}: {
+  name: string;
+  sheet: CharacterSheet | null;
+  /** The player (or an editor): may link, refresh and unlink. */
+  editable: boolean;
+  /** Refresh stats older than a day on open (the player's own profile). */
+  autoRefresh: boolean;
+  /** Saves the sheet onto the latest copy of the character. `quiet`: no undo toast or history. */
+  onSave: (sheet: CharacterSheet | null, opts?: { quiet?: boolean; label?: string }) => Promise<void>;
+  headingClass: string;
+}) {
+  const [link, setLink] = useState("");
+  const [linkError, setLinkError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<SheetFetchError | null>(null);
+  const tried = useRef<string | null>(null);
+
+  async function refresh(target: CharacterSheet) {
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await fetchSheetStats(target.ddbId);
+      if ("error" in out) setError(out.error);
+      else await onSave({ ...target, stats: out.stats, fetchedAt: new Date().toISOString() }, { quiet: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!autoRefresh || !sheet || tried.current === sheet.ddbId || !isSheetStale(sheet.fetchedAt)) return;
+    tried.current = sheet.ddbId;
+    void refresh(sheet);
+    // Once per linked sheet per visit; `refresh` is stable enough for that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRefresh, sheet?.ddbId, sheet?.fetchedAt]);
+
+  if (!sheet && !editable) return null;
+
+  async function linkSheet(e: FormEvent) {
+    e.preventDefault();
+    const id = parseDdbLink(link);
+    if (!id) {
+      setLinkError("Paste the link from D&D Beyond, like dndbeyond.com/characters/123456.");
+      return;
+    }
+    setLinkError("");
+    const next: CharacterSheet = { url: ddbSheetUrl(id), ddbId: id, stats: null, fetchedAt: null };
+    tried.current = id;
+    await onSave(next, { label: "Linking sheet…" });
+    setLink("");
+    await refresh(next);
+  }
+
+  if (!sheet) {
+    return (
+      <section aria-labelledby="sheet-h">
+        <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
+        <form onSubmit={linkSheet} className="space-y-2">
+          <Input
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="dndbeyond.com/characters/…"
+            aria-label={`D&D Beyond link for ${name}`}
+            aria-invalid={!!linkError}
+            className="font-sans text-[15px]"
+          />
+          {linkError && <p role="alert" className="font-sans text-[13px] text-rust">{linkError}</p>}
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-sans text-[13px] leading-snug text-ink-faint">
+              Set the character to Public in D&D Beyond so its stats show here.
+            </p>
+            <Button type="submit" variant="primary" disabled={busy || !link.trim()} className="shrink-0">Link</Button>
+          </div>
+        </form>
+      </section>
+    );
+  }
+
+  const s = sheet.stats;
+  return (
+    <section aria-labelledby="sheet-h">
+      <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
+      {s ? (
+        <div className="rounded-lg border border-line bg-card px-4 pt-3.5 pb-4">
+          <p className="font-book text-[17px] leading-snug font-bold">{classLine(s) || "No class yet"}</p>
+          <p className="mt-0.5 font-sans text-[14px] text-ink-soft">
+            {[s.species, s.classes[0]?.subclass].filter(Boolean).join(" · ")}
+          </p>
+          <dl className="mt-3.5 grid grid-cols-4 gap-2 text-center">
+            <Stat label="HP" value={s.maxHp ?? "—"} />
+            <Stat label="AC" value={s.ac ?? "—"} title={s.ac === null ? "Worked out on the sheet (magic items or class features)" : undefined} />
+            <Stat label="Speed" value={s.speed ?? "—"} />
+            <Stat label="Prof" value={signed(s.proficiency)} />
+          </dl>
+          <dl className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+            {ABILITY_LABEL.map(([k, label]) => (
+              <div key={k} className="rounded-md bg-parchment/60 py-1.5">
+                <dt className="font-ledger text-[13px] tracking-[0.06em] text-ink-soft">{label}</dt>
+                <dd className="font-book text-[18px] leading-tight font-bold">{signed(abilityMod(s.abilities[k]))}</dd>
+                <dd className="font-sans text-[12px] text-ink-faint">{s.abilities[k]}</dd>
+              </div>
+            ))}
+          </dl>
+          {s.ac === null && <p className="mt-2.5 font-sans text-[12.5px] text-ink-faint">AC is on the sheet: it depends on items or features the atlas doesn’t add up.</p>}
+        </div>
+      ) : (
+        !busy && !error && <p className="font-book text-[16px] text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
+      )}
+      {busy && <p role="status" className="mt-2 font-sans text-[13px] text-ink-faint">Reading D&D Beyond…</p>}
+      {error && <p role="alert" className="mt-2 font-sans text-[13px] leading-snug text-rust">{SHEET_ERROR_TEXT[error]}</p>}
+      <div className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-sans text-[14px] font-medium text-forest hover:underline">
+          Open in D&D Beyond <ExternalLink className="size-3.5" aria-hidden />
+        </a>
+        {editable && (
+          <button type="button" className={textAction} disabled={busy} onClick={() => void refresh(sheet)}>Refresh</button>
+        )}
+        {editable && (
+          <button type="button" className={textAction} disabled={busy} onClick={() => void onSave(null, { label: "Unlinking sheet…" })}>Unlink</button>
+        )}
+      </div>
+      {sheet.fetchedAt && <p className="mt-1 font-sans text-[12.5px] text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>}
+    </section>
+  );
+}
+
+function Stat({ label, value, title }: { label: string; value: string | number; title?: string }) {
+  return (
+    <div className="rounded-md border border-line py-1.5" title={title}>
+      <dt className="font-ledger text-[12px] tracking-[0.06em] text-ink-soft">{label}</dt>
+      <dd className="font-book text-[18px] leading-tight font-bold">{value}</dd>
+    </div>
+  );
+}

@@ -1,0 +1,35 @@
+// Fetches one public D&D Beyond character and answers with the atlas's stat block only.
+// Served by api/ddb/[id].ts on Vercel and by the dev server's /api passthrough (vite.config.ts).
+// It can reach exactly one host, takes only a numeric id, holds no keys and writes nothing.
+import { statsFromDdb, type SheetFetchError } from "../domain/ddbSheet";
+
+const UPSTREAM = "https://character-service.dndbeyond.com/character/v5/character/";
+
+const json = (body: unknown, status: number, cache: string) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": cache } });
+const fail = (error: SheetFetchError, status: number) => json({ error }, status, "no-store");
+
+export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fetch): Promise<Response> {
+  if (!/^\d{1,12}$/.test(id)) return fail("bad-id", 400);
+  let res: Response;
+  try {
+    res = await fetchImpl(UPSTREAM + id, { headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(8000) });
+  } catch {
+    return fail("unreachable", 502);
+  }
+  if (res.status === 404) return fail("not-found", 404);
+  if (res.status === 401 || res.status === 403) return fail("private", 403);
+  if (!res.ok) return fail("unreachable", 502);
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    return fail("unreadable", 502);
+  }
+  // A private character can come back 200 with success: false.
+  if (body && typeof body === "object" && (body as { success?: unknown }).success === false) return fail("private", 403);
+  const stats = statsFromDdb(body);
+  if (!stats) return fail("unreadable", 502);
+  // Shared caches keep an answer five minutes, so a table full of refreshes is one request upstream.
+  return json({ stats }, 200, "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+}

@@ -25,6 +25,7 @@ import { useMyCharacter } from "../memories/memories";
 import { useCast } from "./cast";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { CharacterEditor } from "./editors";
+import { classLine } from "@/domain/ddbSheet";
 
 export { CharacterPage } from "./CharacterPage";
 export { FactDialog } from "./editors";
@@ -172,6 +173,7 @@ export function CharactersPage() {
                 </li>
               ))}
             </ul>
+            <PartyAtAGlance kin={v.kin} />
           </section>
         )}
 
@@ -252,5 +254,33 @@ function Row({ entry, me }: { entry: CastEntry; me: boolean }) {
       <span className="hidden min-w-0 flex-1 truncate font-sans text-[15px] text-ink-soft sm:block">{shortDescription(c.description)}</span>
       <span className="hidden w-[190px] shrink-0 text-right font-sans text-[13px] text-ink-faint md:block">{metAt(entry)}</span>
     </Link>
+  );
+}
+
+/** Level, class, HP and AC for each of the Kin with a D&D Beyond sheet linked. */
+function PartyAtAGlance({ kin }: { kin: CastEntry[] }) {
+  const linked = kin.flatMap((e) => (e.character.sheet?.stats ? [{ e, s: e.character.sheet.stats }] : []));
+  if (!linked.length) return null;
+  return (
+    <div className="mt-7">
+      <h3 className="mb-2.5 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase">At a glance</h3>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
+        {linked.map(({ e, s }) => (
+          <li key={e.character.id}>
+            <Link to={`/characters/${e.character.id}`} className="ch-row flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2.5">
+              <CharacterPortrait entry={e} size="rel" />
+              <span className="min-w-0 flex-1">
+                <span className="ch-name block truncate font-book text-[16px] font-bold">{e.character.name}</span>
+                <span className="block truncate font-sans text-[13px] text-ink-soft">{classLine(s) || "No class yet"}</span>
+              </span>
+              <span className="shrink-0 text-right font-sans text-[12.5px] leading-[1.35] text-ink-soft">
+                <span className="block"><span className="font-ledger text-ink-faint">HP</span> <b className="text-ink">{s.maxHp ?? "—"}</b></span>
+                <span className="block"><span className="font-ledger text-ink-faint">AC</span> <b className="text-ink">{s.ac ?? "—"}</b></span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

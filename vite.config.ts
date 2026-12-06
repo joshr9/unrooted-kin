@@ -1,10 +1,28 @@
 import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
+/** /api/ddb/:id under `npm run dev`, answered by the same handler Vercel runs (api/ddb/[id].ts). */
+function ddbApi(): Plugin {
+  return {
+    name: "ddb-api",
+    configureServer(server) {
+      server.middlewares.use("/api/ddb/", async (req, res) => {
+        const { handleDdbRequest } = (await server.ssrLoadModule("/src/server/ddbProxy.ts")) as typeof import("./src/server/ddbProxy");
+        const id = decodeURIComponent((req.url ?? "").split("?")[0]!.replace(/^\//, ""));
+        const out = await handleDdbRequest(id);
+        res.statusCode = out.status;
+        out.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await out.text());
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ddbApi()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

@@ -39,6 +39,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return; // Supabase API etc.: never cached here.
+  if (url.pathname.startsWith("/api/")) return; // D&D Beyond stats: a failed refresh must say so, not replay an old answer.
 
   if (req.mode === "navigate") {
     event.respondWith(

@@ -78,7 +78,7 @@ describe("access rules", () => {
 
   it("players edit only the player fields of the character they play", () => {
     const dorianPlayer: Viewer = { ...luna, characterId: "dorian" };
-    const dorian = { id: "dorian", name: "Dorian", notes: "Surname inferred", ownWords: "", goals: [], portraitPath: null, editedByUser: false };
+    const dorian = { id: "dorian", name: "Dorian", notes: "Surname inferred", ownWords: "", goals: [], portraitPath: null, sheet: null, editedByUser: false };
     const existing = (id: string) => (id === "dorian" ? dorian : undefined);
     expect(canEditOwnCharacter(dorianPlayer, "dorian")).toBe(true);
     expect(canEditOwnCharacter(dorianPlayer, "ash")).toBe(false);
@@ -90,7 +90,9 @@ describe("access rules", () => {
     expect(canWrite(dorianPlayer, "characters", [{ ...mine, id: "ash" }], existing, "upsert")).toBe(false);
     expect(canWrite(dorianPlayer, "characters", [{ id: "dorian" }], existing, "remove")).toBe(false);
     expect(canWrite(luna, "characters", [mine], existing, "upsert")).toBe(false);
-    expect(playerCharacterPatch(mine)).toEqual({ portraitPath: null, ownWords: "A paladin.", goals: mine.goals });
+    expect(playerCharacterPatch(mine)).toEqual({ portraitPath: null, ownWords: "A paladin.", goals: mine.goals, sheet: null });
+    const linked = { ...mine, sheet: { url: "https://www.dndbeyond.com/characters/1", ddbId: "1", stats: null, fetchedAt: null } };
+    expect(canWrite(dorianPlayer, "characters", [linked], existing, "upsert")).toBe(true);
   });
 
   it("keeps private notes out of the shared history", () => {

@@ -13,7 +13,7 @@ import {
 } from "@/domain/characters";
 import { canEditOwnCharacter } from "@/domain/access";
 import { sessionNumber } from "@/domain/journal";
-import { Character as CharacterSchema, type Certainty, type Episode, type Fact } from "@/domain/schema";
+import { Character as CharacterSchema, type Certainty, type Character, type CharacterSheet, type Episode, type Fact } from "@/domain/schema";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { MemoryDialog } from "../location/editors";
@@ -23,6 +23,7 @@ import { RETURN_STATE, returnUrl } from "@/app/useReturnPosition";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { CharacterEditor, FactDialog } from "./editors";
 import { Goals, OwnWords } from "./PlayerSections";
+import { SheetSection } from "./SheetSection";
 
 const CERTAINTY_TONE: Record<Exclude<Certainty, "fact">, string> = {
   rumor: "text-gold-ink",
@@ -45,6 +46,7 @@ export function CharacterPage() {
   const [editing, setEditing] = useState(false);
   const [memory, setMemory] = useState(false);
   const [factOpen, setFactOpen] = useState(false);
+  const latest = useRef<Character | null>(null);
   const index = useMemo(() => indexEpisodes(data.episodes), [data.episodes]);
   const backTo = returnUrl("characters", "/characters");
   const entry = characterId ? cast.byId.get(characterId) : undefined;
@@ -82,8 +84,14 @@ export function CharacterPage() {
   // The Kin's players write their own character's words, goals and portrait.
   const isKin = c.kind === "party";
   const canEditSheet = isKin && canEditOwnCharacter(viewer, c.id);
-  const save = (next: Partial<typeof c>, message: string) =>
-    m.upsert("characters", [CharacterSchema.parse({ ...c, ...next, editedByUser: c.origin === "source" || c.editedByUser })], message);
+  latest.current = c;
+  const save = (next: Partial<typeof c>, message: string, opts?: { quiet?: boolean }) => {
+    // Builds on the newest copy: a sheet refresh can land after other edits made while it ran.
+    const base = latest.current ?? c;
+    return m.upsert("characters", [CharacterSchema.parse({ ...base, ...next, editedByUser: base.origin === "source" || base.editedByUser })], message, opts);
+  };
+  const saveSheet = (sheet: CharacterSheet | null, opts: { quiet?: boolean; label?: string } = {}) =>
+    save({ sheet }, opts.label ?? "Saving sheet…", { quiet: opts.quiet });
 
   async function setPortrait(file: File) {
     const path = await upload.mutateAsync({ kind: "portraits", file });
@@ -220,6 +228,7 @@ export function CharacterPage() {
           </div>
 
           <aside className="flex flex-col gap-10">
+            {isKin && <SheetSection name={name} sheet={c.sheet} editable={canEditSheet} autoRefresh={canEditSheet} onSave={saveSheet} headingClass={sideHeading} />}
             {isKin && <Goals name={name} goals={c.goals} editable={canEditSheet} onSave={(goals, message) => save({ goals }, message)} headingClass={sideHeading} />}
             {rels.length > 0 && (
               <section>

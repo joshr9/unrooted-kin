@@ -205,6 +205,32 @@ export const Goal = z.object({
 });
 export type Goal = z.infer<typeof Goal>;
 
+const Score = z.number().int().min(0).max(40);
+
+/** The summary of a D&D Beyond character the atlas keeps (see ddbSheet.ts). Null stats are "see the sheet". */
+export const SheetStats = z.object({
+  name: z.string().max(200),
+  species: z.string().max(200).default(""),
+  classes: z.array(z.object({ name: z.string().max(100), subclass: z.string().max(100).default(""), level: z.number().int().min(0).max(30) })).max(12),
+  level: z.number().int().min(0).max(30),
+  abilities: z.object({ str: Score, dex: Score, con: Score, int: Score, wis: Score, cha: Score }),
+  maxHp: z.number().int().min(0).max(9999).nullable(),
+  ac: z.number().int().min(0).max(60).nullable(),
+  speed: z.number().int().min(0).max(500).nullable(),
+  proficiency: z.number().int().min(0).max(10),
+  avatarUrl: z.string().max(500).nullable(),
+});
+export type SheetStats = z.infer<typeof SheetStats>;
+
+/** A Kin character's D&D Beyond sheet: the link, and the last stats pulled from it. */
+export const CharacterSheet = z.object({
+  url: z.string().max(300),
+  ddbId: z.string().regex(/^\d{1,12}$/),
+  stats: SheetStats.nullable().default(null),
+  fetchedAt: z.string().nullable().default(null),
+});
+export type CharacterSheet = z.infer<typeof CharacterSheet>;
+
 export const Character = z.object({
   ...base,
   name: z.string(),
@@ -223,6 +249,8 @@ export const Character = z.object({
   ownWords: z.string().max(20000).default(""),
   /** The player's own list of what the character is chasing. */
   goals: z.array(Goal).max(50).default([]),
+  /** The player's D&D Beyond sheet, linked and (when public) summarized. */
+  sheet: CharacterSheet.nullable().default(null),
   facts: z.array(Fact).default([]),
   sourceRefs: z.array(SourceRef).default([]),
 });

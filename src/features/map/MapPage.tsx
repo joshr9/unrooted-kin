@@ -302,14 +302,14 @@ export function MapPage() {
           <nav aria-label="Maps" className="pointer-events-auto flex items-center rounded-xl border border-line bg-panel/95 p-1 shadow-soft">
             <button
               onClick={() => openMap(worldMap!.id)}
-              className={cn("rounded-lg px-3 py-1.5 font-book text-[16px] font-semibold", mapDef.kind === "world" ? "bg-forest text-white" : "text-ink-soft hover:text-ink")}
+              className={cn("rounded-lg px-3 py-1.5 font-book text-[16px] font-semibold", mapDef.kind === "world" ? "bg-forest text-on-accent" : "text-ink-soft hover:text-ink")}
             >
               {worldMap?.name ?? "World"}
             </button>
             {parentOfMap && (
               <>
                 <ChevronRight className="mx-0.5 size-4 text-ink-faint" />
-                <span className="rounded-lg bg-forest px-3 py-1.5 font-book text-[16px] font-semibold text-white">{parentOfMap.name}</span>
+                <span className="rounded-lg bg-forest px-3 py-1.5 font-book text-[16px] font-semibold text-on-accent">{parentOfMap.name}</span>
               </>
             )}
           </nav>
@@ -376,7 +376,7 @@ export function MapPage() {
         </div>
 
         {placing && (
-          <div className="absolute top-16 left-1/2 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-[13px] text-white shadow-float">
+          <div className="absolute top-16 left-1/2 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-[13px] text-ivory shadow-float">
             <MousePointerClick className="size-4" />
             {placing === "new" ? "Click the map where the new location is" : `Click the map to place ${atlas.locations.get(placing)?.name}`}
             <button className="ml-1 rounded p-0.5 hover:bg-card/15" onClick={() => setPlacing(null)} aria-label="Cancel placing">

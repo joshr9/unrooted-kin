@@ -188,7 +188,7 @@ export function MePage() {
                     role="tab"
                     aria-selected={filter === f}
                     onClick={() => setFilter(f)}
-                    className={cn("rounded-full px-3 py-1 capitalize", filter === f ? "bg-forest text-white" : "text-ink-soft hover:text-ink")}
+                    className={cn("rounded-full px-3 py-1 capitalize", filter === f ? "bg-forest text-on-accent" : "text-ink-soft hover:text-ink")}
                   >
                     {f}
                   </button>

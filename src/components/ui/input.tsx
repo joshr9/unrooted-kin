@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement, useId, type ComponentProps, typ
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full rounded-lg border border-line bg-card px-3 text-sm text-ink max-md:text-base placeholder:text-ink-faint focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 disabled:opacity-60";
+  "w-full rounded-lg border border-line-field bg-card px-3 text-sm text-ink max-md:text-base placeholder:text-ink-faint focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 disabled:opacity-60";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(field, "h-9 max-md:h-11", className)} {...props} />;
@@ -61,7 +61,7 @@ export function PickMany({
 }) {
   const on = new Set(value);
   return (
-    <div role="group" aria-label={label} className={cn("flex max-h-40 flex-wrap content-start gap-1.5 overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-1.5", className)}>
+    <div role="group" aria-label={label} className={cn("flex max-h-40 flex-wrap content-start gap-1.5 overflow-y-auto overscroll-contain rounded-lg border border-line-field bg-card p-1.5", className)}>
       {options.length === 0 && <p className="px-1.5 py-1 text-[13px] text-ink-faint">Nothing to pick yet.</p>}
       {options.map((o) => {
         const picked = on.has(o.id);

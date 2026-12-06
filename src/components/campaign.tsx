@@ -72,7 +72,7 @@ export function EpisodeTag({ episode, className }: { episode: Episode | undefine
   return (
     <span className={cn("eyebrow", className)} title={[`Original label: ${episode.label}`, ...episode.flags].join("\n")}>
       {epName(episode)}
-      {episode.flags.length > 0 && <span className="ml-1 tracking-normal text-gold">⚑</span>}
+      {episode.flags.length > 0 && <span className="ml-1 tracking-normal text-gold-ink">⚑</span>}
     </span>
   );
 }

@@ -121,7 +121,7 @@ export function TimelineBar({
                 onClick={() => (m.id === "all" ? setFilter({ mode: "all" }) : go(idx, m.id))}
                 className={cn(
                   "rounded-md px-2.5 py-1 text-[12.5px] font-medium transition-colors",
-                  on ? "bg-forest text-white" : "text-ink-soft hover:text-ink",
+                  on ? "bg-forest text-on-accent" : "text-ink-soft hover:text-ink",
                 )}
               >
                 <span className="hidden sm:inline">{m.label}</span>
@@ -139,7 +139,7 @@ export function TimelineBar({
               if (!playing && filter.mode !== "all" && idx >= episodes.length - 1) go(0, "through");
               setPlaying((x) => !x);
             }}
-            className={cn("inline-flex size-8 items-center justify-center rounded-full", playing ? "bg-gold text-ink" : "bg-forest text-white hover:bg-forest-deep")}
+            className={cn("inline-flex size-8 items-center justify-center rounded-full", playing ? "bg-gold text-ink" : "bg-forest text-on-accent hover:bg-forest-deep")}
           >
             {playing ? <Pause className="size-4" /> : <Play className="ml-0.5 size-4" />}
           </button>

@@ -3,10 +3,10 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const variants = {
-  primary: "bg-forest text-white hover:bg-forest-deep shadow-sm",
+  primary: "bg-forest text-on-accent hover:bg-forest-deep shadow-sm",
   secondary: "bg-panel text-ink border border-line hover:border-line-strong hover:bg-card",
   ghost: "text-ink-soft hover:text-ink hover:bg-black/[0.04]",
-  danger: "bg-rust text-white hover:brightness-95",
+  danger: "bg-rust text-on-accent hover:brightness-95",
   subtle: "bg-forest-wash text-forest-deep hover:bg-[#dbe5d8]",
 } as const;
 

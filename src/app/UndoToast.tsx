@@ -22,7 +22,7 @@ export function UndoToast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 z-[1100] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#2a2925] py-2 pr-2 pl-4 text-[14px] text-[#f6efdc] shadow-float md:bottom-6"
+      className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 z-[1100] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl bg-ink py-2 pr-2 pl-4 text-[14px] text-ivory shadow-float md:bottom-6"
     >
       <span className="min-w-0 truncate">{last.label}</span>
       {!last.undoes && canEdit && (
@@ -36,12 +36,12 @@ export function UndoToast() {
               setBusy(false);
             }
           }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#eac76c] px-2.5 py-1 font-medium text-[#2a2925] hover:brightness-105 disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gold-wash px-2.5 py-1 font-medium text-gold-ink hover:brightness-105 disabled:opacity-60"
         >
           <Undo2 className="size-4" /> Undo
         </button>
       )}
-      <button onClick={dismiss} aria-label="Dismiss" className="shrink-0 rounded p-1 text-[#f6efdc]/70 hover:text-[#f6efdc]">
+      <button onClick={dismiss} aria-label="Dismiss" className="shrink-0 rounded p-1 text-ivory/70 hover:text-ivory">
         <X className="size-4" />
       </button>
     </div>

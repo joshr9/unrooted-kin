@@ -19,15 +19,17 @@
   --color-parchment: #efe8d8;
   --color-line: #e3dccb;
   --color-line-strong: #d3c9b3;
+  /* form field outlines: 3:1 against cards (WCAG non-text contrast) */
+  --color-line-field: #9a8e73;
   --color-ink: #2a2925;
   --color-ink-soft: #57544c;
-  --color-ink-faint: #8a8578;
+  --color-ink-faint: #6b665a;
   --color-forest: #3e5a47;
   --color-forest-deep: #2e4536;
   --color-forest-wash: #e6ede4;
   --color-gold: #c39a43;
   --color-gold-wash: #f5ecd6;
-  --color-rust: #a5563a;
+  --color-rust: #964c31;
   --color-rust-wash: #f6e5dc;
   --color-sky: #4d6a84;
   --color-sky-wash: #e3eaf0;
@@ -36,6 +38,8 @@
 
   --color-card: #ffffff;
   --color-gold-ink: #7a5d1f;
+  /* text on solid accent fills (bg-forest, bg-rust) */
+  --color-on-accent: #ffffff;
   --shadow-soft: 0 1px 2px rgb(42 41 37 / 0.06), 0 4px 16px rgb(42 41 37 / 0.06);
   --shadow-float: 0 2px 6px rgb(42 41 37 / 0.08), 0 12px 32px rgb(42 41 37 / 0.12);
 }
@@ -55,15 +59,17 @@ body,
   --color-parchment: #2c261c;
   --color-line: #3a3226;
   --color-line-strong: #4d4333;
+  --color-line-field: #84765c;
   --color-ink: #efe4cc;
   --color-ink-soft: #c9bc9f;
-  --color-ink-faint: #8f8470;
-  --color-forest: #6f9a7b;
-  --color-forest-deep: #4e7a5c;
+  --color-ink-faint: #a09480;
+  --color-forest: #7ca888;
+  --color-forest-deep: #93bb9e;
   --color-forest-wash: #24312a;
   --color-gold: #d8ae55;
   --color-gold-wash: #3a2f19;
   --color-gold-ink: #e8c97e;
+  --color-on-accent: #17140f;
   --color-rust: #d98a6a;
   --color-rust-wash: #3a231a;
   --color-sky: #8fb0cc;
@@ -309,7 +315,7 @@ h3,
 .atlas-pin--selected .atlas-pin__label {
   background: var(--color-forest-deep);
   border-color: var(--color-forest-deep);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 .atlas-pin--hidden {
   visibility: hidden;
@@ -504,5 +510,5 @@ input[type="range"].timeline-range {
   text-align: center;
   letter-spacing: 0.6em;
   font-size: 14px;
-  color: var(--color-gold);
+  color: var(--color-gold-ink);
 }

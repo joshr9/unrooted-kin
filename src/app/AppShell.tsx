@@ -152,7 +152,7 @@ export function AppShell() {
                 cn(
                   "flex items-center gap-3 rounded-xl py-2.5 font-book text-[18px] whitespace-nowrap transition-colors",
                   collapsed ? "justify-center px-0" : "px-3",
-                  isActive ? "bg-forest text-white shadow-soft" : "text-ink hover:bg-black/[0.04]",
+                  isActive ? "bg-forest text-on-accent shadow-soft" : "text-ink hover:bg-black/[0.04]",
                 )
               }
             >
@@ -377,19 +377,44 @@ function useNavCollapsed() {
 
 const THEME_KEY = "unrooted-kin:theme";
 
-/** Apply the saved theme before first paint (called from main.tsx). */
+const THEME_COLOR = { day: "#f6f2e9", candle: "#17140f" };
+
+function setTheme(candle: boolean) {
+  if (candle) document.documentElement.dataset.theme = "candle";
+  else delete document.documentElement.dataset.theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", candle ? THEME_COLOR.candle : THEME_COLOR.day);
+}
+
+function savedTheme(): string | null {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Apply the theme before first paint (called from main.tsx): the saved choice, else the system's light/dark setting. */
 export function applySavedTheme() {
-  const t = localStorage.getItem(THEME_KEY);
-  if (t === "candle") document.documentElement.dataset.theme = "candle";
+  const t = savedTheme();
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  setTheme(t ? t === "candle" : mq.matches);
+  // Until the user picks a theme themselves, follow the system as it changes.
+  mq.addEventListener("change", (e) => {
+    if (savedTheme()) return;
+    setTheme(e.matches);
+    window.dispatchEvent(new Event("atlas-theme"));
+  });
 }
 
 /** Flip daylight ↔ candlelight (also used by the command palette). */
 export function toggleTheme() {
   const next = document.documentElement.dataset.theme !== "candle";
-  if (next) document.documentElement.dataset.theme = "candle";
-  else delete document.documentElement.dataset.theme;
-  localStorage.setItem(THEME_KEY, next ? "candle" : "day");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#201c16" : "#f6f2e9");
+  setTheme(next);
+  try {
+    localStorage.setItem(THEME_KEY, next ? "candle" : "day");
+  } catch {
+    // Storage blocked: the choice lasts for this visit.
+  }
   window.dispatchEvent(new Event("atlas-theme"));
 }
 

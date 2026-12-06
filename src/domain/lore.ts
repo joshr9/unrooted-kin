@@ -122,27 +122,41 @@ export const tipSide = (p: number): "left" | "right" => (p > 60 ? "right" : "lef
 
 // ── One entry's timeline ─────────────────────────────────────────────────────
 export type LoreBeat = { fact: Fact; session: AxisSession };
+export type LoreMention = AxisSession & { events: string[] };
 export type LoreTimeline = {
   /** Facts with a known session, in campaign order. */
   beats: LoreBeat[];
   /** Facts without a session (or whose session was deleted). */
   undated: Fact[];
-  /** Sessions whose events list the entry but that hold none of its beats. */
-  mentions: AxisSession[];
+  /** Sessions whose events list the entry but that hold none of its beats, with those events' titles. */
+  mentions: LoreMention[];
   /** Beats' and mentions' sessions together, in order. */
   sessions: AxisSession[];
   first: number | null;
   last: number | null;
 };
 
-/** Which sessions' events tag each lore entry: loreId → episode ids. */
-export function mentionIndex(events: readonly Pick<CampaignEvent, "episodeId" | "loreIds">[]): Map<string, Set<string>> {
-  const m = new Map<string, Set<string>>();
-  for (const e of events) for (const id of e.loreIds) m.set(id, (m.get(id) ?? new Set()).add(e.episodeId));
+/** Which sessions' events tag each lore entry: loreId → episode id → those events' titles, in session order. */
+export function mentionIndex(
+  events: readonly Pick<CampaignEvent, "episodeId" | "loreIds" | "title" | "sequence">[],
+): Map<string, Map<string, string[]>> {
+  const m = new Map<string, Map<string, string[]>>();
+  const ordered = [...events].sort((a, b) => a.sequence - b.sequence);
+  for (const e of ordered)
+    for (const id of e.loreIds) {
+      const bySession = m.get(id) ?? new Map<string, string[]>();
+      bySession.set(e.episodeId, [...(bySession.get(e.episodeId) ?? []), e.title]);
+      m.set(id, bySession);
+    }
   return m;
 }
 
-export function loreTimeline(entry: Pick<Lore, "id" | "facts">, axis: Axis, mentions: Map<string, Set<string>>): LoreTimeline {
+/** Tooltip text for a mention: what happened with the entry that session, if any event says. */
+export function mentionTip(m: Pick<LoreMention, "events">): string {
+  return m.events.length ? m.events.join(" · ") : "Comes up in this session.";
+}
+
+export function loreTimeline(entry: Pick<Lore, "id" | "facts">, axis: Axis, mentions: Map<string, Map<string, string[]>>): LoreTimeline {
   const beats: LoreBeat[] = [];
   const undated: Fact[] = [];
   for (const f of entry.facts) {
@@ -152,10 +166,12 @@ export function loreTimeline(entry: Pick<Lore, "id" | "facts">, axis: Axis, ment
   }
   beats.sort((a, b) => a.session.n - b.session.n);
   const beatIds = new Set(beats.map((b) => b.session.id));
-  const ment = [...(mentions.get(entry.id) ?? [])]
-    .filter((id) => !beatIds.has(id))
-    .map((id) => axis.byId.get(id))
-    .filter((s): s is AxisSession => !!s)
+  const ment = [...(mentions.get(entry.id) ?? new Map<string, string[]>())]
+    .filter(([id]) => !beatIds.has(id))
+    .flatMap(([id, events]): LoreMention[] => {
+      const s = axis.byId.get(id);
+      return s ? [{ ...s, events }] : [];
+    })
     .sort((a, b) => a.n - b.n);
   const seen = new Map<string, AxisSession>();
   for (const s of [...beats.map((b) => b.session), ...ment]) seen.set(s.id, s);

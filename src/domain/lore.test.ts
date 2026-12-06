@@ -18,6 +18,7 @@ import {
   loreMembers,
   loreTimeline,
   mentionIndex,
+  mentionTip,
   parseKindFilter,
   parseLorePrefs,
   parseTrail,
@@ -109,6 +110,15 @@ describe("timelines", () => {
     expect(t.mentions.every((m) => !beatSessions.has(m.id))).toBe(true);
     expect(t.first).toBe(t.sessions[0]!.n);
     expect(t.last).toBe(t.sessions[t.sessions.length - 1]!.n);
+  });
+
+  it("carries the tagging events' titles on each mention, in sequence order", () => {
+    const ev = (title: string, sequence: number) => ({ episodeId: axis.sessions[0]!.id, loreIds: ["m"], title, sequence });
+    const e = Lore.parse({ id: "m", origin: "user", kind: "artifact", title: "M" });
+    const t = loreTimeline(e, axis, mentionIndex([ev("Second", 2), ev("First", 1)]));
+    expect(t.mentions[0]!.events).toEqual(["First", "Second"]);
+    expect(mentionTip(t.mentions[0]!)).toBe("First · Second");
+    expect(mentionTip({ events: [] })).toBe("Comes up in this session.");
   });
 
   it("keeps undated facts apart and handles an entry with nothing", () => {

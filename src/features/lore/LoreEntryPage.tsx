@@ -14,6 +14,7 @@ import {
   KIND_EYEBROW,
   axisDomain,
   beatLabel,
+  mentionTip,
   entryMeta,
   lorePrefsKey,
   parseLorePrefs,
@@ -134,8 +135,8 @@ export function LoreEntryPage() {
                 domain={domain}
                 kind="mention"
                 size={9}
-                label={`Session ${s.n}: mentioned, no dated beat`}
-                tip={{ head: `Session ${s.n} · Mentioned`, text: "Comes up in this session; no dated beat recorded yet.", foot: s.title }}
+                label={`Session ${s.n}: mentioned`}
+                tip={{ head: `Session ${s.n} · Mentioned`, text: mentionTip(s), foot: s.title }}
                 onOpen={() => document.getElementById(`sess-${s.id}`)?.focus()}
               />
             ))}

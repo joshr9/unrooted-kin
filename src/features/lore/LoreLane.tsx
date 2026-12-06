@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Link } from "react-router";
 import { AxisTrack, BeatDot } from "@/components/CampaignAxis";
-import { CERTAINTY_LABEL, beatLabel, inDomain, laneMeta, type Axis, type Domain, type LoreMatch } from "@/domain/lore";
+import { CERTAINTY_LABEL, beatLabel, mentionTip, inDomain, laneMeta, type Axis, type Domain, type LoreMatch } from "@/domain/lore";
 import type { CastEntry } from "@/domain/characters";
 import { cn } from "@/lib/utils";
 import { CharacterPortrait } from "../characters/CharacterPortrait";
@@ -99,8 +99,8 @@ export const LoreLane = memo(function LoreLane({
               domain={domain}
               kind="mention"
               size={10}
-              label={`Session ${m.n}: mentioned, no dated beat`}
-              tip={{ head: `Session ${m.n} · Mentioned`, text: "Comes up in this session; no dated beat recorded yet.", foot: m.title }}
+              label={`Session ${m.n}: mentioned`}
+              tip={{ head: `Session ${m.n} · Mentioned`, text: mentionTip(m), foot: m.title }}
               faded={searching && !match.entryHit}
               onOpen={() => onOpen(l.id)}
             />

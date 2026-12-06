@@ -124,7 +124,7 @@ export function LorePage() {
 
   const legendItems = (
     <>
-      {[...LEGEND, ["mention", "Mentioned, no dated beat"] as const].map(([c, label]) => (
+      {[...LEGEND, ["mention", "Mentioned"] as const].map(([c, label]) => (
         <span key={c} className="inline-flex items-center gap-1.5">
           <span className="lore-key size-[9px] rounded-full" data-c={c} aria-hidden />
           {label}

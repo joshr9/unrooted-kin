@@ -59,7 +59,7 @@ begin
   if not found then raise exception 'No character % in this campaign', p_character_id; end if;
 end $$;
 
-revoke all on function public.update_my_character(uuid, text, jsonb) from public;
+revoke all on function public.update_my_character(uuid, text, jsonb) from public, anon;
 grant execute on function public.update_my_character(uuid, text, jsonb) to authenticated;
 
 -- Any member may upload into the campaign's portraits folder (only "insert": they can't

@@ -477,14 +477,16 @@ input[type="range"].timeline-range {
   --tw-ring-color: var(--color-forest);
 }
 
-/* Baskerville and Homemade Apple run larger than the Alegreya and Caveat these sizes were set for:
-   scale them by x-height so every text-[Npx] keeps its weight on the page. */
+/* Sizes were set for Alegreya and Caveat. Baskerville runs larger and Amatic SC (narrow chalkboard
+   capitals) much smaller, so scale both by x-height and every text-[Npx] keeps its weight on the page. */
 .font-book {
   font-size-adjust: ex-height 0.47;
 }
 .font-hand {
-  font-size-adjust: ex-height 0.4;
-  line-height: 1.5;
+  font-size-adjust: ex-height 0.93;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
 }
 
 /* Book touches: a Cinzel Decorative initial and a ✦ ✦ ✦ break. */

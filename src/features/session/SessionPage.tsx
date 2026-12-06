@@ -28,7 +28,7 @@ type View = "tonight" | SheetTab | "party";
 
 /**
  * Players' view of the table. On a phone: a pinned bar with your vitals and a switch between
- * tonight's feed and your sheet's tabs (Actions and Spells first, for a fight; the party sits
+ * tonight's feed and your sheet's tabs (Stats, then Actions and Spells; the party sits
  * under Stats). Views are hidden rather than unmounted, so a half-written memory survives. On a
  * wide screen: the recap and feed on the left, your sheet in a sticky column from the top.
  */
@@ -41,7 +41,7 @@ function CaptureTable() {
   const stage = tableStage(visible, data.episodes, tonight.length);
   const stats = me?.kind === "party" ? (me.sheet?.stats ?? null) : null;
   const sheetTabs = stats ? sheetTabsFor(stats) : [];
-  const order: SheetTab[] = ["actions", "spells", "stats"];
+  const order: SheetTab[] = ["stats", "actions", "spells"];
   const views: [View, string][] = [
     ["tonight", "Tonight"],
     ...order.flatMap((t) => sheetTabs.filter(([x]) => x === t)),

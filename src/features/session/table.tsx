@@ -1,0 +1,193 @@
+// Pieces shared by both views of the table: the players' capture view and the note taker's
+// notes workspace. The top of the page follows the night: the recap leads before anything is
+// written, then folds away to one line so capture takes over.
+import { Check, ChevronRight, MapPin, Plus, ScrollText } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import { Link } from "react-router";
+import { useCampaign, useCampaignQuery } from "@/app/data";
+import { useSession } from "@/app/session";
+import { CharacterAvatar } from "@/components/campaign";
+import { EditorialHeader } from "@/components/editorial";
+import { ThreadStrip } from "@/components/ThreadStrip";
+import { canSeeNote, isTonight, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
+import type { CampaignData, Note } from "@/domain/schema";
+import { isMemory, type TableStage } from "@/domain/sessionNotes";
+import { indexEpisodes } from "@/domain/timeline";
+import { cn } from "@/lib/utils";
+import { PreviouslyOn } from "../journal/JournalPage";
+import { SortNotesBanner } from "./SessionNotesCards";
+
+const REFRESH_MS = 30_000;
+
+/** Other players write from their own phones: pick up their memories while this page is open. */
+export function useTableRefresh() {
+  const q = useCampaignQuery();
+  const refetch = useRef(q.refetch);
+  refetch.current = q.refetch;
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === "visible") void refetch.current();
+    };
+    const t = setInterval(tick, REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+}
+
+/** Where the Kin are: the latest recorded stop that has a place on the map. */
+export function useWhereTheKinAre() {
+  const data = useCampaign();
+  return useMemo(() => {
+    const index = indexEpisodes(data.episodes);
+    const vs = [...data.visits].sort((a, b) => (index.get(b.episodeId)! - index.get(a.episodeId)!) || b.sequence - a.sequence);
+    for (const v of vs) {
+      const l = data.locations.find((x) => x.id === v.locationId);
+      if (l?.position) return l;
+    }
+    return null;
+  }, [data]);
+}
+
+/** Tonight's memories this viewer may see (theirs, private ones included), oldest first. */
+export function useTonightsMemories() {
+  const data = useCampaign();
+  const { viewer } = useSession();
+  return data.notes
+    .filter((n) => isMemory(n) && n.origin === "user" && isTonight(n.createdAt) && canSeeNote(viewer, n))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** Title, where the Kin are, the sort banner, and the recap: open before play, one line after. */
+export function TableTop({ stage }: { stage: TableStage }) {
+  const data = useCampaign();
+  const here = useWhereTheKinAre();
+  const last = [...data.episodes].sort((a, b) => b.order - a.order)[0];
+  return (
+    <>
+      <EditorialHeader
+        title="At the table"
+        action={
+          here && (
+            <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest">
+              <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
+            </Link>
+          )
+        }
+      />
+      <SortNotesBanner className="mt-3" />
+      {stage === "before" ? (
+        <div className="mt-3"><PreviouslyOn compact /></div>
+      ) : (
+        last && (
+          <details className="group mt-3 rounded-xl border border-gold/40 bg-gold-wash/40">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-[13.5px] text-ink-soft [&::-webkit-details-marker]:hidden">
+              <ScrollText className="size-4 shrink-0 text-gold-ink" />
+              <span className="min-w-0 flex-1 truncate">
+                Previously on · <span className="font-book font-semibold text-ink">{last.title}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="px-2 pb-2"><PreviouslyOn compact /></div>
+          </details>
+        )
+      )}
+    </>
+  );
+}
+
+/** The party and the threads with the latest beats: looked up, not read through. */
+export function Reference({ className }: { className?: string }) {
+  const data = useCampaign();
+  const index = useMemo(() => indexEpisodes(data.episodes), [data.episodes]);
+  const party = data.characters.filter((c) => c.kind === "party");
+  const threads = data.lore
+    .filter((l) => l.kind === "thread" && l.facts.length)
+    .map((l) => ({ l, latest: Math.max(...l.facts.map((f) => index.get(f.episodeId ?? "") ?? 0)) }))
+    .sort((a, b) => b.latest - a.latest)
+    .slice(0, 3);
+  return (
+    <div className={cn("space-y-5", className)}>
+      <section>
+        <h2 className="eyebrow mb-2">The party</h2>
+        <div className="flex flex-wrap gap-2">
+          {party.map((c) => (
+            <Link key={c.id} to={`/characters/${c.id}`} className="flex items-center gap-2 rounded-full border border-line bg-card py-1 pr-3 pl-1 hover:border-forest">
+              <CharacterAvatar character={c} size={26} />
+              <span className="font-book text-[15px] font-medium">{c.name.split(" ")[0]}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      {threads.length > 0 && (
+        <section>
+          <h2 className="eyebrow mb-2">Threads in motion</h2>
+          <ul className="space-y-2.5">
+            {threads.map(({ l }) => (
+              <li key={l.id} className="rounded-xl border border-line bg-panel p-3">
+                <Link to={`/lore/${l.id}`} className="font-book text-[16px] font-semibold hover:text-forest">{l.title}</Link>
+                <ThreadStrip beats={l.facts} episodes={data.episodes} compact className="mt-1.5" />
+                <p className="mt-1 line-clamp-2 text-[13px] text-ink-soft">
+                  {[...l.facts].sort((a, b) => (index.get(b.episodeId ?? "") ?? 0) - (index.get(a.episodeId ?? "") ?? 0))[0]?.text}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const names = (data: CampaignData) => ({
+  character: (id: string) => data.characters.find((c) => c.id === id)?.name,
+  place: (id: string) => data.locations.find((l) => l.id === id)?.name,
+});
+
+/** One shared memory as a line for the notes: "- Luna: The pond is east (Fallcrest)". */
+export const memoryLine = (data: CampaignData, n: Note) => memoriesAsText([n], names(data));
+
+/**
+ * Beside the note taker's notes: what the party shares tonight, newest first, each one a tap
+ * away from the notes. A memory already in the notes shows as added.
+ */
+export function MemoryRail({ text, onAdd, className }: { text: string; onAdd: (line: string) => void; className?: string }) {
+  const data = useCampaign();
+  const list = [...tonightsSharedMemories(data.notes)].reverse();
+  return (
+    <section className={className}>
+      <h2 className="eyebrow mb-1">From the party tonight</h2>
+      {list.length === 0 ? (
+        <p className="text-[13px] text-ink-soft">What players jot at the table shows up here. Tap one to add it to your notes.</p>
+      ) : (
+        <ul className="space-y-2">
+          {list.map((n) => {
+            const author = n.authorCharacterId ? data.characters.find((c) => c.id === n.authorCharacterId) : undefined;
+            const added = text.includes(n.body.trim().replace(/\s*\n\s*/g, " "));
+            return (
+              <li key={n.id} className="rounded-xl border border-line bg-card p-3">
+                <div className="flex items-center gap-2 text-[12.5px] text-ink-faint">
+                  {author && <CharacterAvatar character={author} size={20} />}
+                  <span className="font-semibold text-ink-soft">{author?.name.split(" ")[0] ?? n.authorName ?? "A player"}</span>
+                  <span>· {time(n.createdAt)}</span>
+                </div>
+                <p className="mt-1 font-hand text-[19px] leading-snug">{n.body}</p>
+                <button
+                  type="button"
+                  disabled={added}
+                  onClick={() => onAdd(memoryLine(data, n))}
+                  className={cn("mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-medium", added ? "text-ink-faint" : "text-forest hover:underline")}
+                >
+                  {added ? <><Check className="size-3.5" /> In your notes</> : <><Plus className="size-3.5" /> Add to my notes</>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

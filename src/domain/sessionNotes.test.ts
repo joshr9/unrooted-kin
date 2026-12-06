@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "@/data/seed";
 import { parseNotes } from "./parseNotes";
-import { notesToSort, openNotes, stripTags, tagAtCaret, unfinishedParagraphs, wordCount } from "./sessionNotes";
+import { notesToSort, openNotes, stripTags, tableStage, tagAtCaret, unfinishedParagraphs, wordCount } from "./sessionNotes";
 
 const now = new Date("2026-12-05T03:00:00Z");
 const notes = (id: string, over: Partial<{ status: "writing" | "done"; updatedAt: string; createdAt: string; body: string; kind: "memory" | "session" }> = {}) => ({
@@ -47,6 +47,24 @@ describe("session notes", () => {
 
   it("counts words", () => {
     expect(wordCount("Luna's 24 Survival check — fine.")).toBe(5);
+  });
+});
+
+describe("the table's stage", () => {
+  it("leads with the recap until something is written tonight", () => {
+    expect(tableStage([], [], 0, now)).toBe("before");
+    expect(tableStage([], [], 2, now)).toBe("during");
+  });
+
+  it("is during while notes are being written, after once they're finished", () => {
+    expect(tableStage([notes("writing")], [], 0, now)).toBe("during");
+    expect(tableStage([notes("done", { status: "done" })], [], 3, now)).toBe("after");
+  });
+
+  it("starts fresh next week, and once tonight's notes are sorted", () => {
+    const lastWeek = notes("old", { status: "done", createdAt: "2026-11-28T02:00:00Z", updatedAt: "2026-11-28T05:00:00Z" });
+    expect(tableStage([lastWeek], [], 0, now)).toBe("before");
+    expect(tableStage([notes("done", { status: "done" })], [{ fromNotesId: "done" }], 0, now)).toBe("before");
   });
 });
 

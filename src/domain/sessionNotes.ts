@@ -40,6 +40,33 @@ export function openNotes<N extends NoteLike>(notes: N[], episodes: Pick<Episode
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/** How far into the night the table is; the session screen leads with what each stage needs. */
+export type TableStage = "before" | "during" | "after";
+
+/** Notes finished within this many hours still count as tonight's (the table's "after" stage). */
+export const AFTER_HOURS = 12;
+
+/**
+ * Before: nothing written tonight, so the recap leads. During: someone is taking notes or the
+ * party has jotted memories. After: tonight's notes are finished and waiting to be sorted.
+ * Notes left unsorted from an earlier night don't count, so next week starts fresh.
+ */
+export function tableStage<N extends NoteLike>(
+  notes: N[],
+  episodes: Pick<Episode, "fromNotesId">[],
+  tonightMemories: number,
+  now = new Date(),
+): TableStage {
+  if (openNotes(notes, episodes, now).length) return "during";
+  if (finishedTonight(notes, episodes, now).length) return "after";
+  return tonightMemories > 0 ? "during" : "before";
+}
+
+/** Notes finished tonight and not sorted yet, oldest first. */
+export function finishedTonight<N extends NoteLike>(notes: N[], episodes: Pick<Episode, "fromNotesId">[], now = new Date()) {
+  return notesToSort(notes, episodes, now).filter((n) => now.getTime() - Date.parse(lastWritten(n)) <= AFTER_HOURS * 3_600_000);
+}
+
 export const wordCount = (text: string) => (text.match(/[\p{L}\p{N}'’-]+/gu) ?? []).length;
 
 /** "@Grace" → "Grace": the @ only tells the atlas it's a name; the kept text reads normally. */

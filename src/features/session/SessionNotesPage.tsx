@@ -12,9 +12,10 @@ import { EmptyState } from "@/components/ui/states";
 import { canSeeNote, isOwnNote } from "@/domain/access";
 import { parseNotes, type EntityKind } from "@/domain/parseNotes";
 import { Note as NoteSchema, type CampaignData, type Note } from "@/domain/schema";
-import { isFinished, isSessionNotes, lastWritten, openNotes, sortedNoteIds, stripTags, tagAtCaret, wordCount } from "@/domain/sessionNotes";
+import { finishedTonight, isFinished, isSessionNotes, lastWritten, openNotes, sortedNoteIds, stripTags, tableStage, tagAtCaret, wordCount } from "@/domain/sessionNotes";
 import { cn, uniqueId } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
+import { MemoryRail, TableTop, useTonightsMemories } from "./table";
 
 const AUTHOR_KEY = "unrooted-kin:author";
 const SAVE_AFTER_MS = 1500;
@@ -39,6 +40,19 @@ export function SessionNotesPage() {
   return <NotesEditor key={notesId ?? "mine"} initial={note ?? null} />;
 }
 
+/**
+ * The note taker's table: her notes are the page. Tonight's open notes, else tonight's finished
+ * ones (ready to sort), else a fresh page that becomes a record on the first save.
+ */
+export function NoteTakerTable() {
+  const data = useCampaign();
+  const { viewer } = useSession();
+  const own = (n: Note) => isOwnNote(viewer, n);
+  const mine = openNotes(data.notes, data.episodes).find(own) ?? finishedTonight(data.notes, data.episodes).filter(own).at(-1) ?? null;
+  // A fixed key: the first save creates the record, and that mustn't remount the editor.
+  return <NotesEditor key="table" initial={mine} atTable />;
+}
+
 // ── Saving: this device first, then the campaign ───────────────────────────
 type Backup = { body: string; at: string };
 const backupKey = (campaignId: string | null, id: string) => `unrooted-kin:session-notes:${campaignId}:${id}`;
@@ -53,7 +67,7 @@ function readBackup(key: string): Backup | null {
 
 type SaveState = { state: "saved" | "saving" | "pending" | "offline"; at: string | null };
 
-function NotesEditor({ initial }: { initial: Note | null }) {
+function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boolean }) {
   const data = useCampaign();
   const { user, characterId, campaignId, mode } = useSession();
   const m = useCampaignMutations();
@@ -179,6 +193,11 @@ function NotesEditor({ initial }: { initial: Note | null }) {
   const sorted = sortedNoteIds(data.episodes).has(id);
   const done = status === "done";
 
+  const { viewer } = useSession();
+  const tonight = useTonightsMemories();
+  const stage = tableStage(data.notes.filter((n) => canSeeNote(viewer, n)), data.episodes, tonight.length);
+  const add = (line: string) => setText((t) => `${t.trimEnd()}${t.trim() ? "\n\n" : ""}${line}\n\n`);
+
   async function finish() {
     setStatus("done");
     latest.current.status = "done";
@@ -186,11 +205,17 @@ function NotesEditor({ initial }: { initial: Note | null }) {
   }
 
   return (
-    <PageFrame>
-      <Link to="/session" className="inline-flex items-center gap-1 text-[13px] text-ink-faint hover:text-forest"><ArrowLeft className="size-3.5" /> At the table</Link>
-      <div className="mt-2">
-        <EditorialHeader title={done ? "Tonight's notes" : "Session notes"} />
-      </div>
+    <PageFrame wide={!done}>
+      {atTable ? (
+        <TableTop stage={stage} />
+      ) : (
+        <>
+          <Link to="/session" className="inline-flex items-center gap-1 text-[13px] text-ink-faint hover:text-forest"><ArrowLeft className="size-3.5" /> At the table</Link>
+          <div className="mt-2">
+            <EditorialHeader title={done ? "Tonight's notes" : "Session notes"} />
+          </div>
+        </>
+      )}
 
       <div className="sticky top-0 z-10 -mx-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-ivory/95 px-1 py-2 backdrop-blur">
         <SaveBadge save={save} demo={mode === "demo"} />
@@ -225,12 +250,19 @@ function NotesEditor({ initial }: { initial: Note | null }) {
           <NotesProse text={text} />
         </div>
       ) : (
-        <>
-          <p className="mt-3 text-[13px] text-ink-soft">
-            Write the way you always do; a blank line starts a new beat. Type <kbd className="rounded border border-line px-1 font-mono text-[12px]">@</kbd> to pick a person or place, or to mark a new name. Saved as you type.
-          </p>
-          <TaggingEditor value={text} onChange={setText} data={data} />
-        </>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0">
+            <details className="mt-3 rounded-xl border border-line bg-panel lg:hidden">
+              <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">From the party tonight ({tonight.filter((n) => !n.private).length})</summary>
+              <MemoryRail text={text} onAdd={add} className="px-4 pb-4" />
+            </details>
+            <p className="mt-3 text-[13px] text-ink-soft">
+              Write the way you always do; a blank line starts a new beat. Type <kbd className="rounded border border-line px-1 font-mono text-[12px]">@</kbd> to pick a person or place, or to mark a new name. Saved as you type.
+            </p>
+            <TaggingEditor value={text} onChange={setText} data={data} />
+          </div>
+          <MemoryRail text={text} onAdd={add} className="mt-3 hidden lg:block" />
+        </div>
       )}
     </PageFrame>
   );

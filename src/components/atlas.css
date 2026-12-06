@@ -237,3 +237,11 @@
 [data-guide] .axis-guide {
   display: block;
 }
+
+/* Phones: filter pills in one row you swipe sideways, without a visible scrollbar. */
+.pill-row {
+  scrollbar-width: none;
+}
+.pill-row::-webkit-scrollbar {
+  display: none;
+}

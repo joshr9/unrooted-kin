@@ -38,6 +38,23 @@ export function EditorialHeader({
 export type Pill<K extends string> = { key: K; label: string; count?: number };
 
 /** Filter pills with counts; the selected one is filled ink with light text. */
+/**
+ * Wraps the pills (and anything that belongs with them): one row swiped sideways on phones,
+ * part of the surrounding wrapping toolbar from `sm` up. `bleed` is the page's side padding,
+ * so the row runs to the screen edges.
+ */
+export function PillRow({ children, bleed }: { children: ReactNode; bleed: number }) {
+  return (
+    <div
+      className="pill-row flex w-[calc(100%+var(--bleed)*2)] items-center gap-1.5 overflow-x-auto px-[var(--bleed)] max-sm:mx-[calc(var(--bleed)*-1)] sm:contents"
+      style={{ ["--bleed" as string]: `${bleed}px` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+
 export function FilterPills<K extends string>({
   items,
   value,
@@ -57,7 +74,7 @@ export function FilterPills<K extends string>({
           type="button"
           aria-pressed={value === p.key}
           onClick={() => onChange(p.key)}
-          className="fp-pill h-[34px] rounded-[17px] px-3.5 font-sans text-[14px]"
+          className="fp-pill h-[34px] shrink-0 rounded-[17px] px-3.5 font-sans text-[14px] whitespace-nowrap"
         >
           {p.label}
           {p.count != null && <span className="fp-count ml-[5px] text-[12px]">{p.count}</span>}

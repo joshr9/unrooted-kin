@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mail, Plus } from "lucide-react";
 import { useNavigate, useLocation } from "react-router";
 import { CharacterAvatar } from "@/components/campaign";
-import { joinCodeFromPath, kinChoices, PENDING_JOIN_KEY, signInReturnUrl } from "@/domain/join";
+import { joinCodeFromInput, joinCodeFromPath, kinChoices, PENDING_JOIN_KEY, signInReturnUrl } from "@/domain/join";
 import { cn } from "@/lib/utils";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useCampaignQuery } from "@/app/data";
@@ -182,9 +182,12 @@ function CampaignPicker() {
         ))}
         {list.data?.length === 0 && (
           <li className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink-soft">
-            <strong className="text-ink">Playing in this campaign?</strong> Open the join link your DM shared and claim your character. Or ask the DM
-            to add <strong>{user?.email}</strong> under Settings → Party members, then{" "}
-            <button type="button" className="font-medium text-forest hover:underline" onClick={() => list.refetch()}>check again</button>.
+            <strong className="text-ink">Playing in a campaign?</strong> Paste the join link your DM shared, then claim your character.
+            <PasteJoinLink />
+            <p className="mt-3 text-[12.5px] text-ink-faint">
+              No link? Ask the DM to add <strong className="text-ink-soft">{user?.email}</strong> under Settings → Party members, then{" "}
+              <button type="button" className="font-medium text-forest hover:underline" onClick={() => list.refetch()}>check again</button>.
+            </p>
           </li>
         )}
       </ul>
@@ -209,6 +212,37 @@ function CampaignPicker() {
       </form>
       )}
     </Frame>
+  );
+}
+
+/** For a player who signed in without the join link: paste it here instead of hunting for it again. */
+function PasteJoinLink() {
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const code = joinCodeFromInput(text);
+    if (!code) return setError("That doesn't look like a join link. It ends in /join/ and a long code.");
+    navigate(`/join/${code}`);
+  }
+  return (
+    <form onSubmit={submit} className="mt-3">
+      <div className="flex gap-2">
+        <Input
+          aria-label="Join link"
+          placeholder="https://unrootedkin.com/join/…"
+          value={text}
+          onChange={(e) => { setText(e.target.value); setError(null); }}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className="min-w-0 flex-1"
+        />
+        <Button type="submit" variant="primary" disabled={!text.trim()}>Join</Button>
+      </div>
+      {error && <p role="alert" className="mt-2 text-[12.5px] text-rust">{error}</p>}
+    </form>
   );
 }
 

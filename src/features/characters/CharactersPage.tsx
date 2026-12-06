@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useSession } from "@/app/session";
 import { useReturnPosition, useStoredPrefs } from "@/app/useReturnPosition";
-import { EditorialHeader, FilterPills } from "@/components/editorial";
+import { EditorialHeader, FilterPills, PillRow } from "@/components/editorial";
 import {
   characterPrefsKey,
   indexView,
@@ -87,14 +87,16 @@ export function CharactersPage() {
         />
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5 border-b border-line pb-[18px] font-sans">
-          <FilterPills
-            items={PILLS.map(([k, label]) => ({ key: k, label, count: k === "all" ? counts.all : counts[k] }))}
-            value={tier}
-            onChange={(k) => setParam("tier", k)}
-            label="Who to show"
-          />
+          <PillRow bleed={18}>
+            <FilterPills
+              items={PILLS.map(([k, label]) => ({ key: k, label, count: k === "all" ? counts.all : counts[k] }))}
+              value={tier}
+              onChange={(k) => setParam("tier", k)}
+              label="Who to show"
+            />
+          </PillRow>
           <span className="hidden flex-1 sm:block" />
-          <label className="relative order-last w-full sm:order-none sm:w-[240px]">
+          <label className="relative min-w-0 flex-1 sm:w-[240px] sm:flex-none">
             <Search className="pointer-events-none absolute top-[9px] left-3 size-[15px] text-ink-faint" aria-hidden />
             <input
               type="search"

@@ -1,12 +1,13 @@
 // `/lore`: the B+ Chronicle board. Every lore entry is a lane on one shared timeline, session
 // 1 → N. Spec: docs/lore-redesign/lore-redesign/README.md. Logic lives in src/domain/lore.ts.
-import { Plus, Search } from "lucide-react";
+import { Info, Plus, Search } from "lucide-react";
+import { Popover } from "radix-ui";
 import { useCallback, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useSession } from "@/app/session";
 import { useReturnPosition, useStoredPrefs } from "@/app/useReturnPosition";
 import { AxisChapters } from "@/components/CampaignAxis";
-import { EditorialHeader, FilterPills, MyCharacterLens, type Pill } from "@/components/editorial";
+import { EditorialHeader, FilterPills, MyCharacterLens, PillRow, type Pill } from "@/components/editorial";
 import { shortName } from "@/domain/characters";
 import {
   LORE_GROUPS,
@@ -121,6 +122,17 @@ export function LorePage() {
     lens: lensOn && me ? { name: shortName(me.name), count: lanes.filter((l) => l.mine).length } : null,
   });
 
+  const legendItems = (
+    <>
+      {[...LEGEND, ["mention", "Mentioned, no dated beat"] as const].map(([c, label]) => (
+        <span key={c} className="inline-flex items-center gap-1.5">
+          <span className="lore-key size-[9px] rounded-full" data-c={c} aria-hidden />
+          {label}
+        </span>
+      ))}
+    </>
+  );
+
   return (
     <div ref={scroller} className="lore h-full overflow-x-hidden overflow-y-auto">
       <div className="mx-auto max-w-[1440px] px-[14px] pt-4 pb-14 sm:px-10 sm:pt-6 sm:pb-20">
@@ -137,11 +149,13 @@ export function LorePage() {
         />
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5 font-sans">
-          <FilterPills items={pills} value={kind} onChange={(k) => setParam("kind", k)} label="Kind of lore" />
-          {me && <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden />}
-          <MyCharacterLens character={me} on={lensOn} onToggle={() => setPrefs({ lens: !prefs.lens })} />
+          <PillRow bleed={14}>
+            <FilterPills items={pills} value={kind} onChange={(k) => setParam("kind", k)} label="Kind of lore" />
+            {me && <span className="mx-1.5 hidden h-5 w-px bg-line sm:block" aria-hidden />}
+            <MyCharacterLens character={me} on={lensOn} onToggle={() => setPrefs({ lens: !prefs.lens })} />
+          </PillRow>
           <span className="hidden flex-1 sm:block" />
-          <label className="relative order-last w-full sm:order-none sm:w-[240px]">
+          <label className="relative min-w-0 flex-1 sm:w-[240px] sm:flex-none">
             <Search className="pointer-events-none absolute top-[9px] left-3 size-[15px] text-ink-faint" aria-hidden />
             <input
               type="search"
@@ -161,20 +175,25 @@ export function LorePage() {
             <option value="latest">Latest activity</option>
             <option value="campaign">Campaign order</option>
           </select>
+          <Popover.Root>
+            <Popover.Trigger className="inline-flex h-[34px] items-center gap-1 rounded-lg px-1.5 text-[14px] text-ink-soft hover:text-ink sm:hidden">
+              <Info className="size-4" aria-hidden /> Key
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content align="end" sideOffset={6} className="z-[900] w-[260px] rounded-xl border border-line bg-panel p-3 font-sans text-[13px] text-ink-soft shadow-float">
+                <div className="flex flex-col gap-1.5">{legendItems}</div>
+                <p className="mt-2.5 border-t border-line pt-2 text-ink-faint">Nightmares and guesses are never treated as facts.</p>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
         </div>
 
-        <p className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[13px] text-ink-soft">
-          {LEGEND.map(([c, label]) => (
-            <span key={c} className="inline-flex items-center gap-1.5">
-              <span className="lore-key size-[9px] rounded-full" data-c={c} aria-hidden />
-              {label}
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5">
-            <span className="lore-key size-[9px] rounded-full" data-c="mention" aria-hidden />
-            Mentioned, no dated beat
+        {/* The key sits inline from `sm` up; on phones it's behind the Key button above. */}
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[13px] text-ink-soft empty:hidden max-sm:mt-2 sm:mt-3.5">
+          <span className="hidden sm:contents">
+            {legendItems}
+            <span className="text-ink-faint">· nightmares and guesses are never treated as facts</span>
           </span>
-          <span className="text-ink-faint">· nightmares and guesses are never treated as facts</span>
           <span role="status" aria-live="polite" className={cn("lore-status font-medium sm:ml-auto", status && `lore-status-${status.tone}`)}>
             {status?.text}
           </span>

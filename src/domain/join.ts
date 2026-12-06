@@ -8,6 +8,14 @@ export function joinCodeFromPath(pathname: string): string | null {
   return m ? m[1]! : null;
 }
 
+/** A join code from whatever a player pastes: the whole link, a link without https, or the bare code. */
+export function joinCodeFromInput(text: string): string | null {
+  const t = text.trim();
+  if (/^[A-Za-z0-9]{16,64}$/.test(t)) return t;
+  const m = /\/join\/([A-Za-z0-9]{16,64})\/?(?:[?#].*)?$/.exec(t);
+  return m ? m[1]! : null;
+}
+
 export const joinUrl = (origin: string, code: string) => `${origin.replace(/\/$/, "")}/join/${code}`;
 
 /** Where the magic link should bring someone back: to the join page if they're joining. */

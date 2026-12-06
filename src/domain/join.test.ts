@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinCodeFromPath, joinUrl, kinChoices, signInReturnUrl } from "./join";
+import { joinCodeFromInput, joinCodeFromPath, joinUrl, kinChoices, signInReturnUrl } from "./join";
 
 describe("join links", () => {
   it("reads the code from /join/<code> and nothing else", () => {
@@ -8,6 +8,16 @@ describe("join links", () => {
     expect(joinCodeFromPath("/join/short")).toBeNull();
     expect(joinCodeFromPath("/join/../../etc")).toBeNull();
     expect(joinCodeFromPath("/journal/ep-01")).toBeNull();
+  });
+
+  it("takes a pasted link or bare code", () => {
+    const code = "a1b2c3d4e5f6a7b8c9d0e1f2";
+    expect(joinCodeFromInput(`https://unrootedkin.com/join/${code}`)).toBe(code);
+    expect(joinCodeFromInput(`  unrootedkin.com/join/${code}/ `)).toBe(code);
+    expect(joinCodeFromInput(`https://www.unrootedkin.com/join/${code}?utm=x`)).toBe(code);
+    expect(joinCodeFromInput(code)).toBe(code);
+    expect(joinCodeFromInput("https://unrootedkin.com/")).toBeNull();
+    expect(joinCodeFromInput("hello")).toBeNull();
   });
 
   it("sends a joining player's magic link back to the join page", () => {

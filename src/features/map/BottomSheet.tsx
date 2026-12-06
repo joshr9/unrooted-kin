@@ -15,14 +15,14 @@ export function BottomSheet({ open, onClose, children }: { open: boolean; onClos
   }, [open]);
 
   if (!open) return null;
-  const base = expanded ? "min(82dvh, 100dvh - 120px)" : "112px";
+  const base = expanded ? "min(82dvh, 100dvh - 120px)" : "calc(112px + env(safe-area-inset-bottom))";
   return (
     <div
       role="dialog"
       aria-modal="false"
       aria-label="Location details"
       className={cn(
-        "fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-[700] flex flex-col overflow-hidden rounded-t-2xl border-t border-line bg-panel shadow-float",
+        "fixed inset-x-0 bottom-0 pb-[env(safe-area-inset-bottom)] z-[700] flex flex-col overflow-hidden rounded-t-2xl border-t border-line bg-panel shadow-float",
         drag === null && "transition-[height] duration-200 ease-out",
       )}
       style={{

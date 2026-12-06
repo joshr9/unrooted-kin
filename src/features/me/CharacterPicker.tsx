@@ -16,6 +16,8 @@ export function useMembers() {
     queryKey: ["members", campaignId],
     queryFn: () => supabaseRepo!.listMembers(campaignId!),
     enabled: !!supabaseRepo && !!campaignId,
+    // Players join from their own devices: show newcomers when the DM comes back to the tab.
+    refetchOnWindowFocus: true,
   });
 }
 

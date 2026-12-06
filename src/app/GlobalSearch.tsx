@@ -60,11 +60,11 @@ export function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex h-9 w-full max-w-[300px] min-w-0 items-center gap-2 rounded-lg border border-line bg-card px-2.5 text-left text-sm text-ink-faint hover:border-line-strong"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-black/5 md:h-9 md:w-full md:max-w-[300px] md:min-w-0 md:shrink md:justify-start md:gap-2 md:border md:border-line md:bg-card md:px-2.5 md:text-left md:text-sm md:text-ink-faint md:hover:border-line-strong md:hover:bg-card"
         aria-label="Search or run a command"
       >
-        <Search className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">Search the atlas…</span>
+        <Search className="size-5 shrink-0 md:size-4" />
+        <span className="hidden min-w-0 flex-1 truncate md:block">Search the atlas…</span>
         <kbd className="hidden shrink-0 rounded border border-line px-1.5 font-sans text-[11px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <D.Root open={open} onOpenChange={setOpen}>

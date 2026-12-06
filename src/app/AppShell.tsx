@@ -36,7 +36,36 @@ export function AppShell() {
       {/* Padded by the safe areas: with viewport-fit=cover the page runs under the status bar and
           camera (on a closed Duo the whole header sat behind Safari's blurred top edge). */}
       <header className="parchment box-content flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel pt-[env(safe-area-inset-top)] pr-[max(12px,env(safe-area-inset-right))] pl-[max(12px,env(safe-area-inset-left))] sm:h-16 sm:pr-[max(20px,env(safe-area-inset-right))] sm:pl-[max(20px,env(safe-area-inset-left))]">
-        <NavLink to="/" className="flex items-center gap-2.5">
+        {/* Phones: the four sections live here, so the bottom stays free for content and Safari's own bar. */}
+        <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 md:hidden">
+          {NAV.map((n) => (
+            <NavLink
+              key={n.to}
+              to={keepSearch(n.to)}
+              end={n.end}
+              aria-label={n.label}
+              className={({ isActive }) =>
+                cn(
+                  "flex h-9 shrink-0 items-center gap-1.5 rounded-full text-[14px] whitespace-nowrap transition-colors",
+                  isActive ? "bg-forest-wash px-3 text-forest-deep" : "w-9 justify-center text-ink-soft hover:bg-black/[0.04]",
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {/* The compass is the Map tab: the brand mark already means "home, the map". */}
+                  {n.end ? (
+                    <img src="/compass.svg" alt="" className="size-[22px] shrink-0" />
+                  ) : (
+                    <n.icon className="size-[19px] shrink-0" strokeWidth={1.7} aria-hidden />
+                  )}
+                  {isActive && <span aria-hidden>{n.label}</span>}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+        <NavLink to="/" className="hidden items-center gap-2.5 md:flex">
           <img src="/compass.svg" alt="" className="size-7" />
           <span className="hidden font-wordmark text-[21px] font-bold tracking-wide sm:inline">Unrooted Kin</span>
         </NavLink>
@@ -57,16 +86,15 @@ export function AppShell() {
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           <GlobalSearch />
           <SaveIndicator />
-          <ThemeToggle />
-          <NavLink to="/settings" aria-label="Settings" className="rounded-lg p-1.5 text-ink-soft hover:bg-black/5 md:hidden">
-            <Settings className="size-5" />
-          </NavLink>
+          <span className="hidden md:contents">
+            <ThemeToggle />
+          </span>
           {mode === "demo" && (
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/50 bg-gold-wash px-2 py-1 text-[12px] font-medium text-gold-ink sm:px-2.5"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/50 bg-gold-wash p-1.5 sm:px-2.5 sm:py-1 text-[12px] font-medium text-gold-ink"
               title="Edits are saved in this browser only. Nothing is shared with the party until Supabase is configured."
             >
-              <HardDrive className="size-3.5" /> <span className="sm:hidden">Demo</span><span className="hidden sm:inline">Demo · this browser only</span>
+              <HardDrive className="size-3.5" /> <span className="hidden sm:inline">Demo · this browser only</span>
             </span>
           )}
           <UserMenu />
@@ -152,30 +180,12 @@ export function AppShell() {
           </div>
         </nav>
 
-        <main className="min-h-0 min-w-0 flex-1 pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
+        <main className="min-h-0 min-w-0 flex-1">
           <Outlet />
         </main>
         <UndoToast />
       </div>
 
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-[650] flex border-t border-line bg-panel/97 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-      >
-        {NAV.map((n) => (
-          <NavLink
-            key={n.to}
-            to={keepSearch(n.to)}
-            end={n.to === "/"}
-            className={({ isActive }) =>
-              cn("flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px]", isActive ? "text-forest-deep" : "text-ink-faint")
-            }
-          >
-            <n.icon className="size-5" strokeWidth={1.7} />
-            {n.label}
-          </NavLink>
-        ))}
-      </nav>
     </div>
   );
 }
@@ -215,6 +225,7 @@ function UserMenu() {
   const data = useCampaign();
   const me = useMyCharacterInShell(data);
   const label = me?.name ?? user?.email ?? "You";
+  const candle = useCandle();
   return (
     <Popover.Root>
       <Popover.Trigger
@@ -248,6 +259,21 @@ function UserMenu() {
             )}
           </div>
           <div className="my-1 h-px bg-line" />
+          {/* Phones: the top bar holds the section tabs, so these move in here. */}
+          <div className="md:hidden">
+            <Popover.Close asChild>
+              <button type="button" onClick={toggleTheme} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]">
+                {candle ? <Sun className="size-4" /> : <Flame className="size-4" />} {candle ? "Daylight theme" : "Candlelight theme"}
+              </button>
+            </Popover.Close>
+            {SECONDARY.filter((n) => n.to !== "/me").map((n) => (
+              <Popover.Close asChild key={n.to}>
+                <NavLink to={n.to} className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
+                  <n.icon className="size-4" /> {n.label}
+                </NavLink>
+              </Popover.Close>
+            ))}
+          </div>
           <Popover.Close asChild>
             <NavLink to="/me" className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
               <UserRound className="size-4" /> {me ? `My character · ${me.name.split(" ")[0]}` : "Pick my character"}
@@ -352,13 +378,18 @@ export function toggleTheme() {
   window.dispatchEvent(new Event("atlas-theme"));
 }
 
-function ThemeToggle() {
+function useCandle() {
   const [candle, setCandle] = useState(() => document.documentElement.dataset.theme === "candle");
   useEffect(() => {
     const sync = () => setCandle(document.documentElement.dataset.theme === "candle");
     window.addEventListener("atlas-theme", sync);
     return () => window.removeEventListener("atlas-theme", sync);
   }, []);
+  return candle;
+}
+
+function ThemeToggle() {
+  const candle = useCandle();
   const toggle = toggleTheme;
   return (
     <button

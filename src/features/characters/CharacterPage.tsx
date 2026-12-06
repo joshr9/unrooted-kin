@@ -174,7 +174,17 @@ export function CharacterPage() {
         <div className="mt-14 grid grid-cols-1 items-start gap-14 lg:mt-[72px] lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-[72px]">
           <div>
             {isKin && <OwnWords name={name} text={c.ownWords} editable={canEditSheet} onSave={(ownWords) => save({ ownWords }, "Saving…")} />}
-            <h2 className="mb-1.5 font-serif text-[26px] font-semibold">What we know, over time</h2>
+            <h2 className="mb-3 font-serif text-[26px] font-semibold">Memories</h2>
+            {notes.length > 0 && (
+              <ul className="mb-4 space-y-2">
+                {notes.map((n) => <MemoryCard key={n.id} note={n} hide={["character"]} />)}
+              </ul>
+            )}
+            <button type="button" onClick={() => setMemory(true)} className="rounded-md text-left font-hand text-[28px] leading-tight text-ink-faint hover:text-forest">
+              What do you remember about {name}?
+            </button>
+
+            <h2 className="mt-14 mb-1.5 font-serif text-[26px] font-semibold">What we know, over time</h2>
             {facts.length === 0 ? (
               <p className="mt-3 font-book text-[18px] text-ink-faint italic">Nothing dated yet. Their encounters are below.</p>
             ) : (
@@ -207,15 +217,6 @@ export function CharacterPage() {
               </>
             )}
 
-            <h2 className="mt-14 mb-3 font-serif text-[26px] font-semibold">Memories</h2>
-            {notes.length > 0 && (
-              <ul className="mb-4 space-y-2">
-                {notes.map((n) => <MemoryCard key={n.id} note={n} hide={["character"]} />)}
-              </ul>
-            )}
-            <button type="button" onClick={() => setMemory(true)} className="rounded-md text-left font-hand text-[28px] leading-tight text-ink-faint hover:text-forest">
-              What do you remember about {name}?
-            </button>
           </div>
 
           <aside className="flex flex-col gap-10">

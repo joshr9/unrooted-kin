@@ -152,7 +152,7 @@ export function MePage() {
         </div>
       )}
 
-      <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-2 lg:items-start">
         <div className={cn("min-w-0 space-y-8", me && phone(shownView === "memories"))}>
           <section className="rounded-2xl border border-line bg-panel p-5">
             <h2 className="font-serif text-[22px] font-semibold">Quick note</h2>

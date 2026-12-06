@@ -250,7 +250,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
           <NotesProse text={text} />
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
           <div className="min-w-0">
             <details className="mt-3 rounded-xl border border-line bg-panel lg:hidden">
               <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">From the party tonight ({tonight.filter((n) => !n.private).length})</summary>
@@ -261,7 +261,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
             </p>
             <TaggingEditor value={text} onChange={setText} data={data} />
           </div>
-          <div className="mt-3 hidden space-y-6 lg:block">
+          <div className="mt-3 hidden space-y-6 lg:sticky lg:top-16 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
             <MemoryRail text={text} onAdd={add} />
             <MySheet />
           </div>

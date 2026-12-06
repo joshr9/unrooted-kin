@@ -14,7 +14,7 @@ import type { CampaignData, Note } from "@/domain/schema";
 import { isMemory, type TableStage } from "@/domain/sessionNotes";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
-import { StatBlock } from "../characters/SheetSection";
+import { SheetTabs } from "../characters/SheetSection";
 import { PreviouslyOn } from "../journal/JournalPage";
 import { useMyCharacter } from "../memories/memories";
 import { SortNotesBanner } from "./SessionNotesCards";
@@ -113,7 +113,7 @@ export function MySheet({ className }: { className?: string }) {
       <h2 className="eyebrow mb-2">Your sheet</h2>
       {sheet?.stats ? (
         <>
-          <StatBlock stats={sheet.stats} compact />
+          <SheetTabs stats={sheet.stats} compact />
           <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-forest hover:underline">
             Open in D&amp;D Beyond <ExternalLink className="size-3.5" aria-hidden />
           </a>

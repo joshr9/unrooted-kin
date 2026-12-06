@@ -207,6 +207,24 @@ export type Goal = z.infer<typeof Goal>;
 
 const Score = z.number().int().min(0).max(40);
 
+/** One spell as the table needs it: when, how far, and what it asks of the target. */
+export const SheetSpell = z.object({
+  name: z.string().max(80),
+  level: z.number().int().min(0).max(9),
+  /** "class": prepared; "always": always prepared (oath, domain); otherwise where it comes from. */
+  source: z.enum(["class", "always", "item", "feat", "race", "background"]),
+  time: z.string().max(30),
+  range: z.string().max(40),
+  duration: z.string().max(40),
+  concentration: z.boolean(),
+  ritual: z.boolean(),
+  /** "attack", "Wis save", or "". */
+  roll: z.string().max(20),
+  /** Free casts without a slot, e.g. 1 per Long Rest. */
+  free: z.object({ uses: z.number().int().min(1).max(99), reset: z.string().max(20) }).nullable(),
+});
+export type SheetSpell = z.infer<typeof SheetSpell>;
+
 /** The summary of a D&D Beyond character the atlas keeps (see ddbSheet.ts). Null stats are "see the sheet". */
 export const SheetStats = z.object({
   name: z.string().max(200),
@@ -233,6 +251,19 @@ export const SheetStats = z.object({
   spellSlots: z.array(z.number().int().min(0).max(9)).max(9).default([]),
   /** Class and subclass features up to the character's level, bookkeeping entries left out. */
   features: z.array(z.object({ name: z.string().max(80), level: z.number().int().min(0).max(30) })).max(40).default([]),
+  /** Attacks with the Attack action (Extra Attack makes it 2). */
+  attacksPerAction: z.number().int().min(1).max(5).default(1),
+  /** Equipped weapons: "+10", "1d4+7 piercing", "5 ft. · thrown 20/60". */
+  attacks: z
+    .array(z.object({ name: z.string().max(80), toHit: z.number().int(), damage: z.string().max(60), range: z.string().max(40), properties: z.array(z.string().max(30)).max(10) }))
+    .max(20)
+    .default([]),
+  /** Actions, bonus actions, reactions and other abilities, with their uses. */
+  actions: z
+    .array(z.object({ name: z.string().max(80), kind: z.enum(["action", "bonus", "reaction", "other"]), uses: z.number().int().min(0).max(999).nullable(), reset: z.string().max(20) }))
+    .max(50)
+    .default([]),
+  spells: z.array(SheetSpell).max(100).default([]),
 });
 export type SheetStats = z.infer<typeof SheetStats>;
 

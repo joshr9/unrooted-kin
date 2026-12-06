@@ -160,6 +160,38 @@ describe("statsFromDdb", () => {
     expect(names.some((n) => /ability score|core paladin|subclass|spellcasting/i.test(n))).toBe(false);
   });
 
+  it("lists Dorian's attacks, actions and spells", () => {
+    const s = statsFromDdb(dorian)!;
+    expect(s.attacksPerAction).toBe(2);
+    // Matches the Actions tab on his D&D Beyond sheet, row for row.
+    expect(s.attacks.map((a) => [a.name, a.toHit, a.damage])).toEqual([
+      ["Venomtip", 10, "1d4+7 piercing"],
+      ["Captain's Cutlass of Command", 10, "1d8+7 piercing"], // customized on the sheet: +1 hit, +1 damage
+      ["Bloodlick", 10, "1d4+7 piercing + 1d4 necrotic"],
+      ["Echo Forged Dagger", 10, "1d4+7 piercing"],
+      ["Fire Bolt", 8, "2d10 fire"],
+      ["Ice Knife", 8, "1d10 piercing"],
+      ["Ray of Frost", 8, "2d8 cold"],
+      ["Unarmed Strike", 9, "5 bludgeoning"],
+    ]);
+    expect(s.attacks[0]!.range).toBe("5 ft. · thrown 20/60");
+    const act = Object.fromEntries(s.actions.map((a) => [a.name, a]));
+    expect(act["Lay On Hands: Healing Pool"]).toMatchObject({ kind: "bonus", uses: 50, reset: "Long Rest" });
+    expect(act["Channel Divinity"]).toMatchObject({ kind: "action", uses: 2, reset: "Long Rest" });
+    expect(act["Relentless Avenger"]).toMatchObject({ kind: "reaction", uses: null });
+    expect(act["Luck Points"]).toMatchObject({ uses: 4 });
+    const sp = Object.fromEntries(s.spells.map((x) => [x.name, x]));
+    expect(sp.Bless).toMatchObject({ level: 1, source: "class", time: "1 action", range: "30 ft.", duration: "1 min", concentration: true });
+    expect(sp["Hold Person"]).toMatchObject({ source: "always", roll: "Wis save" });
+    expect(sp["Fire Bolt"]).toMatchObject({ level: 0, source: "feat", roll: "attack" });
+    expect(sp["Divine Smite"]).toMatchObject({ time: "1 bonus action", free: { uses: 1, reset: "Long Rest" } });
+    expect(sp["Crusader's Mantle"]!.range).toBe("Self (30-ft. emanation)");
+    expect(s.spells.filter((x) => x.name === "Divine Smite")).toHaveLength(1);
+    // Spells from items only while the item is equipped.
+    expect(sp["Scorching Ray"]).toBeUndefined();
+    expect(s.spells.map((x) => x.level)).toEqual([...s.spells.map((x) => x.level)].sort((a, b) => a - b));
+  });
+
   it("counts expertise, Jack of All Trades and conditional bonuses the way the sheet does", () => {
     const d = structuredClone(paladin.data);
     d.modifiers.class.push(

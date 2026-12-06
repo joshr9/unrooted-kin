@@ -137,7 +137,7 @@ export function SheetSection({
     <section aria-labelledby="sheet-h">
       <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
       {s ? (
-        <StatBlock stats={s} />
+        <SheetTabs stats={s} />
       ) : (
         !busy && !error && <p className="font-book text-[16px] text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
       )}
@@ -156,6 +156,162 @@ export function SheetSection({
       </div>
       {sheet.fetchedAt && <p className="mt-1 font-sans text-[12.5px] text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>}
     </section>
+  );
+}
+
+type Tab = "stats" | "actions" | "spells";
+
+/** The sheet as tabs, like D&D Beyond's: Stats, Actions, Spells (a tab with nothing in it is left out). */
+export function SheetTabs({ stats, compact = false }: { stats: SheetStats; compact?: boolean }) {
+  const tabs: [Tab, string][] = [
+    ["stats", "Stats"],
+    ...(stats.attacks.length || stats.actions.length ? ([["actions", "Actions"]] as [Tab, string][]) : []),
+    ...(stats.spells.length || stats.spellSlots.length ? ([["spells", "Spells"]] as [Tab, string][]) : []),
+  ];
+  const [tab, setTab] = useState<Tab>("stats");
+  const current = tabs.some(([t]) => t === tab) ? tab : "stats";
+  return (
+    <div>
+      {tabs.length > 1 && (
+        <div role="tablist" aria-label="Character sheet" className="mb-2 flex gap-1 rounded-lg bg-parchment/70 p-1">
+          {tabs.map(([t, label]) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={current === t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "flex-1 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.04em]",
+                current === t ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div role="tabpanel">
+        {current === "stats" && <StatBlock stats={stats} compact={compact} />}
+        {current === "actions" && <ActionsPanel stats={stats} />}
+        {current === "spells" && <SpellsPanel stats={stats} />}
+      </div>
+    </div>
+  );
+}
+
+const card = "rounded-lg border border-line bg-card px-4 pt-3 pb-4";
+const KIND_TITLE = { action: "Actions", bonus: "Bonus actions", reaction: "Reactions", other: "Other" } as const;
+
+function Uses({ uses, reset }: { uses: number | null; reset: string }) {
+  if (!uses) return null;
+  return (
+    <span className="shrink-0 rounded-full bg-forest-wash px-2 py-px font-sans text-[12px] whitespace-nowrap text-forest">
+      {uses}
+      {reset && <span className="text-ink-soft"> / {reset}</span>}
+    </span>
+  );
+}
+
+function ActionsPanel({ stats: s }: { stats: SheetStats }) {
+  const groups = (["action", "bonus", "reaction", "other"] as const).map((k) => [k, s.actions.filter((a) => a.kind === k)] as const).filter(([, l]) => l.length);
+  return (
+    <div className={card}>
+      {s.attacks.length > 0 && (
+        <>
+          <h4 className="mb-1 flex items-baseline justify-between font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
+            Attacks
+            {s.attacksPerAction > 1 && <span className="font-sans text-[12px] tracking-normal">{s.attacksPerAction} per Attack action</span>}
+          </h4>
+          <ul>
+            {s.attacks.map((a) => (
+              <li key={a.name} className="border-b border-line py-1.5 last:border-0">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-book text-[15px] font-bold">{a.name}</span>
+                  <span className="font-book text-[16px] font-bold text-forest" title="To hit">{signed(a.toHit)}</span>
+                </div>
+                <p className="font-sans text-[12.5px] text-ink-soft">
+                  <b className="font-medium text-ink">{a.damage}</b> · {a.range}
+                  {a.properties.length > 0 && <> · {a.properties.join(", ")}</>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {groups.map(([kind, list]) => (
+        <SheetPart key={kind} title={KIND_TITLE[kind]}>
+          <ul className="space-y-0.5">
+            {list.map((a, i) => (
+              <li key={`${a.name}-${i}`} className="flex items-baseline justify-between gap-2 font-sans text-[13.5px]">
+                <span>{a.name}</span>
+                <Uses uses={a.uses} reset={a.reset} />
+              </li>
+            ))}
+          </ul>
+        </SheetPart>
+      ))}
+    </div>
+  );
+}
+
+const SOURCE_TAG: Partial<Record<SheetStats["spells"][number]["source"], string>> = { always: "Always", item: "Item", feat: "Feat", race: "Species", background: "Background" };
+
+function SpellsPanel({ stats: s }: { stats: SheetStats }) {
+  const levels = [...new Set([...s.spells.map((x) => x.level), ...s.spellSlots.flatMap((n, i) => (n > 0 ? [i + 1] : []))])].sort((a, b) => a - b);
+  return (
+    <div className={card}>
+      {s.spellcasting.length > 0 && (
+        <p className="font-sans text-[13.5px] text-ink-soft">
+          {s.spellcasting.map((c) => `${s.spellcasting.length > 1 ? `${c.className} ` : ""}${ABILITY_SHORT[c.ability]} · DC ${c.dc} · ${signed(c.attack)} to hit`).join(" — ")}
+        </p>
+      )}
+      {levels.map((lvl, li) => {
+        const list = s.spells.filter((x) => x.level === lvl);
+        const slots = lvl > 0 ? (s.spellSlots[lvl - 1] ?? 0) : 0;
+        return (
+          <div key={lvl} className={cn(li > 0 || s.spellcasting.length ? "mt-3 border-t border-line pt-2" : "")}>
+            <h4 className="mb-1 flex items-baseline justify-between font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
+              {lvl === 0 ? "Cantrips" : `${ORDINAL[lvl - 1]} level`}
+              {slots > 0 && (
+                <span className="font-sans text-[12px] tracking-[0.1em] text-forest" aria-label={`${slots} slots`} title={`${slots} slots`}>
+                  {"●".repeat(slots)}
+                </span>
+              )}
+            </h4>
+            <ul>
+              {list.map((x) => (
+                <li key={x.name} className="py-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-book text-[15px] font-bold">
+                      {x.name}
+                      {x.concentration && <Mark title="Concentration">C</Mark>}
+                      {x.ritual && <Mark title="Ritual">R</Mark>}
+                    </span>
+                    <span className="shrink-0 font-sans text-[12px] text-ink-soft">{x.time}</span>
+                  </div>
+                  <p className="font-sans text-[12.5px] text-ink-soft">
+                    {[x.range, x.duration, x.roll].filter(Boolean).join(" · ")}
+                    {SOURCE_TAG[x.source] && <span className="text-ink-faint"> · {SOURCE_TAG[x.source]}</span>}
+                    {x.free && (
+                      <span className="text-forest"> · {x.free.uses} free / {x.free.reset}</span>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Mark({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <span title={title} aria-label={title} className="ml-1.5 inline-block rounded border border-line-strong px-1 align-[2px] font-sans text-[10.5px] font-medium text-ink-soft">
+      {children}
+    </span>
   );
 }
 
@@ -208,24 +364,6 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
       </dl>
       {s.ac === null && !compact && <p className="mt-2.5 font-sans text-[12.5px] text-ink-faint">AC is on the sheet: it depends on items or features the atlas doesn’t add up.</p>}
 
-      {caster.length > 1 && (
-        <p className="mt-3 font-sans text-[13.5px] text-ink-soft">
-          {caster.map((c) => `${c.className} (${ABILITY_SHORT[c.ability]}): DC ${c.dc}, ${signed(c.attack)} to hit`).join(" · ")}
-        </p>
-      )}
-      {s.spellSlots.length > 0 && (
-        <SheetPart title="Spell slots">
-          <p className="flex flex-wrap gap-x-3.5 gap-y-1 font-sans text-[13.5px]">
-            {s.spellSlots.map((n, i) =>
-              n > 0 ? (
-                <span key={i} className="whitespace-nowrap">
-                  <span className="text-ink-soft">{ORDINAL[i]}</span> <span aria-label={`${n} slots`} className="tracking-[0.08em] text-forest">{"●".repeat(n)}</span>
-                </span>
-              ) : null,
-            )}
-          </p>
-        </SheetPart>
-      )}
       {trained.length > 0 && (
         <SheetPart title="Proficient in">
           <p className="font-sans text-[13.5px] leading-relaxed">

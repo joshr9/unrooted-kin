@@ -2,7 +2,7 @@
 // serves for a public character into the small stat block the atlas keeps. That data isn't an
 // official API, so everything here reads defensively: a stat we can't work out with confidence is
 // null ("see the sheet"), never a guess. Pure: no fetch, no React. Used by api/ddb/[id].ts too.
-import { SheetStats } from "./schema";
+import { SheetStats, type SheetSpell } from "./schema";
 
 /** The character id in a D&D Beyond share link, or null if it isn't one. */
 export function parseDdbLink(input: string): string | null {
@@ -37,7 +37,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /** statId: "add that ability's modifier" (Aura of Protection). restriction: conditional ("against spells"). */
-type Modifier = { type: string; subType: string; value: number | null; statId: number | null; restriction: string };
+type Modifier = { type: string; subType: string; value: number | null; statId: number | null; restriction: string; group: string; componentId: unknown; dice: string };
 
 /** Item definition ids whose modifiers are in effect: equipped, and attuned if the item needs it. */
 function activeItems(c: Obj): Set<unknown> {
@@ -63,7 +63,7 @@ function modifiersOf(c: Obj): Modifier[] {
     arr(list).flatMap((m) => {
       const o = obj(m);
       if (!o || (group === "item" && !active.has(o.componentId))) return [];
-      return [{ type: str(o.type), subType: str(o.subType), value: num(o.value) ?? num(o.fixedValue), statId: num(o.statId), restriction: str(o.restriction).trim() }];
+      return [{ type: str(o.type), subType: str(o.subType), value: num(o.value) ?? num(o.fixedValue), statId: num(o.statId), restriction: str(o.restriction).trim(), group, componentId: o.componentId, dice: str(obj(o.dice)?.diceString) }];
     }),
   );
 }
@@ -183,6 +183,7 @@ export function statsFromDdb(raw: unknown): SheetStats | null {
     avatarUrl: /^https:\/\//.test(avatar) ? avatar.slice(0, 500) : null,
     ...combat,
     features: classFeatures(c),
+    ...inGame(c, abilities, proficiencyFor(level), level, mods),
   });
   return parsed.success ? parsed.data : null;
 }
@@ -279,6 +280,191 @@ function classFeatures(c: Obj): { name: string; level: number }[] {
   }
   // Capped so the saved sheet stays well inside the database's 8 KB limit for it.
   return out.sort((a, b) => a.level - b.level).slice(0, 40);
+}
+
+// ---- In game: attacks, actions, spells -------------------------------------------------------
+
+const RESET: Record<number, string> = { 1: "Short Rest", 2: "Long Rest", 3: "Dawn" };
+const ACTIVATION: Record<number, "action" | "bonus" | "reaction"> = { 1: "action", 3: "bonus", 4: "reaction" };
+const ABILITY_LABEL_SHORT: Record<Ability, string> = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
+
+/** How many uses a limited-use entry has: a fixed number, plus proficiency or an ability modifier. */
+function usesOf(lu: Obj | null, prof: number, mod: (a: Ability) => number): { uses: number | null; reset: string } {
+  if (!lu) return { uses: null, reset: "" };
+  let uses = num(lu.maxUses) ?? 0;
+  if (lu.useProficiencyBonus === true) uses = num(lu.proficiencyBonusOperator) === 2 ? uses * prof : uses + prof;
+  const stat = ABILITY_BY_ID[num(lu.statModifierUsesId) ?? 0];
+  if (stat) uses += mod(stat);
+  return { uses: uses > 0 ? uses : null, reset: RESET[num(lu.resetType) ?? 0] ?? "" };
+}
+
+function castingTime(act: Obj | null): string {
+  const type = num(act?.activationType);
+  const n = num(act?.activationTime) ?? 1;
+  if (type === 1) return "1 action";
+  if (type === 3) return "1 bonus action";
+  if (type === 4) return "1 reaction";
+  if (type === 6) return `${n} min`;
+  if (type === 7) return `${n} hr`;
+  if (type === 2) return "no action";
+  return "special";
+}
+
+function spellRange(r: Obj | null): string {
+  const origin = str(r?.origin);
+  const value = num(r?.rangeValue);
+  const aoe = num(r?.aoeValue) && str(r?.aoeType) ? ` (${num(r?.aoeValue)}-ft. ${str(r?.aoeType).toLowerCase()})` : "";
+  if (origin === "Ranged" && value) return `${value} ft.${aoe}`;
+  return `${origin || "—"}${aoe}`;
+}
+
+function spellDuration(d: Obj | null): string {
+  const type = str(d?.durationType);
+  const n = num(d?.durationInterval);
+  const unit = str(d?.durationUnit).toLowerCase();
+  if (type === "Instantaneous") return "Instant";
+  if (!n || !unit) return type;
+  const short = unit.startsWith("minute") ? "min" : unit.startsWith("hour") ? "hr" : unit.startsWith("round") ? (n === 1 ? "round" : "rounds") : unit.startsWith("day") ? (n === 1 ? "day" : "days") : unit;
+  return `${n} ${short}`;
+}
+
+function inGame(c: Obj, scores: Record<Ability, number>, prof: number, level: number, all: Modifier[]) {
+  const mods = all.filter((m) => !m.restriction);
+  const mod = (a: Ability) => abilityMod(scores[a]);
+  const sum = (type: string, ...subTypes: string[]) => mods.reduce((n, m) => (m.type === type && subTypes.includes(m.subType) ? n + (m.value ?? 0) : n), 0);
+  const proficientIn = (...subTypes: string[]) => mods.some((m) => m.type === "proficiency" && subTypes.includes(m.subType));
+  const extra = mods.filter((m) => m.type === "set" && m.subType === "extra-attacks").reduce((n, m) => Math.max(n, m.value ?? 0), 0);
+
+  const withBonus = (dice: string, flat: number) => `${dice}${flat ? (flat > 0 ? `+${flat}` : `−${Math.abs(flat)}`) : ""}`;
+  // Per-weapon customizations on the sheet ("Customized"): typeId 10 adds to hit, 12 to damage.
+  const custom = new Map<string, { hit: number; dmg: number }>();
+  for (const v of arr(c.characterValues)) {
+    const o = obj(v);
+    const type = num(o?.typeId);
+    const value = num(o?.value);
+    if (!o || value === null || (type !== 10 && type !== 12)) continue;
+    const key = String(o.valueId);
+    const cur = custom.get(key) ?? { hit: 0, dmg: 0 };
+    if (type === 10) cur.hit += value;
+    else cur.dmg += value;
+    custom.set(key, cur);
+  }
+  const meleeBonus = sum("bonus", "weapon-attacks", "melee-weapon-attacks");
+
+  const attacks = arr(c.inventory).flatMap((item) => {
+    const it = obj(item);
+    const def = obj(it?.definition);
+    if (it?.equipped !== true || !def || str(def.filterType) !== "Weapon") return [];
+    const props = arr(def.properties).map((p) => str(obj(p)?.name)).filter(Boolean);
+    const has = (p: string) => props.some((x) => x.toLowerCase() === p);
+    const ranged = num(def.attackType) === 2;
+    const ability: Ability = ranged ? "dex" : has("finesse") && mod("dex") > mod("str") ? "dex" : "str";
+    const slug = str(def.type).toLowerCase().replace(/\s+/g, "-");
+    const proficient = proficientIn(num(def.categoryId) === 2 ? "martial-weapons" : "simple-weapons", slug);
+    // "+1 weapon" bonuses belong to that weapon; the rest (Cutlass: +1 melee attacks) to every attack of that kind.
+    const magic = mods.reduce((n, m) => (m.group === "item" && m.type === "bonus" && m.subType === "magic" && m.componentId === def.id ? n + (m.value ?? 0) : n), 0);
+    const tweak = custom.get(String(it.id)) ?? { hit: 0, dmg: 0 };
+    const toHit = mod(ability) + (proficient ? prof : 0) + magic + tweak.hit + sum("bonus", "weapon-attacks", ranged ? "ranged-weapon-attacks" : "melee-weapon-attacks");
+    // Dueling: +2 damage with a one-handed melee weapon.
+    const dueling = !ranged && !has("two-handed") ? sum("damage", "one-handed-melee-attacks") : 0;
+    const flat = mod(ability) + magic + dueling + tweak.dmg;
+    const dice = str(obj(def.damage)?.diceString) || (num(def.fixedDamage) !== null ? String(num(def.fixedDamage)) : "");
+    // Extra dice the weapon itself adds (Bloodlick: +1d4 necrotic).
+    const extraDice = mods.filter((m) => m.group === "item" && m.type === "damage" && m.componentId === def.id && m.dice).map((m) => ` + ${m.dice} ${m.subType}`).join("");
+    const damage = `${withBonus(dice, flat)} ${str(def.damageType).toLowerCase()}`.trim() + extraDice;
+    const short = num(def.range);
+    const long = num(def.longRange);
+    const range = ranged ? `${short ?? "—"}/${long ?? "—"} ft.` : `${has("reach") ? 10 : 5} ft.${has("thrown") && short ? ` · thrown ${short}/${long ?? short}` : ""}`;
+    return [{ name: str(def.name).slice(0, 80), toHit, damage: damage.slice(0, 60), range, properties: props.filter((p) => p.toLowerCase() !== "thrown").slice(0, 10) }];
+  });
+
+  // Unarmed Strike: Str + proficiency to hit, 1 + Str bludgeoning (it counts as a melee attack).
+  const unarmed = { name: "Unarmed Strike", toHit: mod("str") + prof + meleeBonus, damage: `${Math.max(1, 1 + mod("str"))} bludgeoning`, range: "5 ft.", properties: [] as string[] };
+
+  const actions = Object.values(obj(c.actions) ?? {}).flatMap((list) =>
+    arr(list).flatMap((a) => {
+      const o = obj(a);
+      const name = str(o?.name).trim();
+      if (!o || !name) return [];
+      const kind = ACTIVATION[num(obj(o.activation)?.activationType) ?? 0] ?? "other";
+      return [{ name: name.slice(0, 80), kind, ...usesOf(obj(o.limitedUse), prof, mod) }];
+    }),
+  );
+
+  // Spells: the class's prepared list, then always-prepared and granted ones (race, feats, items).
+  const active = activeItems(c);
+  const spells = new Map<string, SheetSpell>();
+  const spellAttacks: SheetStats["attacks"] = [];
+  const classAbility = ABILITY_BY_ID[num(obj(arr(c.classes).map((k) => obj(obj(k)?.definition)).find((d) => d?.canCastSpells === true))?.spellCastingAbilityId) ?? 0];
+  /** A spell's damage at this character's level: cantrips grow at 5, 11 and 17. */
+  const spellDamage = (def: Obj) => {
+    const dmg = arr(def.modifiers).map(obj).find((m) => m?.type === "damage");
+    if (!dmg) return "";
+    let dice = str(obj(dmg.die)?.diceString);
+    if (str(def.scaleType) === "characterlevel") {
+      for (const h of arr(obj(dmg.atHigherLevels)?.higherLevelDefinitions)) {
+        const at = num(obj(h)?.level) ?? 99;
+        const d = str(obj(obj(h)?.dice)?.diceString);
+        if (at <= level && d) dice = d;
+      }
+    }
+    return dice ? `${dice} ${str(dmg.subType)}` : "";
+  };
+  const add = (entry: unknown, source: SheetSpell["source"]) => {
+    const e = obj(entry);
+    const def = obj(e?.definition);
+    const name = str(def?.name).trim();
+    if (!e || !def || !name) return;
+    const key = name.toLowerCase();
+    const lu = usesOf(obj(e.limitedUse), prof, mod);
+    const free = lu.uses && e.usesSpellSlot !== true ? { uses: lu.uses, reset: lu.reset } : null;
+    const known = spells.get(key);
+    if (known) {
+      // The same spell twice (Divine Smite: once free, once with a slot) reads as one line.
+      if (free && !known.free) known.free = free;
+      return;
+    }
+    const save = ABILITY_BY_ID[num(def.saveDcAbilityId) ?? 0];
+    const castWith = ABILITY_BY_ID[num(e.spellCastingAbilityId) ?? 0] ?? classAbility;
+    if (def.requiresAttackRoll === true && castWith) {
+      const lvl = num(def.level) ?? 0;
+      spellAttacks.push({
+        name: name.slice(0, 80),
+        toHit: prof + mod(castWith) + sum("bonus", "spell-attacks"),
+        damage: spellDamage(def).slice(0, 60),
+        range: spellRange(obj(def.range)).slice(0, 40),
+        properties: [lvl === 0 ? "Cantrip" : `${["1st", "2nd", "3rd"][lvl - 1] ?? `${lvl}th`} level`],
+      });
+    }
+    spells.set(key, {
+      name: name.slice(0, 80),
+      level: Math.min(9, Math.max(0, num(def.level) ?? 0)),
+      source,
+      time: castingTime(obj(def.activation)),
+      range: spellRange(obj(def.range)).slice(0, 40),
+      duration: spellDuration(obj(def.duration)).slice(0, 40),
+      concentration: def.concentration === true,
+      ritual: def.ritual === true,
+      roll: def.requiresAttackRoll === true ? "attack" : def.requiresSavingThrow === true && save ? `${ABILITY_LABEL_SHORT[save]} save` : "",
+      free,
+    });
+  };
+  for (const k of arr(c.classSpells)) for (const sp of arr(obj(k)?.spells)) add(sp, obj(sp)?.alwaysPrepared === true ? "always" : "class");
+  const granted = obj(c.spells);
+  for (const sp of arr(granted?.class)) add(sp, "always");
+  for (const sp of arr(granted?.race)) add(sp, "race");
+  for (const sp of arr(granted?.background)) add(sp, "background");
+  for (const sp of arr(granted?.feat)) add(sp, "feat");
+  // Item spells only while the item is equipped (and attuned, if it needs it).
+  for (const sp of arr(granted?.item)) if (active.has(obj(sp)?.componentId)) add(sp, "item");
+
+  return {
+    attacksPerAction: Math.min(5, 1 + extra),
+    // In D&D Beyond's order: weapons, spell attacks, then Unarmed Strike.
+    attacks: [...attacks, ...spellAttacks.sort((a, b) => a.name.localeCompare(b.name)), unarmed].slice(0, 20),
+    actions: actions.slice(0, 50),
+    spells: [...spells.values()].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)).slice(0, 100),
+  };
 }
 
 /** "Paladin 10" or "Rogue 3 / Warlock 2". */

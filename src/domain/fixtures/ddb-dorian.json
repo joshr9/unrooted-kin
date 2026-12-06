@@ -540,15 +540,18 @@
   "characterValues": [
    {
     "typeId": 26,
-    "value": 3
+    "value": 3,
+    "valueId": "8"
    },
    {
     "typeId": 10,
-    "value": 1
+    "value": 1,
+    "valueId": "844894096"
    },
    {
     "typeId": 12,
-    "value": 1
+    "value": 1,
+    "valueId": "844894096"
    }
   ],
   "modifiers": {
@@ -782,7 +785,10 @@
      "fixedValue": 8,
      "componentId": 5134,
      "statId": null,
-     "restriction": ""
+     "restriction": "",
+     "dice": {
+      "diceString": "8d4 + 8"
+     }
     },
     {
      "type": "bonus",
@@ -809,7 +815,10 @@
      "fixedValue": 2,
      "componentId": 8960641,
      "statId": null,
-     "restriction": ""
+     "restriction": "",
+     "dice": {
+      "diceString": "2d4 + 2"
+     }
     },
     {
      "type": "set",
@@ -845,7 +854,10 @@
      "fixedValue": 4,
      "componentId": 10332814,
      "statId": null,
-     "restriction": ""
+     "restriction": "",
+     "dice": {
+      "diceString": "4d4 + 4"
+     }
     },
     {
      "type": "bonus",
@@ -863,7 +875,10 @@
      "fixedValue": null,
      "componentId": 10335784,
      "statId": null,
-     "restriction": ""
+     "restriction": "",
+     "dice": {
+      "diceString": "1d4"
+     }
     },
     {
      "type": "bonus",
@@ -890,7 +905,10 @@
      "fixedValue": null,
      "componentId": 11407876,
      "statId": null,
-     "restriction": "Upon successful melee strike of the armor, the attacker receives radiant damage"
+     "restriction": "Upon successful melee strike of the armor, the attacker receives radiant damage",
+     "dice": {
+      "diceString": "1d6"
+     }
     }
    ],
    "feat": [
@@ -1061,6 +1079,7 @@
   },
   "inventory": [
    {
+    "id": 839599537,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1069,10 +1088,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 839596575,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1081,10 +1111,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 848137202,
     "equipped": true,
     "isAttuned": true,
     "definition": {
@@ -1093,10 +1134,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": true,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1123697457,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1105,10 +1157,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Potion",
+     "type": "Potion",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1021979693,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1117,10 +1180,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Potion",
+     "type": "Potion",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1038761742,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1129,10 +1203,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Potion",
+     "type": "Potion",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1094421267,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1141,10 +1226,21 @@
      "armorTypeId": 4,
      "armorClass": 2,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Armor",
+     "type": null,
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 981247344,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1153,10 +1249,30 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Weapon",
+     "type": "Longsword",
+     "categoryId": 2,
+     "attackType": 1,
+     "damageType": "Slashing",
+     "fixedDamage": null,
+     "range": 5,
+     "longRange": 5,
+     "damage": {
+      "diceString": "1d8"
+     },
+     "properties": [
+      {
+       "name": "Versatile"
+      },
+      {
+       "name": "Sap"
+      }
+     ]
     }
    },
    {
+    "id": 830626603,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1165,10 +1281,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Potion",
+     "type": "Potion",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 967572892,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1177,10 +1304,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 998045863,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1189,10 +1327,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wand",
+     "type": "Wand",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 794483896,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1201,10 +1350,36 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Weapon",
+     "type": "Dagger",
+     "categoryId": 1,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 20,
+     "longRange": 60,
+     "damage": {
+      "diceString": "1d4"
+     },
+     "properties": [
+      {
+       "name": "Finesse"
+      },
+      {
+       "name": "Light"
+      },
+      {
+       "name": "Thrown"
+      },
+      {
+       "name": "Nick"
+      }
+     ]
     }
    },
    {
+    "id": 804084342,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1213,10 +1388,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 810438645,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1225,10 +1411,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 844894096,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1237,10 +1434,30 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Weapon",
+     "type": "Rapier",
+     "categoryId": 2,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 5,
+     "longRange": 5,
+     "damage": {
+      "diceString": "1d8"
+     },
+     "properties": [
+      {
+       "name": "Finesse"
+      },
+      {
+       "name": "Vex"
+      }
+     ]
     }
    },
    {
+    "id": 857770439,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1249,10 +1466,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Potion",
+     "type": "Potion",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 853204065,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1261,10 +1489,36 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Weapon",
+     "type": "Dagger",
+     "categoryId": 1,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 20,
+     "longRange": 60,
+     "damage": {
+      "diceString": "1d4"
+     },
+     "properties": [
+      {
+       "name": "Finesse"
+      },
+      {
+       "name": "Light"
+      },
+      {
+       "name": "Thrown"
+      },
+      {
+       "name": "Nick"
+      }
+     ]
     }
    },
    {
+    "id": 873020923,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1273,10 +1527,36 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Weapon",
+     "type": "Dagger",
+     "categoryId": 1,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 20,
+     "longRange": 60,
+     "damage": {
+      "diceString": "1d4"
+     },
+     "properties": [
+      {
+       "name": "Finesse"
+      },
+      {
+       "name": "Light"
+      },
+      {
+       "name": "Thrown"
+      },
+      {
+       "name": "Nick"
+      }
+     ]
     }
    },
    {
+    "id": 906144385,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1285,10 +1565,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Wondrous item",
+     "type": "Wondrous item",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 997997613,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1297,10 +1588,21 @@
      "armorTypeId": 2,
      "armorClass": 14,
      "canAttune": false,
-     "magic": true
+     "magic": true,
+     "filterType": "Armor",
+     "type": null,
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408830,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1309,10 +1611,21 @@
      "armorTypeId": 4,
      "armorClass": 2,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Armor",
+     "type": "",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 831939398,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1321,10 +1634,21 @@
      "armorTypeId": 2,
      "armorClass": 14,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Armor",
+     "type": "",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 981273968,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1333,10 +1657,21 @@
      "armorTypeId": 2,
      "armorClass": 15,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Armor",
+     "type": "Medium Armor",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 794465188,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1345,10 +1680,36 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Weapon",
+     "type": "Dagger",
+     "categoryId": 1,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 20,
+     "longRange": 60,
+     "damage": {
+      "diceString": "1d4"
+     },
+     "properties": [
+      {
+       "name": "Finesse"
+      },
+      {
+       "name": "Light"
+      },
+      {
+       "name": "Thrown"
+      },
+      {
+       "name": "Nick"
+      }
+     ]
     }
    },
    {
+    "id": 777408831,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1357,10 +1718,30 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Weapon",
+     "type": "Javelin",
+     "categoryId": 1,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 30,
+     "longRange": 120,
+     "damage": {
+      "diceString": "1d6"
+     },
+     "properties": [
+      {
+       "name": "Thrown"
+      },
+      {
+       "name": "Slow"
+      }
+     ]
     }
    },
    {
+    "id": 832367147,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1369,10 +1750,33 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Weapon",
+     "type": "Trident",
+     "categoryId": 2,
+     "attackType": 1,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 20,
+     "longRange": 60,
+     "damage": {
+      "diceString": "1d8"
+     },
+     "properties": [
+      {
+       "name": "Thrown"
+      },
+      {
+       "name": "Versatile"
+      },
+      {
+       "name": "Topple"
+      }
+     ]
     }
    },
    {
+    "id": 821830927,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1381,10 +1785,39 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Weapon",
+     "type": "Longbow",
+     "categoryId": 2,
+     "attackType": 2,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 150,
+     "longRange": 600,
+     "damage": {
+      "diceString": "1d8"
+     },
+     "properties": [
+      {
+       "name": "Ammunition"
+      },
+      {
+       "name": "Heavy"
+      },
+      {
+       "name": "Range"
+      },
+      {
+       "name": "Two-Handed"
+      },
+      {
+       "name": "Slow"
+      }
+     ]
     }
    },
    {
+    "id": 857763977,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1393,10 +1826,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 853240353,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1405,10 +1849,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408829,
     "equipped": true,
     "isAttuned": false,
     "definition": {
@@ -1417,10 +1872,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408832,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1429,10 +1895,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 853240385,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1441,10 +1918,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 967477381,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1453,10 +1941,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1120078129,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1465,10 +1964,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1120078197,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1477,10 +1987,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 1120078397,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1489,10 +2010,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 848136346,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1501,10 +2033,39 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Weapon",
+     "type": "Crossbow, Hand",
+     "categoryId": 2,
+     "attackType": 2,
+     "damageType": "Piercing",
+     "fixedDamage": null,
+     "range": 30,
+     "longRange": 120,
+     "damage": {
+      "diceString": "1d6"
+     },
+     "properties": [
+      {
+       "name": "Ammunition"
+      },
+      {
+       "name": "Range"
+      },
+      {
+       "name": "Light"
+      },
+      {
+       "name": "Loading"
+      },
+      {
+       "name": "Vex"
+      }
+     ]
     }
    },
    {
+    "id": 830626906,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1513,10 +2074,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408836,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1525,10 +2097,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408837,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1537,10 +2120,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408833,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1549,10 +2143,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408838,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1561,10 +2166,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408835,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1573,10 +2189,21 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    },
    {
+    "id": 777408834,
     "equipped": false,
     "isAttuned": false,
     "definition": {
@@ -1585,9 +2212,1401 @@
      "armorTypeId": null,
      "armorClass": null,
      "canAttune": false,
-     "magic": false
+     "magic": false,
+     "filterType": "Other Gear",
+     "type": "Gear",
+     "categoryId": null,
+     "attackType": null,
+     "damageType": null,
+     "fixedDamage": null,
+     "range": null,
+     "longRange": null,
+     "damage": null,
+     "properties": []
     }
    }
-  ]
+  ],
+  "actions": {
+   "race": [],
+   "class": [
+    {
+     "name": "Lay On Hands: Healing Pool",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": {
+      "maxUses": 50,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     }
+    },
+    {
+     "name": "Lay On Hands: Heal",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Lay On Hands: Purify Poison",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Channel Divinity: Divine Sense",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Channel Divinity",
+     "activation": {
+      "activationTime": null,
+      "activationType": 1
+     },
+     "limitedUse": {
+      "maxUses": 2,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     }
+    },
+    {
+     "name": "Channel Divinity: Abjure Foes",
+     "activation": {
+      "activationTime": null,
+      "activationType": 1
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Vow of Enmity",
+     "activation": {
+      "activationTime": null,
+      "activationType": 1
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Relentless Avenger",
+     "activation": {
+      "activationTime": null,
+      "activationType": 4
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Initiate a Circle Spell",
+     "activation": {
+      "activationTime": null,
+      "activationType": 1
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Circle Spell: Augment",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Circle Spell: Distribute",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Circle Spell: Expand",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Circle Spell: Prolong",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Circle Spell: Safeguard",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Circle Spell: Supplant",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Death Coil: Dice Pool",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": {
+      "maxUses": 1,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": 6
+     }
+    },
+    {
+     "name": "Death Coil: Necrotic Damage",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Death Coil: Heal",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Undead Steed: Ghostly Stride",
+     "activation": {
+      "activationTime": null,
+      "activationType": 3
+     },
+     "limitedUse": null
+    }
+   ],
+   "background": [],
+   "item": [],
+   "feat": [
+    {
+     "name": "Luck Points",
+     "activation": {
+      "activationTime": null,
+      "activationType": 8
+     },
+     "limitedUse": {
+      "maxUses": 0,
+      "resetType": 2,
+      "useProficiencyBonus": true,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     }
+    },
+    {
+     "name": "Sap (Longsword)",
+     "activation": {
+      "activationTime": null,
+      "activationType": 1
+     },
+     "limitedUse": null
+    },
+    {
+     "name": "Vex (Rapier)",
+     "activation": {
+      "activationTime": null,
+      "activationType": 1
+     },
+     "limitedUse": null
+    }
+   ]
+  },
+  "classSpells": [
+   {
+    "spells": [
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Bless",
+       "level": 1,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Ranged",
+        "rangeValue": 30,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 1,
+        "durationUnit": "Minute",
+        "durationType": "Concentration"
+       },
+       "concentration": true,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": "spellscale",
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Revivify",
+       "level": 3,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Touch",
+        "rangeValue": 0,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 0,
+        "durationUnit": null,
+        "durationType": "Instantaneous"
+       },
+       "concentration": false,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": null,
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Aid",
+       "level": 2,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Ranged",
+        "rangeValue": 30,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 8,
+        "durationUnit": "Hour",
+        "durationType": "Time"
+       },
+       "concentration": false,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": "spellscale",
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Dispel Magic",
+       "level": 3,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Ranged",
+        "rangeValue": 120,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 0,
+        "durationUnit": null,
+        "durationType": "Instantaneous"
+       },
+       "concentration": false,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": "spellscale",
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Locate Object",
+       "level": 2,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Self",
+        "rangeValue": 0,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 10,
+        "durationUnit": "Minute",
+        "durationType": "Concentration"
+       },
+       "concentration": true,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": null,
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Prayer of Healing",
+       "level": 2,
+       "activation": {
+        "activationTime": 10,
+        "activationType": 6
+       },
+       "range": {
+        "origin": "Ranged",
+        "rangeValue": 30,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 0,
+        "durationUnit": null,
+        "durationType": "Instantaneous"
+       },
+       "concentration": false,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": "spellscale",
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Lesser Restoration",
+       "level": 2,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 3
+       },
+       "range": {
+        "origin": "Touch",
+        "rangeValue": 0,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 0,
+        "durationUnit": null,
+        "durationType": "Instantaneous"
+       },
+       "concentration": false,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": null,
+       "modifiers": []
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Crusader's Mantle",
+       "level": 3,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Self",
+        "rangeValue": null,
+        "aoeType": "Emanation",
+        "aoeValue": 30
+       },
+       "duration": {
+        "durationInterval": 1,
+        "durationUnit": "Minute",
+        "durationType": "Concentration"
+       },
+       "concentration": true,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": null,
+       "modifiers": [
+        {
+         "type": "damage",
+         "subType": "radiant",
+         "die": {
+          "diceString": "1d4"
+         },
+         "atHigherLevels": {
+          "higherLevelDefinitions": []
+         }
+        }
+       ]
+      }
+     },
+     {
+      "prepared": false,
+      "alwaysPrepared": false,
+      "usesSpellSlot": true,
+      "componentId": 0,
+      "spellCastingAbilityId": null,
+      "limitedUse": null,
+      "definition": {
+       "name": "Remove Curse",
+       "level": 3,
+       "activation": {
+        "activationTime": 1,
+        "activationType": 1
+       },
+       "range": {
+        "origin": "Touch",
+        "rangeValue": 0,
+        "aoeType": null,
+        "aoeValue": null
+       },
+       "duration": {
+        "durationInterval": 0,
+        "durationUnit": null,
+        "durationType": "Instantaneous"
+       },
+       "concentration": false,
+       "ritual": false,
+       "requiresAttackRoll": false,
+       "requiresSavingThrow": false,
+       "saveDcAbilityId": null,
+       "scaleType": null,
+       "modifiers": []
+      }
+     }
+    ]
+   }
+  ],
+  "spells": {
+   "race": [],
+   "class": [
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": false,
+     "componentId": 10292286,
+     "spellCastingAbilityId": 6,
+     "limitedUse": {
+      "maxUses": 1,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Divine Smite",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 3
+      },
+      "range": {
+       "origin": "Self",
+       "rangeValue": null,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": "spellscale",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "radiant",
+        "die": {
+         "diceString": "2d8"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": [
+          {
+           "level": 1,
+           "dice": {
+            "diceString": "1d8"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292286,
+     "spellCastingAbilityId": 6,
+     "limitedUse": null,
+     "definition": {
+      "name": "Divine Smite",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 3
+      },
+      "range": {
+       "origin": "Self",
+       "rangeValue": null,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": "spellscale",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "radiant",
+        "die": {
+         "diceString": "2d8"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": [
+          {
+           "level": 1,
+           "dice": {
+            "diceString": "1d8"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 10292291,
+     "spellCastingAbilityId": null,
+     "limitedUse": {
+      "maxUses": 1,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Find Steed",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 30,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": true,
+     "componentId": 10292291,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Find Steed",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 30,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292884,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Bane",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 30,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 1,
+       "durationUnit": "Minute",
+       "durationType": "Concentration"
+      },
+      "concentration": true,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": true,
+      "saveDcAbilityId": 6,
+      "scaleType": "spellscale",
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292884,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Hunter's Mark",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 3
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 90,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 1,
+       "durationUnit": "Hour",
+       "durationType": "Concentration"
+      },
+      "concentration": true,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": "spellscale",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "force",
+        "die": {
+         "diceString": "1d6"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": []
+        }
+       }
+      ]
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292884,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Hold Person",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 60,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 1,
+       "durationUnit": "Minute",
+       "durationType": "Concentration"
+      },
+      "concentration": true,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": true,
+      "saveDcAbilityId": 5,
+      "scaleType": "spellscale",
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292884,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Misty Step",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 3
+      },
+      "range": {
+       "origin": "Self",
+       "rangeValue": 0,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292884,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Haste",
+      "level": 3,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 30,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 1,
+       "durationUnit": "Minute",
+       "durationType": "Concentration"
+      },
+      "concentration": true,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 10292884,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Protection from Energy",
+      "level": 3,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Touch",
+       "rangeValue": 0,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 1,
+       "durationUnit": "Hour",
+       "durationType": "Concentration"
+      },
+      "concentration": true,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 13765386,
+     "spellCastingAbilityId": null,
+     "limitedUse": {
+      "maxUses": 1,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Find Steed",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 30,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": true,
+     "usesSpellSlot": true,
+     "componentId": 13765386,
+     "spellCastingAbilityId": null,
+     "limitedUse": null,
+     "definition": {
+      "name": "Find Steed",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 30,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    }
+   ],
+   "background": [],
+   "item": [
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 4603,
+     "spellCastingAbilityId": null,
+     "limitedUse": {
+      "maxUses": 0,
+      "resetType": null,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": null,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Scorching Ray",
+      "level": 2,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 120,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": true,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": "spellscale",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "fire",
+        "die": {
+         "diceString": "2d6"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": []
+        }
+       }
+      ]
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 4608,
+     "spellCastingAbilityId": null,
+     "limitedUse": {
+      "maxUses": 0,
+      "resetType": null,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": null,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Polymorph",
+      "level": 4,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 60,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 1,
+       "durationUnit": "Hour",
+       "durationType": "Concentration"
+      },
+      "concentration": true,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": true,
+      "saveDcAbilityId": 5,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 9901042,
+     "spellCastingAbilityId": null,
+     "limitedUse": {
+      "maxUses": 0,
+      "resetType": null,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": null,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Identify",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 6
+      },
+      "range": {
+       "origin": "Touch",
+       "rangeValue": 0,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": true,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": null,
+      "modifiers": []
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 10253621,
+     "spellCastingAbilityId": null,
+     "limitedUse": {
+      "maxUses": 0,
+      "resetType": null,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": null,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Command",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 60,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": false,
+      "requiresSavingThrow": true,
+      "saveDcAbilityId": 5,
+      "scaleType": "spellscale",
+      "modifiers": []
+     }
+    }
+   ],
+   "feat": [
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 1789165,
+     "spellCastingAbilityId": 6,
+     "limitedUse": null,
+     "definition": {
+      "name": "Fire Bolt",
+      "level": 0,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 120,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": true,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": "characterlevel",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "fire",
+        "die": {
+         "diceString": "1d10"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": [
+          {
+           "level": 5,
+           "dice": {
+            "diceString": "2d10"
+           }
+          },
+          {
+           "level": 11,
+           "dice": {
+            "diceString": "3d10"
+           }
+          },
+          {
+           "level": 17,
+           "dice": {
+            "diceString": "4d10"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 1789165,
+     "spellCastingAbilityId": 6,
+     "limitedUse": null,
+     "definition": {
+      "name": "Ray of Frost",
+      "level": 0,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 60,
+       "aoeType": null,
+       "aoeValue": null
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": true,
+      "requiresSavingThrow": false,
+      "saveDcAbilityId": null,
+      "scaleType": "characterlevel",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "cold",
+        "die": {
+         "diceString": "1d8"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": [
+          {
+           "level": 5,
+           "dice": {
+            "diceString": "2d8"
+           }
+          },
+          {
+           "level": 11,
+           "dice": {
+            "diceString": "3d8"
+           }
+          },
+          {
+           "level": 17,
+           "dice": {
+            "diceString": "4d8"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "prepared": false,
+     "alwaysPrepared": false,
+     "usesSpellSlot": false,
+     "componentId": 1789165,
+     "spellCastingAbilityId": 6,
+     "limitedUse": {
+      "maxUses": 1,
+      "resetType": 2,
+      "useProficiencyBonus": false,
+      "proficiencyBonusOperator": 1,
+      "statModifierUsesId": null
+     },
+     "definition": {
+      "name": "Ice Knife",
+      "level": 1,
+      "activation": {
+       "activationTime": 1,
+       "activationType": 1
+      },
+      "range": {
+       "origin": "Ranged",
+       "rangeValue": 60,
+       "aoeType": "Sphere",
+       "aoeValue": 5
+      },
+      "duration": {
+       "durationInterval": 0,
+       "durationUnit": null,
+       "durationType": "Instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "requiresAttackRoll": true,
+      "requiresSavingThrow": true,
+      "saveDcAbilityId": 2,
+      "scaleType": "spellscale",
+      "modifiers": [
+       {
+        "type": "damage",
+        "subType": "piercing",
+        "die": {
+         "diceString": "1d10"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": []
+        }
+       },
+       {
+        "type": "damage",
+        "subType": "cold",
+        "die": {
+         "diceString": "2d6"
+        },
+        "atHigherLevels": {
+         "higherLevelDefinitions": [
+          {
+           "level": 1,
+           "dice": {
+            "diceString": "1d6"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
  }
 }

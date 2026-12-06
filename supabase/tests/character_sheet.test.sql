@@ -71,6 +71,12 @@ select pg_temp.expect_error($q$ select public.update_my_character((select campai
 select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":"https://www.dndbeyond.com/characters/1"}') $q$, 'D&D Beyond');
 select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":{"url":"https://www.dndbeyond.com/characters/1"}}') $q$, 'D&D Beyond');
 select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'ash', '{"sheet":null}') $q$, 'only change the character you play');
+-- A full sheet with spells (about 9 KB) fits; something enormous doesn't.
+select public.update_my_character((select campaign from ctx), 'dorian', jsonb_build_object('sheet', jsonb_build_object(
+  'url', 'https://www.dndbeyond.com/characters/123456', 'ddbId', '123456',
+  'stats', jsonb_build_object('name', 'Dorian', 'spells', (select jsonb_agg(jsonb_build_object('name', 'Spell ' || i, 'range', repeat('x', 60))) from generate_series(1, 100) i)))));
+select pg_temp.expect_error($q$ select public.update_my_character((select campaign from ctx), 'dorian', jsonb_build_object('sheet', jsonb_build_object(
+  'url', 'https://www.dndbeyond.com/characters/123456', 'ddbId', '123456', 'stats', jsonb_build_object('name', repeat('x', 50000))))) $q$, 'D&D Beyond');
 select public.update_my_character((select campaign from ctx), 'dorian', '{"sheet":null}');
 -- Clearing the portrait is fine.
 select public.update_my_character((select campaign from ctx), 'dorian', '{"portraitPath":null}');

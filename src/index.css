@@ -465,3 +465,11 @@ h3,
 input[type="range"].timeline-range {
   accent-color: var(--color-forest);
 }
+
+/* Search palette: the field itself shows focus (border on phones), not a ring around the bare input. */
+.palette-input:focus-visible {
+  outline: none;
+}
+.palette-field:focus-within {
+  --tw-ring-color: var(--color-forest);
+}

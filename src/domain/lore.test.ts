@@ -11,7 +11,6 @@ import {
   gridlines,
   groupCounts,
   inZoom,
-  introLine,
   involves,
   laneMeta,
   loreGroup,
@@ -203,12 +202,6 @@ describe("ordering and sentences", () => {
     expect(sortLanes(ls, "campaign").map((l) => l.entry.title)).toEqual(["A", "D", "B", "C"]);
   });
 
-  it("builds the intro line from live counts", () => {
-    expect(introLine({ thread: 6, mystery: 5, faction: 12, item: 14, other: 0 })).toBe(
-      "Six threads we follow, five mysteries, twelve factions and fourteen artifacts and finds, all on one timeline. Click a chapter to zoom in.",
-    );
-    expect(introLine({ thread: 1, mystery: 1, faction: 0, item: 1, other: 2 })).toMatch(/^One thread we follow, one mystery, no factions, one artifact or find and two other entries/);
-  });
 
   it("writes lane and entry meta lines", () => {
     const t = loreTimeline(lore("thread-dorian-family"), axis, mentions);

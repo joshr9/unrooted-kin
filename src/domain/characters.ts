@@ -183,20 +183,6 @@ export function tierCounts(cast: Cast): TierCounts {
   return out;
 }
 
-/** "Six of the Kin, 30 who keep turning up, 10 gods and powers, and 51 faces from along the way." */
-export function introLine(c: TierCounts): string {
-  const num = numberWord;
-  const parts = [
-    c.party ? `${num(c.party)} of the Kin` : "",
-    c.recurring ? `${num(c.recurring)} ${c.recurring === 1 ? "who keeps" : "who keep"} turning up` : "",
-    c.deity ? `${num(c.deity)} ${c.deity === 1 ? "god or power" : "gods and powers"}` : "",
-    c.once ? `${num(c.once)} ${c.once === 1 ? "face" : "faces"} from along the way` : "",
-  ].filter(Boolean);
-  if (!parts.length) return "No one yet. Add the first character.";
-  const s = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(", ")}${parts.length > 2 ? "," : ""} and ${parts[parts.length - 1]}`;
-  return `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
-}
-
 // ── Search, sort, sections ───────────────────────────────────────────────────
 export type CastSort = "recent" | "az" | "first";
 export type CastView = "grid" | "list";

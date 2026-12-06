@@ -272,27 +272,12 @@ export function sortLanes<T extends { entry: Pick<Lore, "title">; timeline: Pick
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 export const countWord = (n: number) => WORDS[n] ?? String(n);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const plural = (n: number, one: string, many: string) => `${countWord(n)} ${n === 1 ? one : many}`;
 
 export type GroupCounts = Record<LoreGroupKey, number>;
 export function groupCounts(lore: readonly Pick<Lore, "kind">[]): GroupCounts {
   const c: GroupCounts = { thread: 0, mystery: 0, faction: 0, item: 0, other: 0 };
   for (const l of lore) c[loreGroup(l.kind)]++;
   return c;
-}
-
-/** "Six threads we follow, five mysteries, twelve factions and fourteen artifacts and finds, all on one timeline. …" */
-export function introLine(c: GroupCounts): string {
-  const parts = [
-    `${plural(c.thread, "thread", "threads")} we follow`,
-    plural(c.mystery, "mystery", "mysteries"),
-    plural(c.faction, "faction", "factions"),
-    plural(c.item, "artifact or find", "artifacts and finds"),
-  ];
-  if (c.other) parts.push(plural(c.other, "other entry", "other entries"));
-  const list = `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-  return `${cap(list)}, all on one timeline. Click a chapter to zoom in.`;
 }
 
 export function spanLabel(t: Pick<LoreTimeline, "first" | "last">): string {

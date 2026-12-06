@@ -14,7 +14,6 @@ import {
   axisDomain,
   groupCounts,
   inZoom,
-  introLine,
   lorePrefsKey,
   parseKindFilter,
   parseLorePrefs,
@@ -138,7 +137,6 @@ export function LorePage() {
       <div className="mx-auto max-w-[1440px] px-[14px] pt-4 pb-14 sm:px-10 sm:pt-6 sm:pb-20">
         <EditorialHeader
           title="Threads, mysteries & factions"
-          intro={introLine(counts)}
           action={
             canEdit && (
               <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">

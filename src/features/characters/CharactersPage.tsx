@@ -7,7 +7,6 @@ import { EditorialHeader, FilterPills, PillRow } from "@/components/editorial";
 import {
   characterPrefsKey,
   indexView,
-  introLine,
   metAt,
   parseCharacterPrefs,
   parseTier,
@@ -77,7 +76,6 @@ export function CharactersPage() {
       <div className="mx-auto max-w-[1240px] px-[18px] pt-4 pb-14 sm:px-8 sm:pt-6 lg:px-14 lg:pb-24">
         <EditorialHeader
           title="Who we’ve met"
-          intro={introLine(counts)}
           action={
             canEdit && (
               <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">

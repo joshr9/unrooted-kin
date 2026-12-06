@@ -7,7 +7,6 @@ import {
   firstMetPlace,
   indexView,
   initials,
-  introLine,
   mappedAncestor,
   matchesCharacter,
   metAt,
@@ -56,11 +55,6 @@ describe("tiers", () => {
     expect(entry("amara").relationshipCount).toBeGreaterThan(0);
   });
 
-  it("builds the intro line from live counts", () => {
-    expect(introLine(tierCounts(cast))).toBe("Six of the Kin, 30 who keep turning up, 10 gods and powers, and 51 faces from along the way.");
-    expect(introLine({ all: 2, party: 1, kin: 1, recurring: 0, deity: 1, once: 0 })).toBe("One of the Kin and one god or power.");
-    expect(introLine({ all: 0, party: 0, kin: 0, recurring: 0, deity: 0, once: 0 })).toMatch(/No one yet/);
-  });
 });
 
 describe("appearances and first met", () => {

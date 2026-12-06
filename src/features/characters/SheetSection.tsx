@@ -237,24 +237,32 @@ function Notes({ items }: { items: [string, string | null][] }) {
   );
 }
 
+/** One attack on one line: name and to-hit, then damage and range. Properties show when it opens. */
 function AttackRow({ a, spell }: { a: SheetStats["attacks"][number]; spell: boolean }) {
   const { details } = useDetails();
   const line = (
-    <>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-book text-[15px] font-bold">{a.name}</span>
-        <span className="font-book text-[16px] font-bold text-forest">{signed(a.toHit)}</span>
-      </div>
-      <p className="font-sans text-[12.5px] text-ink-soft">
+    <div className="flex flex-wrap items-baseline gap-x-2">
+      <span className="font-book text-[15px] font-bold">{a.name}</span>
+      <span className="font-book text-[15px] font-bold text-forest">{signed(a.toHit)}</span>
+      <span className="ml-auto font-sans text-[12.5px] text-ink-soft">
         <b className="font-medium text-ink">{a.damage}</b> · {a.range}
-        {a.properties.length > 0 && <> · {a.properties.join(", ")}</>}
-      </p>
-    </>
+      </span>
+    </div>
   );
   if (a.name === "Unarmed Strike") return <div className="pr-5">{line}</div>;
-  const props = spell ? [] : a.properties.map((p) => [p, details?.properties[detailKey(p)] ?? null] as [string, string | null]);
+  const props = a.properties.map((p) => [p, spell ? null : (details?.properties[detailKey(p)] ?? null)] as [string, string | null]);
+  const bare = props.filter(([, t]) => !t).map(([p]) => p);
   return (
-    <Expandable kind={spell ? "spells" : "items"} name={a.name} extra={<Notes items={props} />}>
+    <Expandable
+      kind={spell ? "spells" : "items"}
+      name={a.name}
+      extra={
+        <>
+          {bare.length > 0 && <p className="mb-2 font-sans text-[12.5px] text-ink-soft">{bare.join(", ")}</p>}
+          <Notes items={props} />
+        </>
+      }
+    >
       {line}
     </Expandable>
   );

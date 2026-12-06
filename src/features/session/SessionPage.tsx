@@ -8,9 +8,10 @@ import { Textarea } from "@/components/ui/input";
 import { canSeeNote, isOwnNote } from "@/domain/access";
 import { finishedTonight, openNotes, tableStage, wordCount, type TableStage } from "@/domain/sessionNotes";
 import { PageFrame } from "../journal/JournalPage";
-import { MemoryCard, newMemory, WritingAs } from "../memories/memories";
+import { cn } from "@/lib/utils";
+import { MemoryCard, newMemory, useMyCharacter, WritingAs } from "../memories/memories";
 import { NoteTakerTable } from "./SessionNotesPage";
-import { MySheet, Reference, TableTop, useTableRefresh, useTonightsMemories, useWhereTheKinAre } from "./table";
+import { MySheet, Reference, TableHeader, TableRecap, useTableRefresh, useTonightsMemories, useWhereTheKinAre, VitalsBar } from "./table";
 
 /**
  * At the table, each role gets one job. The note taker's page is her notes; everyone else
@@ -22,24 +23,54 @@ export function SessionPage() {
   return role === "editor" ? <NoteTakerTable /> : <CaptureTable />;
 }
 
+type View = "tonight" | "sheet" | "party";
+
+/**
+ * Players' view of the table. On a phone it's three views (tonight's feed, your sheet, the
+ * party) under a bar of your vitals that stays put; switching keeps a half-written memory. On a
+ * wide screen the feed and a sticky column with your sheet sit side by side.
+ */
 function CaptureTable() {
   const data = useCampaign();
   const { viewer } = useSession();
+  const me = useMyCharacter();
   const tonight = useTonightsMemories();
   const visible = data.notes.filter((n) => canSeeNote(viewer, n));
   const stage = tableStage(visible, data.episodes, tonight.length);
+  const [view, setView] = useState<View>("tonight");
+  const views: [View, string][] = [["tonight", "Tonight"], ...(me?.kind === "party" ? ([["sheet", "My sheet"]] as [View, string][]) : []), ["party", "Party"]];
+  const shown = views.some(([v]) => v === view) ? view : "tonight";
+  // Hidden rather than unmounted on a phone, so the composer keeps what's being written.
+  const only = (v: View) => shown !== v && "max-lg:hidden";
+  const openSheet = () => {
+    setView("sheet");
+    requestAnimationFrame(() => document.getElementById("my-sheet")?.scrollIntoView({ block: "start" }));
+  };
 
   return (
     <PageFrame wide>
-      <TableTop stage={stage} />
-      <details className="mt-3 rounded-xl border border-line bg-panel lg:hidden">
-        <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">Your sheet, the party &amp; threads</summary>
-        <MySheet className="px-4 pb-4" />
-        <Reference className="px-4 pb-4" />
-      </details>
+      <TableHeader />
+      <div className="sticky top-0 z-20 -mx-4 mt-2 border-b border-line bg-ivory/95 px-4 pb-2 backdrop-blur sm:-mx-8 sm:px-8 lg:hidden">
+        <VitalsBar onOpen={openSheet} />
+        <div role="tablist" aria-label="At the table" className="mt-1 flex gap-1 rounded-lg bg-parchment/70 p-1">
+          {views.map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={shown === v}
+              onClick={() => setView(v)}
+              className={cn("flex-1 rounded-md px-2 py-1.5 font-ledger text-[14px] tracking-[0.04em]", shown === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <TableRecap stage={stage} className={cn(only("tonight"))} />
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col">
+      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+        <div className={cn("flex min-w-0 flex-col", only("tonight"))}>
           <NotesPresence stage={stage} />
           <h2 className="eyebrow mt-4 mb-2">Tonight</h2>
           {tonight.length > 0 ? (
@@ -53,9 +84,9 @@ function CaptureTable() {
           )}
           <Composer />
         </div>
-        <aside className="hidden space-y-6 lg:block">
-          <MySheet />
-          <Reference />
+        <aside className="min-w-0 space-y-6 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
+          <MySheet id="my-sheet" className={cn("scroll-mt-32", only("sheet"))} />
+          <Reference className={cn(only("party"))} />
         </aside>
       </div>
     </PageFrame>

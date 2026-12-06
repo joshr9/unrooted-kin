@@ -12,6 +12,7 @@ import { ThreadStrip } from "@/components/ThreadStrip";
 import { canSeeNote, isTonight, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
 import type { CampaignData, Note } from "@/domain/schema";
 import { isMemory, type TableStage } from "@/domain/sessionNotes";
+import { signed } from "@/domain/ddbSheet";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { SheetTabs } from "../characters/SheetSection";
@@ -64,21 +65,37 @@ export function useTonightsMemories() {
 
 /** Title, where the Kin are, the sort banner, and the recap: open before play, one line after. */
 export function TableTop({ stage }: { stage: TableStage }) {
-  const data = useCampaign();
-  const here = useWhereTheKinAre();
-  const last = [...data.episodes].sort((a, b) => b.order - a.order)[0];
   return (
     <>
-      <EditorialHeader
-        title="At the table"
-        action={
-          here && (
-            <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest">
-              <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
-            </Link>
-          )
-        }
-      />
+      <TableHeader />
+      <TableRecap stage={stage} />
+    </>
+  );
+}
+
+/** "At the table", with where the Kin are. */
+export function TableHeader() {
+  const here = useWhereTheKinAre();
+  return (
+    <EditorialHeader
+      title="At the table"
+      action={
+        here && (
+          <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest">
+            <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
+          </Link>
+        )
+      }
+    />
+  );
+}
+
+/** The sort banner and the recap: open before play, one line after. */
+export function TableRecap({ stage, className }: { stage: TableStage; className?: string }) {
+  const data = useCampaign();
+  const last = [...data.episodes].sort((a, b) => b.order - a.order)[0];
+  return (
+    <div className={className}>
       <SortNotesBanner className="mt-3" />
       {stage === "before" ? (
         <div className="mt-3"><PreviouslyOn compact /></div>
@@ -96,7 +113,47 @@ export function TableTop({ stage }: { stage: TableStage }) {
           </details>
         )
       )}
-    </>
+    </div>
+  );
+}
+
+/**
+ * The numbers called out mid-fight, in one line that stays put: HP, AC, initiative, passive
+ * Perception, spell DC and attack, and slots. Tapping it opens the full sheet.
+ */
+export function VitalsBar({ onOpen, className }: { onOpen: () => void; className?: string }) {
+  const me = useMyCharacter();
+  const s = me?.kind === "party" ? me.sheet?.stats : null;
+  if (!s) return null;
+  const caster = s.spellcasting[0];
+  const items: [string, string | number][] = [
+    ["HP", s.maxHp ?? "—"],
+    ["AC", s.ac ?? "—"],
+    ["Init", s.initiative === null ? "—" : signed(s.initiative)],
+    ["PP", s.passivePerception ?? "—"],
+    ...(caster ? ([["DC", caster.dc], ["Hit", signed(caster.attack)]] as [string, string | number][]) : []),
+  ];
+  const slots = s.spellSlots.filter((n) => n > 0);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Your sheet: ${items.map(([k, v]) => `${k} ${v}`).join(", ")}. Open the full sheet.`}
+      className={cn("flex w-full items-baseline justify-between gap-x-1.5 overflow-x-auto py-1.5 text-left whitespace-nowrap [scrollbar-width:none]", className)}
+    >
+      {items.map(([k, v]) => (
+        <span key={k} className="shrink-0">
+          <span className="font-ledger text-[11.5px] text-ink-soft">{k}</span><b className="ml-[3px] font-book text-[15px]">{v}</b>
+        </span>
+      ))}
+      {slots.length > 0 && (
+        <span className="flex shrink-0 gap-[4px] font-sans text-[9px] tracking-[-0.04em] text-forest" aria-hidden>
+          {slots.map((n, i) => (
+            <span key={i}>{"●".repeat(n)}</span>
+          ))}
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -104,12 +161,12 @@ export function TableTop({ stage }: { stage: TableStage }) {
  * The viewer's own character sheet at the table: the numbers they reach for mid-fight. A Kin
  * player without a linked sheet gets a pointer to their profile instead; anyone else, nothing.
  */
-export function MySheet({ className }: { className?: string }) {
+export function MySheet({ className, id }: { className?: string; id?: string }) {
   const me = useMyCharacter();
   if (!me || me.kind !== "party") return null;
   const sheet = me.sheet;
   return (
-    <section className={className}>
+    <section id={id} className={className}>
       <h2 className="eyebrow mb-2">Your sheet</h2>
       {sheet?.stats ? (
         <>

@@ -16,7 +16,7 @@ import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
 import { MemoryCard, newMemory, useMyCharacter } from "../memories/memories";
-import { SheetSection } from "../characters/SheetSection";
+import { SheetSection, sheetTabsFor, type SheetTab } from "../characters/SheetSection";
 import { VitalsBar } from "../session/table";
 import { CharacterChoices } from "./CharacterPicker";
 
@@ -36,6 +36,7 @@ export function MePage() {
   const [isPrivate, setIsPrivate] = useState(true);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<View>("memories");
+  const [sheetTab, setSheetTab] = useState<SheetTab>("stats");
   const latest = useRef<Character | null>(null);
   latest.current = me;
 
@@ -74,11 +75,27 @@ export function MePage() {
   const isKin = me?.kind === "party";
   const views: [View, string][] = [["memories", "Memories"], ...(isKin ? ([["sheet", "Sheet"]] as [View, string][]) : []), ["story", "Story"]];
   const shownView = views.some(([v]) => v === view) ? view : "memories";
-  // On a phone one view at a time (hidden, not unmounted, so a half-written note stays); on a
-  // wide screen everything shows.
+  // On a phone one view at a time (hidden, not unmounted, so a half-written note stays). On a wide
+  // screen memories stay on the left and the right column shows the story or the sheet.
   const phone = (show: boolean) => !show && "max-lg:hidden";
+  const onSheet = shownView === "sheet";
+  const stats = isKin ? (me?.sheet?.stats ?? null) : null;
+  // The right column's tabs on a wide screen: the story, then the sheet's own tabs side by side
+  // (one row of tabs, not tabs inside tabs). Without stats yet, one Sheet tab to link it.
+  const sideTabs: { key: string; label: string; selected: boolean; pick: () => void }[] = [
+    { key: "story", label: "Story", selected: !onSheet, pick: () => setView("story") },
+    ...(stats
+      ? sheetTabsFor(stats).map(([t, label]) => ({ key: t, label, selected: onSheet && sheetTab === t, pick: () => {
+          setView("sheet");
+          setSheetTab(t);
+        } }))
+      : isKin
+        ? [{ key: "sheet", label: "Sheet", selected: onSheet, pick: () => setView("sheet") }]
+        : []),
+  ];
   const openSheet = () => {
     setView("sheet");
+    setSheetTab("stats");
     requestAnimationFrame(() => document.getElementById("me-sheet")?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
 
@@ -189,20 +206,39 @@ export function MePage() {
         </div>
 
         {me && (
-          <aside className="min-w-0 space-y-6">
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
+            {sideTabs.length > 1 && (
+              <div role="tablist" aria-label="Story and sheet" className="flex gap-1 rounded-lg bg-parchment/70 p-1 max-lg:hidden">
+                {sideTabs.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={t.selected}
+                    onClick={t.pick}
+                    className={cn("flex-1 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.04em]", t.selected ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
             {isKin && (
-              <div id="me-sheet" className={cn("scroll-mt-16", phone(shownView === "sheet"))}>
+              <div id="me-sheet" className={cn("scroll-mt-16", !onSheet && "hidden")}>
                 <SheetSection
                   name={me.name}
                   sheet={me.sheet}
                   editable={canEditOwnCharacter(viewer, me.id)}
                   autoRefresh={canEditOwnCharacter(viewer, me.id)}
                   onSave={saveSheet}
-                  headingClass="eyebrow mb-2"
+                  headingClass="eyebrow mb-2 lg:sr-only"
+                  tab={sheetTab}
+                  onTab={setSheetTab}
+                  tabsClassName="lg:hidden"
                 />
               </div>
             )}
-            <div className={cn("space-y-6", phone(shownView === "story"))}>
+            <div className={cn("space-y-6", onSheet ? "hidden" : phone(shownView === "story"))}>
             <section>
               <h3 className="eyebrow mb-2">Key moments</h3>
               {moments.length > 0 ? (

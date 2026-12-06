@@ -56,6 +56,9 @@ export function SheetSection({
   autoRefresh,
   onSave,
   headingClass,
+  tab,
+  onTab,
+  tabsClassName,
 }: {
   name: string;
   sheet: CharacterSheet | null;
@@ -66,6 +69,10 @@ export function SheetSection({
   /** Saves the sheet onto the latest copy of the character. `quiet`: no undo toast or history. */
   onSave: (sheet: CharacterSheet | null, opts?: { quiet?: boolean; label?: string }) => Promise<void>;
   headingClass: string;
+  /** Drive the Stats / Actions / Spells tabs from outside (see SheetTabs). */
+  tab?: SheetTab;
+  onTab?: (tab: SheetTab) => void;
+  tabsClassName?: string;
 }) {
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
@@ -140,7 +147,7 @@ export function SheetSection({
     <section aria-labelledby="sheet-h">
       <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
       {s ? (
-        <SheetTabs sheet={{ ...sheet, stats: s }} />
+        <SheetTabs sheet={{ ...sheet, stats: s }} tab={tab} onTab={onTab} tabsClassName={tabsClassName} />
       ) : (
         !busy && !error && <p className="font-book text-[16px] text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
       )}

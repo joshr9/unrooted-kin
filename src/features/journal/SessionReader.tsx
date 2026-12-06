@@ -16,6 +16,7 @@ import { MemoryCard } from "../memories/memories";
 import { toneVar, type JournalModel } from "./model";
 import { EpisodeEditButton, OriginalNotes } from "./notes";
 import { RouteMap } from "./RouteMap";
+import { cn } from "@/lib/utils";
 
 export const KIND_COLOR: Record<string, string> = {
   battle: "var(--j-k-battle)",
@@ -141,7 +142,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgb(var(--j-fade) / 0.15) 0%, rgb(var(--j-fade) / 0.4) 55%, rgb(var(--j-fade)) 100%)" }} />
         <div className="absolute inset-x-0 bottom-3.5 flex flex-wrap items-center gap-2.5 px-5 sm:px-12">
           <span className={`j-eyebrow ${isLatest ? "text-(--j-sage-light)!" : "text-(--j-text)!"}`}>{isLatest ? "Previously on…" : `Session ${s.n} of ${journal.sessions.length}`}</span>
-          {chapter && <span className="text-[13px] text-(--j-body)">· {chapter.title}</span>}
+          {chapter && <span className="font-ledger text-[15px] text-(--j-body)">· {chapter.title}</span>}
         </div>
       </div>
 
@@ -200,7 +201,8 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
         <article id="j-panel" role="tabpanel" aria-labelledby={m.tab === "summary" ? "j-tab-summary" : "j-tab-notes"} className="w-full max-w-[680px] min-w-0 flex-1">
           {m.tab === "summary" ? (
             <>
-              <p className="mb-7 font-book text-[19px] leading-[1.65] text-(--j-body)">{ep.summary || "No summary yet."}</p>
+              <p className={cn("mb-5 font-book text-[19px] leading-[1.65] text-(--j-body)", ep.summary && "drop-cap")}>{ep.summary || "No summary yet."}</p>
+              <div className="ornament" aria-hidden>✦ ✦ ✦</div>
               {s.events.length > 0 && (
                 <>
                   <h3 className="j-eyebrow mb-3 font-sans">Key moments</h3>

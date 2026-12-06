@@ -60,7 +60,7 @@ const CERTAINTY: Record<Certainty, { tone: "forest" | "gold" | "sky" | "plum"; l
 export function CertaintyBadge({ certainty }: { certainty: Certainty }) {
   const c = CERTAINTY[certainty];
   return (
-    <Badge tone={c.tone} title={c.hint}>
+    <Badge tone={c.tone} title={c.hint} className="font-ledger text-[13px] font-normal">
       {c.icon}
       {c.label}
     </Badge>

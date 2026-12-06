@@ -102,9 +102,10 @@ kept on the device and shown when offline; changes need a connection.
 
 - **Cinzel Decorative:** the wordmark.
 - **Cinzel:** headings, navigation and map labels.
-- **Alegreya:** titles and reading text.
+- **Libre Baskerville:** titles and reading text, like a rulebook.
+- **IM Fell English SC:** chapter titles and lore tags, like an old ledger.
 - **Alegreya Sans:** the interface.
-- **Caveat:** players' memories, so they read like notes in the margin.
+- **Homemade Apple:** players' memories, so they read like notes in the margin.
 
 The flame button in the header switches to **Candlelight**, a warm dark theme; the choice is
 remembered in each browser.

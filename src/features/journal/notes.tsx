@@ -86,7 +86,7 @@ export function OriginalNotes({ episodeId, line }: { episodeId: string; line: nu
         <div
           key={p.line}
           id={i === targetIndex ? "passage-target" : `L${p.line}`}
-          className={cn(i === targetIndex && "-mx-3 rounded-lg bg-(--j-gold-wash) px-3 py-1 outline outline-(--j-gold-line)")}
+          className={cn(i === 0 && "drop-cap", i === targetIndex && "-mx-3 rounded-lg bg-(--j-gold-wash) px-3 py-1 outline outline-(--j-gold-line)")}
         >
           <Markdown skipHtml components={MD_COMPONENTS}>{linkNames(tidy(p.body), data)}</Markdown>
         </div>

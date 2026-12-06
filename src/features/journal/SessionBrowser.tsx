@@ -303,6 +303,7 @@ function SessionRow({ s, m }: { s: Session; m: JournalModel }) {
 
 function GroupHeader({
   title,
+  ledger,
   meta,
   current,
   thumb,
@@ -310,6 +311,8 @@ function GroupHeader({
   onToggle,
 }: {
   title: string;
+  /** Chapter titles are set in the ledger face. */
+  ledger?: boolean;
   meta: string;
   current?: boolean;
   thumb: string;
@@ -320,7 +323,7 @@ function GroupHeader({
     <button type="button" className="j-group-head" aria-expanded={open} onClick={onToggle}>
       <span className="j-atlas size-10 flex-none rounded-lg shadow-[inset_0_0_0_1px_var(--j-line-strong)]" style={{ backgroundSize: "700% auto", backgroundPosition: thumb }} aria-hidden />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-book text-[16px] leading-snug font-semibold text-(--j-text)">{title}</span>
+        <span className={ledger ? "font-ledger text-[18px] leading-snug text-(--j-text)" : "font-book text-[16px] leading-snug font-semibold text-(--j-text)"}>{title}</span>
         <span className="text-[13px] text-(--j-soft)">
           {meta}
           {current && <span className="font-semibold text-(--j-sage)"> · Current</span>}
@@ -343,7 +346,7 @@ function ChapterList({ m }: { m: JournalModel }) {
         const count = `${filtering ? `${g.rows.length} of ` : ""}${g.all.length} session${g.all.length === 1 ? "" : "s"} · ${g.from === g.to ? g.from : `${g.from}–${g.to}`}`;
         return (
           <section key={g.chapter.id} className="border-b border-(--j-line)">
-            <GroupHeader title={g.chapter.title} meta={count} current={g.current} thumb={cropPosition(pos(g.chapter.focus), 7, 1)} open={open} onToggle={() => m.toggleOpen(g.chapter.id)} />
+            <GroupHeader title={g.chapter.title} ledger meta={count} current={g.current} thumb={cropPosition(pos(g.chapter.focus), 7, 1)} open={open} onToggle={() => m.toggleOpen(g.chapter.id)} />
             {open && (
               <div className="j-fade flex flex-col gap-0.5 pb-2.5">
                 {g.rows.map((s) => <SessionRow key={s.id} s={s} m={m} />)}

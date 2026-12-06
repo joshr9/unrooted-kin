@@ -7,19 +7,20 @@ const UPSTREAM = "https://character-service.dndbeyond.com/character/v5/character
 
 const json = (body: unknown, status: number, cache: string) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": cache } });
-const fail = (error: SheetFetchError, status: number) => json({ error }, status, "no-store");
+/** `detail` (upstream status or fetch error) is for whoever reads the network log, not the player. */
+const fail = (error: SheetFetchError, status: number, detail?: string) => json(detail ? { error, detail } : { error }, status, "no-store");
 
 export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fetch): Promise<Response> {
   if (!/^\d{1,12}$/.test(id)) return fail("bad-id", 400);
   let res: Response;
   try {
-    res = await fetchImpl(UPSTREAM + id, { headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(8000) });
-  } catch {
-    return fail("unreachable", 502);
+    res = await fetchImpl(UPSTREAM + id, { headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(8000) });
+  } catch (e) {
+    return fail("unreachable", 502, e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : "fetch failed");
   }
   if (res.status === 404) return fail("not-found", 404);
   if (res.status === 401 || res.status === 403) return fail("private", 403);
-  if (!res.ok) return fail("unreachable", 502);
+  if (!res.ok) return fail("unreachable", 502, `upstream ${res.status}`);
   let body: unknown;
   try {
     body = await res.json();

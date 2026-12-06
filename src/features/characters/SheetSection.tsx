@@ -1,7 +1,7 @@
 // A Kin character's D&D Beyond sheet on their profile: the player pastes the link once, and the
 // atlas keeps a stat block from it. D&D Beyond stays the real sheet; this is the summary.
 import { ExternalLink } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,6 +16,7 @@ import {
   type SheetFetchError,
 } from "@/domain/ddbSheet";
 import { SheetStats, type CharacterSheet } from "@/domain/schema";
+import { cn } from "@/lib/utils";
 
 /** Pull the stat block for a D&D Beyond character through the atlas's /api/ddb helper. */
 export async function fetchSheetStats(ddbId: string): Promise<{ stats: SheetStats } | { error: SheetFetchError }> {
@@ -136,28 +137,7 @@ export function SheetSection({
     <section aria-labelledby="sheet-h">
       <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
       {s ? (
-        <div className="rounded-lg border border-line bg-card px-4 pt-3.5 pb-4">
-          <p className="font-book text-[17px] leading-snug font-bold">{classLine(s) || "No class yet"}</p>
-          <p className="mt-0.5 font-sans text-[14px] text-ink-soft">
-            {[s.species, s.classes[0]?.subclass].filter(Boolean).join(" · ")}
-          </p>
-          <dl className="mt-3.5 grid grid-cols-4 gap-2 text-center">
-            <Stat label="HP" value={s.maxHp ?? "—"} />
-            <Stat label="AC" value={s.ac ?? "—"} title={s.ac === null ? "Worked out on the sheet (magic items or class features)" : undefined} />
-            <Stat label="Speed" value={s.speed ?? "—"} />
-            <Stat label="Prof" value={signed(s.proficiency)} />
-          </dl>
-          <dl className="mt-2.5 grid grid-cols-3 gap-2 text-center">
-            {ABILITY_LABEL.map(([k, label]) => (
-              <div key={k} className="rounded-md bg-parchment/60 py-1.5">
-                <dt className="font-ledger text-[13px] tracking-[0.06em] text-ink-soft">{label}</dt>
-                <dd className="font-book text-[18px] leading-tight font-bold">{signed(abilityMod(s.abilities[k]))}</dd>
-                <dd className="font-sans text-[12px] text-ink-faint">{s.abilities[k]}</dd>
-              </div>
-            ))}
-          </dl>
-          {s.ac === null && <p className="mt-2.5 font-sans text-[12.5px] text-ink-faint">AC is on the sheet: it depends on items or features the atlas doesn’t add up.</p>}
-        </div>
+        <StatBlock stats={s} />
       ) : (
         !busy && !error && <p className="font-book text-[16px] text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
       )}
@@ -176,6 +156,141 @@ export function SheetSection({
       </div>
       {sheet.fetchedAt && <p className="mt-1 font-sans text-[12.5px] text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>}
     </section>
+  );
+}
+
+const ORDINAL = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
+const ABILITY_SHORT = Object.fromEntries(ABILITY_LABEL) as Record<string, string>;
+
+/**
+ * The stat block: the profile's full one, or `compact` for Session mode (no species line, skills
+ * and features folded away). Stats saved before the combat numbers existed show what they have.
+ */
+export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; compact?: boolean }) {
+  const saves = new Map(s.saves.map((v) => [v.ability, v]));
+  const trained = s.skills.filter((k) => k.prof === "proficient" || k.prof === "expertise");
+  const caster = s.spellcasting;
+  const tiles: [string, string | number, string?][] = [
+    ["HP", s.maxHp ?? "—"],
+    ["AC", s.ac ?? "—", s.ac === null ? "Worked out on the sheet (magic items or class features)" : undefined],
+    ["Init", s.initiative === null ? "—" : signed(s.initiative)],
+    ["Speed", s.speed ?? "—"],
+    ["Prof", signed(s.proficiency)],
+    ["Passive", s.passivePerception ?? "—", "Passive Perception"],
+    ...(caster.length === 1 ? ([["Spell DC", caster[0]!.dc], ["Spell hit", signed(caster[0]!.attack)]] as [string, string | number][]) : []),
+  ];
+  return (
+    <div className="rounded-lg border border-line bg-card px-4 pt-3.5 pb-4">
+      <p className="font-book text-[17px] leading-snug font-bold">{classLine(s) || "No class yet"}</p>
+      {!compact && <p className="mt-0.5 font-sans text-[14px] text-ink-soft">{[s.species, s.classes[0]?.subclass].filter(Boolean).join(" · ")}</p>}
+      <dl className="mt-3.5 grid grid-cols-4 gap-2 text-center">
+        {tiles.map(([label, value, title]) => (
+          <Stat key={label} label={label} value={value} title={title} />
+        ))}
+      </dl>
+      <dl className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+        {ABILITY_LABEL.map(([k, label]) => {
+          const save = saves.get(k);
+          return (
+            <div key={k} className="rounded-md bg-parchment/60 py-1.5">
+              <dt className="font-ledger text-[13px] tracking-[0.06em] text-ink-soft">{label}</dt>
+              <dd className="font-book text-[18px] leading-tight font-bold">{signed(abilityMod(s.abilities[k]))}</dd>
+              <dd className="font-sans text-[12px] text-ink-faint">{s.abilities[k]}</dd>
+              {save && (
+                <dd className={cn("mt-0.5 font-sans text-[12px]", save.prof ? "font-semibold text-forest" : "text-ink-soft")} title={save.prof ? "Proficient save" : undefined}>
+                  Save {signed(save.mod)}
+                  {save.prof && <span aria-label="proficient"> ●</span>}
+                </dd>
+              )}
+            </div>
+          );
+        })}
+      </dl>
+      {s.ac === null && !compact && <p className="mt-2.5 font-sans text-[12.5px] text-ink-faint">AC is on the sheet: it depends on items or features the atlas doesn’t add up.</p>}
+
+      {caster.length > 1 && (
+        <p className="mt-3 font-sans text-[13.5px] text-ink-soft">
+          {caster.map((c) => `${c.className} (${ABILITY_SHORT[c.ability]}): DC ${c.dc}, ${signed(c.attack)} to hit`).join(" · ")}
+        </p>
+      )}
+      {s.spellSlots.length > 0 && (
+        <SheetPart title="Spell slots">
+          <p className="flex flex-wrap gap-x-3.5 gap-y-1 font-sans text-[13.5px]">
+            {s.spellSlots.map((n, i) =>
+              n > 0 ? (
+                <span key={i} className="whitespace-nowrap">
+                  <span className="text-ink-soft">{ORDINAL[i]}</span> <span aria-label={`${n} slots`} className="tracking-[0.08em] text-forest">{"●".repeat(n)}</span>
+                </span>
+              ) : null,
+            )}
+          </p>
+        </SheetPart>
+      )}
+      {trained.length > 0 && (
+        <SheetPart title="Proficient in">
+          <p className="font-sans text-[13.5px] leading-relaxed">
+            {trained.map((k, i) => (
+              <Fragment key={k.name}>
+                {i > 0 && <span className="text-ink-faint"> · </span>}
+                <span className="whitespace-nowrap">
+                  {k.name} <b>{signed(k.mod)}</b>
+                  {k.prof === "expertise" && <span className="text-forest" title="Expertise"> ●●</span>}
+                </span>
+              </Fragment>
+            ))}
+          </p>
+        </SheetPart>
+      )}
+      {s.skills.length > 0 && (
+        <details className="mt-2 font-sans text-[13px]">
+          <summary className="cursor-pointer text-forest">All skills</summary>
+          <ul className="mt-1.5 grid grid-cols-2 gap-x-3">
+            {s.skills.map((k) => (
+              <li key={k.name} className={cn("flex justify-between gap-2 border-b border-line py-0.5", k.prof === "none" && "text-ink-soft")}>
+                <span className="truncate">
+                  {k.name}
+                  <span className="text-ink-faint"> {ABILITY_SHORT[k.ability]}</span>
+                </span>
+                <b className={k.prof === "none" ? "font-normal" : undefined}>{signed(k.mod)}</b>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {s.features.length > 0 &&
+        (compact ? (
+          <details className="mt-2 font-sans text-[13px]">
+            <summary className="cursor-pointer text-forest">Features ({s.features.length})</summary>
+            <FeatureList features={s.features} />
+          </details>
+        ) : (
+          <SheetPart title="Features">
+            <FeatureList features={s.features} />
+          </SheetPart>
+        ))}
+    </div>
+  );
+}
+
+function SheetPart({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-3.5 border-t border-line pt-2.5">
+      <h4 className="mb-1 font-ledger text-[13px] tracking-[0.06em] text-ink-soft">{title}</h4>
+      {children}
+    </div>
+  );
+}
+
+function FeatureList({ features }: { features: SheetStats["features"] }) {
+  return (
+    <p className="mt-1 font-sans text-[13.5px] leading-relaxed">
+      {features.map((f, i) => (
+        <span key={f.name} title={`From level ${f.level}`}>
+          {i > 0 && <span className="text-ink-faint"> · </span>}
+          {f.name}
+        </span>
+      ))}
+    </p>
   );
 }
 

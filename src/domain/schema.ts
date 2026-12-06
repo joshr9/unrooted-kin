@@ -219,6 +219,20 @@ export const SheetStats = z.object({
   speed: z.number().int().min(0).max(500).nullable(),
   proficiency: z.number().int().min(0).max(10),
   avatarUrl: z.string().max(500).nullable(),
+  // Combat numbers. Defaults keep stats saved before these existed readable.
+  saves: z.array(z.object({ ability: z.enum(["str", "dex", "con", "int", "wis", "cha"]), mod: z.number().int(), prof: z.boolean() })).max(6).default([]),
+  skills: z
+    .array(z.object({ name: z.string().max(40), ability: z.enum(["str", "dex", "con", "int", "wis", "cha"]), mod: z.number().int(), prof: z.enum(["none", "half", "proficient", "expertise"]) }))
+    .max(18)
+    .default([]),
+  initiative: z.number().int().nullable().default(null),
+  passivePerception: z.number().int().nullable().default(null),
+  /** One entry per spellcasting class: "Paladin · Cha · DC 16 · +8". */
+  spellcasting: z.array(z.object({ className: z.string().max(100), ability: z.enum(["str", "dex", "con", "int", "wis", "cha"]), dc: z.number().int(), attack: z.number().int() })).max(6).default([]),
+  /** Slots per spell level (1st first), for a single spellcasting class; empty when unknown. */
+  spellSlots: z.array(z.number().int().min(0).max(9)).max(9).default([]),
+  /** Class and subclass features up to the character's level, bookkeeping entries left out. */
+  features: z.array(z.object({ name: z.string().max(80), level: z.number().int().min(0).max(30) })).max(40).default([]),
 });
 export type SheetStats = z.infer<typeof SheetStats>;
 

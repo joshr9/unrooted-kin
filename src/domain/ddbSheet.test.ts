@@ -138,6 +138,42 @@ describe("statsFromDdb", () => {
     expect(s.proficiency).toBe(4);
   });
 
+  it("works out Dorian's combat numbers and features", () => {
+    const s = statsFromDdb(dorian)!;
+    // Aura of Protection adds his Cha modifier (+4) to every save.
+    const save = Object.fromEntries(s.saves.map((v) => [v.ability, [v.mod, v.prof]]));
+    expect(save).toEqual({ str: [8, false], dex: [6, false], con: [12, true], int: [3, false], wis: [10, true], cha: [12, true] });
+    const skill = Object.fromEntries(s.skills.map((k) => [k.name, [k.mod, k.prof]]));
+    expect(s.skills).toHaveLength(18);
+    expect(skill.Intimidation).toEqual([8, "proficient"]);
+    expect(skill.Stealth).toEqual([6, "proficient"]);
+    expect(skill.Arcana).toEqual([3, "proficient"]);
+    expect(skill.Athletics).toEqual([4, "none"]);
+    expect(s.initiative).toBe(2);
+    expect(s.passivePerception).toBe(12);
+    expect(s.spellcasting).toEqual([{ className: "Paladin", ability: "cha", dc: 16, attack: 8 }]);
+    expect(s.spellSlots).toEqual([4, 3, 2]);
+    const names = s.features.map((f) => f.name);
+    expect(names).toContain("Lay On Hands");
+    expect(names).toContain("Aura of Protection");
+    expect(names).toContain("Vow of Enmity");
+    expect(names.some((n) => /ability score|core paladin|subclass|spellcasting/i.test(n))).toBe(false);
+  });
+
+  it("counts expertise, Jack of All Trades and conditional bonuses the way the sheet does", () => {
+    const d = structuredClone(paladin.data);
+    d.modifiers.class.push(
+      { type: "expertise", subType: "stealth", value: null } as never,
+      { type: "half-proficiency", subType: "ability-checks", value: null } as never,
+      { type: "bonus", subType: "saving-throws", value: 1, restriction: "against spells" } as never,
+    );
+    const s = statsFromDdb(d)!;
+    expect(s.skills.find((k) => k.name === "Stealth")).toMatchObject({ mod: 0 + 8, prof: "expertise" });
+    expect(s.skills.find((k) => k.name === "Nature")).toMatchObject({ mod: -1 + 2, prof: "half" });
+    expect(s.initiative).toBe(0 + 2);
+    expect(s.saves.find((v) => v.ability === "dex")!.mod).toBe(0);
+  });
+
   it("orders multiclass by the starting class and rejects things that aren't characters", () => {
     const d = structuredClone(paladin.data);
     d.classes = [

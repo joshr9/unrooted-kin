@@ -26,11 +26,416 @@
     "isStartingClass": true,
     "definition": {
      "name": "Paladin",
-     "hitDice": 10
+     "hitDice": 10,
+     "canCastSpells": true,
+     "spellCastingAbilityId": 6,
+     "spellRules": {
+      "levelSpellSlots": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        3,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
     },
     "subclassDefinition": {
-     "name": "Oath of Vengeance"
-    }
+     "name": "Oath of Vengeance",
+     "hitDice": 10,
+     "canCastSpells": false,
+     "spellCastingAbilityId": 6,
+     "spellRules": null
+    },
+    "classFeatures": [
+     {
+      "definition": {
+       "name": "Oath of Vengeance Spells",
+       "requiredLevel": 3
+      }
+     },
+     {
+      "definition": {
+       "name": "Vow of Enmity",
+       "requiredLevel": 3
+      }
+     },
+     {
+      "definition": {
+       "name": "Relentless Avenger",
+       "requiredLevel": 7
+      }
+     },
+     {
+      "definition": {
+       "name": "Soul of Vengeance",
+       "requiredLevel": 15
+      }
+     },
+     {
+      "definition": {
+       "name": "Avenging Angel",
+       "requiredLevel": 20
+      }
+     },
+     {
+      "definition": {
+       "name": "Avenging Angel",
+       "requiredLevel": 20
+      }
+     },
+     {
+      "definition": {
+       "name": "Core Paladin Traits",
+       "requiredLevel": 1
+      }
+     },
+     {
+      "definition": {
+       "name": "Lay On Hands",
+       "requiredLevel": 1
+      }
+     },
+     {
+      "definition": {
+       "name": "Spellcasting",
+       "requiredLevel": 1
+      }
+     },
+     {
+      "definition": {
+       "name": "Weapon Mastery",
+       "requiredLevel": 1
+      }
+     },
+     {
+      "definition": {
+       "name": "Fighting Style",
+       "requiredLevel": 2
+      }
+     },
+     {
+      "definition": {
+       "name": "Paladin’s Smite",
+       "requiredLevel": 2
+      }
+     },
+     {
+      "definition": {
+       "name": "Channel Divinity",
+       "requiredLevel": 3
+      }
+     },
+     {
+      "definition": {
+       "name": "Paladin Subclass",
+       "requiredLevel": 3
+      }
+     },
+     {
+      "definition": {
+       "name": "Ability Score Improvement",
+       "requiredLevel": 4
+      }
+     },
+     {
+      "definition": {
+       "name": "Extra Attack",
+       "requiredLevel": 5
+      }
+     },
+     {
+      "definition": {
+       "name": "Faithful Steed",
+       "requiredLevel": 5
+      }
+     },
+     {
+      "definition": {
+       "name": "Aura of Protection",
+       "requiredLevel": 6
+      }
+     },
+     {
+      "definition": {
+       "name": "8: Ability Score Improvement",
+       "requiredLevel": 8
+      }
+     },
+     {
+      "definition": {
+       "name": "Abjure Foes",
+       "requiredLevel": 9
+      }
+     },
+     {
+      "definition": {
+       "name": "Aura of Courage",
+       "requiredLevel": 10
+      }
+     },
+     {
+      "definition": {
+       "name": "Radiant Strikes",
+       "requiredLevel": 11
+      }
+     },
+     {
+      "definition": {
+       "name": "12: Ability Score Improvement",
+       "requiredLevel": 12
+      }
+     },
+     {
+      "definition": {
+       "name": "Restoring Touch",
+       "requiredLevel": 14
+      }
+     },
+     {
+      "definition": {
+       "name": "16: Ability Score Improvement",
+       "requiredLevel": 16
+      }
+     },
+     {
+      "definition": {
+       "name": "Aura Expansion",
+       "requiredLevel": 18
+      }
+     },
+     {
+      "definition": {
+       "name": "Epic Boon",
+       "requiredLevel": 19
+      }
+     }
+    ]
    }
   ],
   "stats": [
@@ -153,35 +558,45 @@
      "subType": "stealth",
      "value": null,
      "fixedValue": null,
-     "componentId": 13856144
+     "componentId": 13856144,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "size",
      "subType": "medium",
      "value": null,
      "fixedValue": null,
-     "componentId": 13856147
+     "componentId": 13856147,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "language",
      "subType": "common",
      "value": null,
      "fixedValue": null,
-     "componentId": 13856150
+     "componentId": 13856150,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "language",
      "subType": "halfling",
      "value": null,
      "fixedValue": null,
-     "componentId": 13856150
+     "componentId": 13856150,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "language",
      "subType": "elvish",
      "value": null,
      "fixedValue": null,
-     "componentId": 13856150
+     "componentId": 13856150,
+     "statId": null,
+     "restriction": ""
     }
    ],
    "class": [
@@ -190,98 +605,126 @@
      "subType": "charisma-saving-throws",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "wisdom-saving-throws",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "intimidation",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "medicine",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "simple-weapons",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "martial-weapons",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "light-armor",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "medium-armor",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "shields",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "heavy-armor",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292281
+     "componentId": 10292281,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "set",
      "subType": "subclass",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292288
+     "componentId": 10292288,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "set",
      "subType": "extra-attacks",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 10292290
+     "componentId": 10292290,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "saving-throws",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292292
+     "componentId": 10292292,
+     "statId": 6,
+     "restriction": ""
     },
     {
      "type": "immunity",
      "subType": "frightened",
      "value": null,
      "fixedValue": null,
-     "componentId": 10292295
+     "componentId": 10292295,
+     "statId": null,
+     "restriction": "while in your Aura of Protection."
     }
    ],
    "background": [
@@ -290,21 +733,27 @@
      "subType": "arcana",
      "value": null,
      "fixedValue": null,
-     "componentId": 406485
+     "componentId": 406485,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "history",
      "value": null,
      "fixedValue": null,
-     "componentId": 406485
+     "componentId": 406485,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "calligraphers-supplies",
      "value": null,
      "fixedValue": null,
-     "componentId": 406485
+     "componentId": 406485,
+     "statId": null,
+     "restriction": ""
     }
    ],
    "item": [
@@ -313,105 +762,135 @@
      "subType": "stealth",
      "value": null,
      "fixedValue": null,
-     "componentId": 4608
+     "componentId": 4608,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "set",
      "subType": "innate-speed-flying",
      "value": 40,
      "fixedValue": 40,
-     "componentId": 4608
+     "componentId": 4608,
+     "statId": null,
+     "restriction": "In an area of dim light or darkness, you can grip the edges of the cloak with both hands"
     },
     {
      "type": "bonus",
      "subType": "hit-points",
      "value": null,
      "fixedValue": 8,
-     "componentId": 5134
+     "componentId": 5134,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "armor-class",
      "value": 3,
      "fixedValue": 3,
-     "componentId": 5158
+     "componentId": 5158,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "magic",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 5245
+     "componentId": 5245,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "hit-points",
      "value": null,
      "fixedValue": 2,
-     "componentId": 8960641
+     "componentId": 8960641,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "set",
      "subType": "strength-score",
      "value": 21,
      "fixedValue": 21,
-     "componentId": 4706
+     "componentId": 4706,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "magic",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 9694007
+     "componentId": 9694007,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "melee-weapon-attacks",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 10253621
+     "componentId": 10253621,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "hit-points",
      "value": null,
      "fixedValue": 4,
-     "componentId": 10332814
+     "componentId": 10332814,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "magic",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 10335784
+     "componentId": 10335784,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "damage",
      "subType": "necrotic",
      "value": null,
      "fixedValue": null,
-     "componentId": 10335784
+     "componentId": 10335784,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "magic",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 10376977
+     "componentId": 10376977,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "armor-class",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 11407876
+     "componentId": 11407876,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "damage",
      "subType": "radiant",
      "value": null,
      "fixedValue": null,
-     "componentId": 11407876
+     "componentId": 11407876,
+     "statId": null,
+     "restriction": "Upon successful melee strike of the armor, the attacker receives radiant damage"
     }
    ],
    "feat": [
@@ -420,126 +899,162 @@
      "subType": "charisma-score",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 1789092
+     "componentId": 1789092,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "charisma-score",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 1789092
+     "componentId": 1789092,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "damage",
      "subType": "one-handed-melee-attacks",
      "value": 2,
      "fixedValue": 2,
-     "componentId": 1789131
+     "componentId": 1789131,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "ignore",
      "subType": "dual-wield-modifier-restrictions",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789207
+     "componentId": 1789207,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "poisoners-kit",
      "value": null,
      "fixedValue": null,
-     "componentId": 2075941
+     "componentId": 2075941,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "set",
      "subType": "speed-flying",
      "value": 30,
      "fixedValue": 30,
-     "componentId": 2450531
+     "componentId": 2450531,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "wisdom-score",
      "value": 2,
      "fixedValue": 2,
-     "componentId": 1789181
+     "componentId": 1789181,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "constitution-score",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 1789181
+     "componentId": 1789181,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "sap-longsword",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "sap-longsword-silver",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "sap-longsword-silver",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "vex-rapier",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "vex-rapier-silver",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "vex-rapier-wooden",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "vex-rapier-silver",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "weapon-mastery",
      "subType": "vex-rapier-wooden",
      "value": null,
      "fixedValue": null,
-     "componentId": 1789212
+     "componentId": 1789212,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "bonus",
      "subType": "constitution-score",
      "value": 1,
      "fixedValue": 1,
-     "componentId": 1878696
+     "componentId": 1878696,
+     "statId": null,
+     "restriction": ""
     },
     {
      "type": "proficiency",
      "subType": "constitution-saving-throws",
      "value": null,
      "fixedValue": null,
-     "componentId": 1878696
+     "componentId": 1878696,
+     "statId": null,
+     "restriction": ""
     }
    ],
    "condition": []

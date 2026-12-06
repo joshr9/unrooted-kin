@@ -10,7 +10,7 @@ import { finishedTonight, openNotes, tableStage, wordCount, type TableStage } fr
 import { PageFrame } from "../journal/JournalPage";
 import { MemoryCard, newMemory, WritingAs } from "../memories/memories";
 import { NoteTakerTable } from "./SessionNotesPage";
-import { Reference, TableTop, useTableRefresh, useTonightsMemories, useWhereTheKinAre } from "./table";
+import { MySheet, Reference, TableTop, useTableRefresh, useTonightsMemories, useWhereTheKinAre } from "./table";
 
 /**
  * At the table, each role gets one job. The note taker's page is her notes; everyone else
@@ -33,7 +33,8 @@ function CaptureTable() {
     <PageFrame wide>
       <TableTop stage={stage} />
       <details className="mt-3 rounded-xl border border-line bg-panel lg:hidden">
-        <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">The party &amp; threads</summary>
+        <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">Your sheet, the party &amp; threads</summary>
+        <MySheet className="px-4 pb-4" />
         <Reference className="px-4 pb-4" />
       </details>
 
@@ -52,7 +53,8 @@ function CaptureTable() {
           )}
           <Composer />
         </div>
-        <aside className="hidden lg:block">
+        <aside className="hidden space-y-6 lg:block">
+          <MySheet />
           <Reference />
         </aside>
       </div>

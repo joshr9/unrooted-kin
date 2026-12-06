@@ -15,7 +15,7 @@ import { Note as NoteSchema, type CampaignData, type Note } from "@/domain/schem
 import { finishedTonight, isFinished, isSessionNotes, lastWritten, openNotes, sortedNoteIds, stripTags, tableStage, tagAtCaret, wordCount } from "@/domain/sessionNotes";
 import { cn, uniqueId } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
-import { MemoryRail, TableTop, useTonightsMemories } from "./table";
+import { MemoryRail, MySheet, TableTop, useTonightsMemories } from "./table";
 
 const AUTHOR_KEY = "unrooted-kin:author";
 const SAVE_AFTER_MS = 1500;
@@ -261,7 +261,10 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
             </p>
             <TaggingEditor value={text} onChange={setText} data={data} />
           </div>
-          <MemoryRail text={text} onAdd={add} className="mt-3 hidden lg:block" />
+          <div className="mt-3 hidden space-y-6 lg:block">
+            <MemoryRail text={text} onAdd={add} />
+            <MySheet />
+          </div>
         </div>
       )}
     </PageFrame>

@@ -36,7 +36,8 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
-type Modifier = { type: string; subType: string; value: number | null };
+/** statId: "add that ability's modifier" (Aura of Protection). restriction: conditional ("against spells"). */
+type Modifier = { type: string; subType: string; value: number | null; statId: number | null; restriction: string };
 
 /** Item definition ids whose modifiers are in effect: equipped, and attuned if the item needs it. */
 function activeItems(c: Obj): Set<unknown> {
@@ -62,7 +63,7 @@ function modifiersOf(c: Obj): Modifier[] {
     arr(list).flatMap((m) => {
       const o = obj(m);
       if (!o || (group === "item" && !active.has(o.componentId))) return [];
-      return [{ type: str(o.type), subType: str(o.subType), value: num(o.value) ?? num(o.fixedValue) }];
+      return [{ type: str(o.type), subType: str(o.subType), value: num(o.value) ?? num(o.fixedValue), statId: num(o.statId), restriction: str(o.restriction).trim() }];
     }),
   );
 }
@@ -168,6 +169,7 @@ export function statsFromDdb(raw: unknown): SheetStats | null {
   const decorations = obj(c.decorations);
   const avatar = str(decorations?.avatarUrl) || str(c.avatarUrl);
 
+  const combat = combatNumbers(c, abilities, proficiencyFor(level), mods);
   const parsed = SheetStats.safeParse({
     name: c.name.trim().slice(0, 200),
     species: (str(race?.fullName) || str(race?.baseName) || str(race?.baseRaceName)).slice(0, 200),
@@ -179,8 +181,104 @@ export function statsFromDdb(raw: unknown): SheetStats | null {
     speed: walkingSpeed(c, mods),
     proficiency: proficiencyFor(level),
     avatarUrl: /^https:\/\//.test(avatar) ? avatar.slice(0, 500) : null,
+    ...combat,
+    features: classFeatures(c),
   });
   return parsed.success ? parsed.data : null;
+}
+
+const SKILLS: [string, string, Ability][] = [
+  ["acrobatics", "Acrobatics", "dex"],
+  ["animal-handling", "Animal Handling", "wis"],
+  ["arcana", "Arcana", "int"],
+  ["athletics", "Athletics", "str"],
+  ["deception", "Deception", "cha"],
+  ["history", "History", "int"],
+  ["insight", "Insight", "wis"],
+  ["intimidation", "Intimidation", "cha"],
+  ["investigation", "Investigation", "int"],
+  ["medicine", "Medicine", "wis"],
+  ["nature", "Nature", "int"],
+  ["perception", "Perception", "wis"],
+  ["performance", "Performance", "cha"],
+  ["persuasion", "Persuasion", "cha"],
+  ["religion", "Religion", "int"],
+  ["sleight-of-hand", "Sleight of Hand", "dex"],
+  ["stealth", "Stealth", "dex"],
+  ["survival", "Survival", "wis"],
+];
+const ABILITY_BY_ID: Record<number, Ability> = { 1: "str", 2: "dex", 3: "con", 4: "int", 5: "wis", 6: "cha" };
+
+function combatNumbers(c: Obj, scores: Record<Ability, number>, prof: number, all: Modifier[]) {
+  // Conditional bonuses ("+1 against spells") aren't part of the number on the sheet.
+  const mods = all.filter((m) => !m.restriction);
+  const mod = (a: Ability) => abilityMod(scores[a]);
+  /** A bonus's amount: its value, or an ability modifier when it names one (Aura of Protection: +Cha). */
+  const amount = (m: Modifier) => m.value ?? (m.statId && ABILITY_BY_ID[m.statId] ? mod(ABILITY_BY_ID[m.statId]!) : 0);
+  const has = (type: string, ...subTypes: string[]) => mods.some((m) => m.type === type && subTypes.includes(m.subType));
+  const bonus = (...subTypes: string[]) => mods.reduce((n, m) => (m.type === "bonus" && subTypes.includes(m.subType) ? n + amount(m) : n), 0);
+  const half = (...subTypes: string[]) =>
+    has("half-proficiency-round-up", ...subTypes) ? Math.ceil(prof / 2) : has("half-proficiency", ...subTypes) ? Math.floor(prof / 2) : 0;
+
+  const saves = ABILITIES.map((a) => {
+    const proficient = has("proficiency", `${ABILITY_NAME[a]}-saving-throws`, "saving-throws");
+    return { ability: a, prof: proficient, mod: mod(a) + (proficient ? prof : 0) + bonus("saving-throws", `${ABILITY_NAME[a]}-saving-throws`) };
+  });
+
+  const skills = SKILLS.map(([key, name, a]) => {
+    const level = has("expertise", key) ? "expertise" : has("proficiency", key) ? "proficient" : half(key, "ability-checks", `${ABILITY_NAME[a]}-ability-checks`) ? "half" : "none";
+    const profPart = level === "expertise" ? prof * 2 : level === "proficient" ? prof : level === "half" ? half(key, "ability-checks", `${ABILITY_NAME[a]}-ability-checks`) : 0;
+    return { name, ability: a, prof: level, mod: mod(a) + profPart + bonus(key, "ability-checks", `${ABILITY_NAME[a]}-ability-checks`) };
+  });
+  const perception = skills.find((k) => k.name === "Perception")!;
+
+  const initiativeProf = has("proficiency", "initiative") ? prof : half("initiative", "ability-checks", "dexterity-ability-checks");
+  const initiative = mod("dex") + initiativeProf + bonus("initiative", "ability-checks", "dexterity-ability-checks");
+
+  // Spellcasting: a class that casts, or a subclass that grants it (Eldritch Knight, Arcane Trickster).
+  const casters = arr(c.classes).flatMap((k) => {
+    const o = obj(k);
+    const def = obj(o?.definition);
+    const sub = obj(o?.subclassDefinition);
+    const source = def?.canCastSpells === true ? def : sub?.canCastSpells === true ? sub : null;
+    const ability = ABILITY_BY_ID[num(source?.spellCastingAbilityId) ?? 0];
+    if (!o || !def || !source || !ability) return [];
+    const row = arr(obj(source.spellRules)?.levelSpellSlots)[num(o.level) ?? 0];
+    return [{ className: str(def.name), ability, slots: arr(row).map((n) => num(n) ?? 0) }];
+  });
+  const spellcasting = casters.map(({ className, ability }) => ({
+    className,
+    ability,
+    dc: 8 + prof + mod(ability) + bonus("spell-save-dc"),
+    attack: prof + mod(ability) + bonus("spell-attacks"),
+  }));
+  // Multiclass slots follow their own table; only a single caster's row is safe to show.
+  const slots = casters.length === 1 ? casters[0]!.slots : [];
+  while (slots.length && slots[slots.length - 1] === 0) slots.pop();
+
+  return { saves, skills, initiative, passivePerception: 10 + perception.mod + bonus("passive-perception"), spellcasting, spellSlots: slots.slice(0, 9) };
+}
+
+/** Entries every class has that say nothing about this character. */
+const BOOKKEEPING_FEATURE = /^(?:\d+:\s*)?(?:ability score improvement|core .+ traits|spellcasting|proficiencies|hit points|equipment|epic boon|.+ subclass|.+ spells)$/i;
+
+function classFeatures(c: Obj): { name: string; level: number }[] {
+  const seen = new Set<string>();
+  const out: { name: string; level: number }[] = [];
+  for (const k of arr(c.classes)) {
+    const o = obj(k);
+    const level = num(o?.level) ?? 0;
+    for (const f of arr(o?.classFeatures)) {
+      const def = obj(obj(f)?.definition);
+      const name = str(def?.name).trim();
+      const at = num(def?.requiredLevel) ?? 0;
+      if (!name || at > level || BOOKKEEPING_FEATURE.test(name) || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      out.push({ name: name.slice(0, 80), level: at });
+    }
+  }
+  // Capped so the saved sheet stays well inside the database's 8 KB limit for it.
+  return out.sort((a, b) => a.level - b.level).slice(0, 40);
 }
 
 /** "Paladin 10" or "Rogue 3 / Warlock 2". */

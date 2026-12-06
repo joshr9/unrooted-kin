@@ -1,7 +1,7 @@
 // Pieces shared by both views of the table: the players' capture view and the note taker's
 // notes workspace. The top of the page follows the night: the recap leads before anything is
 // written, then folds away to one line so capture takes over.
-import { Check, ChevronRight, MapPin, Plus, ScrollText } from "lucide-react";
+import { Check, ChevronRight, ExternalLink, MapPin, Plus, ScrollText } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignQuery } from "@/app/data";
@@ -14,7 +14,9 @@ import type { CampaignData, Note } from "@/domain/schema";
 import { isMemory, type TableStage } from "@/domain/sessionNotes";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
+import { StatBlock } from "../characters/SheetSection";
 import { PreviouslyOn } from "../journal/JournalPage";
+import { useMyCharacter } from "../memories/memories";
 import { SortNotesBanner } from "./SessionNotesCards";
 
 const REFRESH_MS = 30_000;
@@ -98,6 +100,33 @@ export function TableTop({ stage }: { stage: TableStage }) {
   );
 }
 
+/**
+ * The viewer's own character sheet at the table: the numbers they reach for mid-fight. A Kin
+ * player without a linked sheet gets a pointer to their profile instead; anyone else, nothing.
+ */
+export function MySheet({ className }: { className?: string }) {
+  const me = useMyCharacter();
+  if (!me || me.kind !== "party") return null;
+  const sheet = me.sheet;
+  return (
+    <section className={className}>
+      <h2 className="eyebrow mb-2">Your sheet</h2>
+      {sheet?.stats ? (
+        <>
+          <StatBlock stats={sheet.stats} compact />
+          <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-forest hover:underline">
+            Open in D&amp;D Beyond <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        </>
+      ) : (
+        <Link to={`/characters/${me.id}`} className="text-[13.5px] text-forest hover:underline">
+          {sheet ? "Your D&D Beyond stats haven’t come through yet: check your profile" : "Link your D&D Beyond sheet on your profile"}
+        </Link>
+      )}
+    </section>
+  );
+}
+
 /** The party and the threads with the latest beats: looked up, not read through. */
 export function Reference({ className }: { className?: string }) {
   const data = useCampaign();
@@ -117,6 +146,11 @@ export function Reference({ className }: { className?: string }) {
             <Link key={c.id} to={`/characters/${c.id}`} className="flex items-center gap-2 rounded-full border border-line bg-card py-1 pr-3 pl-1 hover:border-forest">
               <CharacterAvatar character={c} size={26} />
               <span className="font-book text-[15px] font-medium">{c.name.split(" ")[0]}</span>
+              {c.sheet?.stats && (
+                <span className="font-sans text-[12px] text-ink-soft" title="Armor class · passive Perception">
+                  AC {c.sheet.stats.ac ?? "—"} · PP {c.sheet.stats.passivePerception ?? "—"}
+                </span>
+              )}
             </Link>
           ))}
         </div>

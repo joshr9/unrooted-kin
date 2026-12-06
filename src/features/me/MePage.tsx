@@ -1,5 +1,5 @@
 import { Lock, Send, UserRound } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -9,15 +9,19 @@ import { ThreadStrip } from "@/components/ThreadStrip";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/input";
-import { isOwnNote } from "@/domain/access";
+import { canEditOwnCharacter, isOwnNote } from "@/domain/access";
+import { Character as CharacterSchema, type Character, type CharacterSheet } from "@/domain/schema";
 import { isMemory } from "@/domain/sessionNotes";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
 import { MemoryCard, newMemory, useMyCharacter } from "../memories/memories";
+import { SheetSection } from "../characters/SheetSection";
+import { VitalsBar } from "../session/table";
 import { CharacterChoices } from "./CharacterPicker";
 
 type Filter = "all" | "shared" | "private";
+type View = "memories" | "sheet" | "story";
 
 /** My character: who I play, what's happened to them, and every memory I've written. */
 export function MePage() {
@@ -31,6 +35,9 @@ export function MePage() {
   const [body, setBody] = useState("");
   const [isPrivate, setIsPrivate] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<View>("memories");
+  const latest = useRef<Character | null>(null);
+  latest.current = me;
 
   const mine = data.notes
     .filter((n) => isMemory(n) && n.origin === "user" && isOwnNote(viewer, n))
@@ -52,6 +59,28 @@ export function MePage() {
       setBusy(false);
     }
   }
+
+  // The sheet saves onto the newest copy of the character: a refresh can land after other edits.
+  const saveSheet = (sheet: CharacterSheet | null, opts: { quiet?: boolean; label?: string } = {}) => {
+    const base = latest.current;
+    if (!base) return Promise.resolve();
+    return m.upsert(
+      "characters",
+      [CharacterSchema.parse({ ...base, sheet, editedByUser: base.origin === "source" || base.editedByUser })],
+      opts.label ?? "Saving sheet…",
+      { quiet: opts.quiet },
+    );
+  };
+  const isKin = me?.kind === "party";
+  const views: [View, string][] = [["memories", "Memories"], ...(isKin ? ([["sheet", "Sheet"]] as [View, string][]) : []), ["story", "Story"]];
+  const shownView = views.some(([v]) => v === view) ? view : "memories";
+  // On a phone one view at a time (hidden, not unmounted, so a half-written note stays); on a
+  // wide screen everything shows.
+  const phone = (show: boolean) => !show && "max-lg:hidden";
+  const openSheet = () => {
+    setView("sheet");
+    requestAnimationFrame(() => document.getElementById("me-sheet")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
 
   const ord = (id: string | null) => (id ? (index.get(id) ?? 0) : Infinity);
   const moments = me ? [...me.facts].sort((a, b) => ord(a.episodeId) - ord(b.episodeId)) : [];
@@ -85,11 +114,29 @@ export function MePage() {
               <Button size="sm" variant="ghost" onClick={() => setChanging(true)}><UserRound /> Not you?</Button>
             </div>
           </div>
+          <VitalsBar onOpen={openSheet} className="mt-1 rounded-lg border border-line bg-card px-3 py-1.5 hover:border-forest lg:max-w-xl" />
         </div>
       )}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-8">
+      {me && (
+        <div role="tablist" aria-label="My character" className="sticky top-0 z-20 -mx-4 mt-4 flex gap-1 border-b border-line bg-ivory/95 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8 lg:hidden">
+          {views.map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={shownView === v}
+              onClick={() => setView(v)}
+              className={cn("min-h-8 flex-1 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.03em]", shownView === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+        <div className={cn("min-w-0 space-y-8", me && phone(shownView === "memories"))}>
           <section className="rounded-2xl border border-line bg-panel p-5">
             <h2 className="font-serif text-[22px] font-semibold">Quick note</h2>
             <form onSubmit={save} className="mt-2 space-y-2">
@@ -142,7 +189,20 @@ export function MePage() {
         </div>
 
         {me && (
-          <aside className="space-y-6">
+          <aside className="min-w-0 space-y-6">
+            {isKin && (
+              <div id="me-sheet" className={cn("scroll-mt-16", phone(shownView === "sheet"))}>
+                <SheetSection
+                  name={me.name}
+                  sheet={me.sheet}
+                  editable={canEditOwnCharacter(viewer, me.id)}
+                  autoRefresh={canEditOwnCharacter(viewer, me.id)}
+                  onSave={saveSheet}
+                  headingClass="eyebrow mb-2"
+                />
+              </div>
+            )}
+            <div className={cn("space-y-6", phone(shownView === "story"))}>
             <section>
               <h3 className="eyebrow mb-2">Key moments</h3>
               {moments.length > 0 ? (
@@ -199,6 +259,7 @@ export function MePage() {
                 </ul>
               </section>
             )}
+            </div>
           </aside>
         )}
       </div>

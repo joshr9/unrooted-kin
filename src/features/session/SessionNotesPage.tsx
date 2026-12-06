@@ -250,7 +250,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
           <NotesProse text={text} />
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           <div className="min-w-0">
             <details className="mt-3 rounded-xl border border-line bg-panel lg:hidden">
               <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">From the party tonight ({tonight.filter((n) => !n.private).length})</summary>

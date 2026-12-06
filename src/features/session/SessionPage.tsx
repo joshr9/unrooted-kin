@@ -80,7 +80,7 @@ function CaptureTable() {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+      <div className="grid gap-8 lg:mt-5 lg:grid-cols-2 lg:items-start">
         <div className={cn("flex min-h-[calc(100dvh-134px-env(safe-area-inset-top))] min-w-0 flex-col max-lg:-mb-6 sm:max-lg:-mb-8 lg:min-h-0", phone(shown === "tonight"))}>
           <TableRecap stage={stage} />
           <NotesPresence stage={stage} />

@@ -31,4 +31,4 @@ Deployed as a static SPA (vercel.json). Without `VITE_SUPABASE_*` env vars it ru
 
 ## Working style (user preference)
 - Conserve tokens: no screenshots unless essential; verify with tests, `read_page`/`get_page_text`, or JS checks.
-- Fonts: Cinzel Decorative (wordmark, drop caps), Cinzel (headings), Libre Baskerville (book), IM Fell English SC (ledger: chapter titles, lore tags), Alegreya Sans (body), Homemade Apple (memories). Book and hand are scaled with `font-size-adjust` in `index.css`.
+- Fonts: Cinzel Decorative (wordmark, drop caps), Cinzel (headings), Libre Baskerville (book), IM Fell English SC (ledger: chapter titles, lore tags), Alegreya Sans (body), Amatic SC (memories, chalkboard). Book and hand are scaled with `font-size-adjust` in `index.css`.

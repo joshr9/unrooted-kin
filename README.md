@@ -105,7 +105,7 @@ kept on the device and shown when offline; changes need a connection.
 - **Libre Baskerville:** titles and reading text, like a rulebook.
 - **IM Fell English SC:** chapter titles and lore tags, like an old ledger.
 - **Alegreya Sans:** the interface.
-- **Homemade Apple:** players' memories, so they read like notes in the margin.
+- **Amatic SC:** players' memories, chalked up like a pub's specials board.
 
 The flame button in the header switches to **Candlelight**, a warm dark theme; the choice is
 remembered in each browser.

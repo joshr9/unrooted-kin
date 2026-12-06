@@ -2,6 +2,7 @@
 // Served by api/ddb/[id].ts on Vercel and by the dev server's /api passthrough (vite.config.ts).
 // It can reach exactly one host, takes only a numeric id, holds no keys and writes nothing.
 import { statsFromDdb, type SheetFetchError } from "../domain/ddbSheet";
+import { detailsFromDdb, modsFromScores } from "../domain/ddbText";
 
 const UPSTREAM = "https://character-service.dndbeyond.com/character/v5/character/";
 
@@ -10,7 +11,11 @@ const json = (body: unknown, status: number, cache: string) =>
 /** `detail` (upstream status or fetch error) is for whoever reads the network log, not the player. */
 const fail = (error: SheetFetchError, status: number, detail?: string) => json(detail ? { error, detail } : { error }, status, "no-store");
 
-export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fetch): Promise<Response> {
+/**
+ * `details`: answer with the descriptions (spells, actions, features, items, weapon properties)
+ * instead of the stat block. They're fetched when a sheet is opened, not stored on the character.
+ */
+export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fetch, opts: { details?: boolean } = {}): Promise<Response> {
   if (!/^\d{1,12}$/.test(id)) return fail("bad-id", 400);
   let res: Response;
   try {
@@ -31,6 +36,11 @@ export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fet
   if (body && typeof body === "object" && (body as { success?: unknown }).success === false) return fail("private", 403);
   const stats = statsFromDdb(body);
   if (!stats) return fail("unreadable", 502);
+  if (opts.details) {
+    const details = detailsFromDdb(body, { level: stats.level, proficiency: stats.proficiency, mods: modsFromScores(stats.abilities) });
+    if (!details) return fail("unreadable", 502);
+    return json({ details }, 200, "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  }
   // Shared caches keep an answer five minutes, so a table full of refreshes is one request upstream.
   return json({ stats }, 200, "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
 }

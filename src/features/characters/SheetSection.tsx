@@ -17,6 +17,9 @@ import {
 } from "@/domain/ddbSheet";
 import { SheetStats, type CharacterSheet } from "@/domain/schema";
 import { cn } from "@/lib/utils";
+import { detailKey } from "@/domain/ddbText";
+import { ABILITY_HINTS, SAVE_HINT, SKILL_HINTS, STAT_HINTS, TERM_HINTS } from "@/domain/rulesHints";
+import { DetailsProvider, Expandable, Hint, useDetails, useSheetDetails } from "./sheetDetails";
 
 /** Pull the stat block for a D&D Beyond character through the atlas's /api/ddb helper. */
 export async function fetchSheetStats(ddbId: string): Promise<{ stats: SheetStats } | { error: SheetFetchError }> {
@@ -137,7 +140,7 @@ export function SheetSection({
     <section aria-labelledby="sheet-h">
       <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
       {s ? (
-        <SheetTabs stats={s} />
+        <SheetTabs sheet={{ ...sheet, stats: s }} />
       ) : (
         !busy && !error && <p className="font-book text-[16px] text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
       )}
@@ -161,8 +164,13 @@ export function SheetSection({
 
 type Tab = "stats" | "actions" | "spells";
 
-/** The sheet as tabs, like D&D Beyond's: Stats, Actions, Spells (a tab with nothing in it is left out). */
-export function SheetTabs({ stats, compact = false }: { stats: SheetStats; compact?: boolean }) {
+/**
+ * The sheet as tabs, like D&D Beyond's: Stats, Actions, Spells (a tab with nothing in it is left
+ * out). Rows open in place to show what they do; numbers and terms carry short hints.
+ */
+export function SheetTabs({ sheet, compact = false }: { sheet: CharacterSheet & { stats: SheetStats }; compact?: boolean }) {
+  const stats = sheet.stats;
+  const details = useSheetDetails(sheet);
   const tabs: [Tab, string][] = [
     ["stats", "Stats"],
     ...(stats.attacks.length || stats.actions.length ? ([["actions", "Actions"]] as [Tab, string][]) : []),
@@ -171,7 +179,7 @@ export function SheetTabs({ stats, compact = false }: { stats: SheetStats; compa
   const [tab, setTab] = useState<Tab>("stats");
   const current = tabs.some(([t]) => t === tab) ? tab : "stats";
   return (
-    <div>
+    <DetailsProvider value={details}>
       {tabs.length > 1 && (
         <div role="tablist" aria-label="Character sheet" className="mb-2 flex gap-1 rounded-lg bg-parchment/70 p-1">
           {tabs.map(([t, label]) => (
@@ -196,7 +204,8 @@ export function SheetTabs({ stats, compact = false }: { stats: SheetStats; compa
         {current === "actions" && <ActionsPanel stats={stats} />}
         {current === "spells" && <SpellsPanel stats={stats} />}
       </div>
-    </div>
+      {current !== "stats" && <p className="mt-1.5 font-sans text-[12px] text-ink-faint">Tap a line to see what it does.</p>}
+    </DetailsProvider>
   );
 }
 
@@ -213,27 +222,63 @@ function Uses({ uses, reset }: { uses: number | null; reset: string }) {
   );
 }
 
+/** Notes shown above a description when a row opens (a weapon's properties, a spell's terms). */
+function Notes({ items }: { items: [string, string | null][] }) {
+  const shown = items.filter((x): x is [string, string] => !!x[1]);
+  if (!shown.length) return null;
+  return (
+    <ul className="mb-2 space-y-1 font-sans text-[12.5px] leading-snug text-ink-soft">
+      {shown.map(([name, text]) => (
+        <li key={name}>
+          <b className="font-semibold text-ink">{name}.</b> {text.charAt(0).toUpperCase() + text.slice(1)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AttackRow({ a, spell }: { a: SheetStats["attacks"][number]; spell: boolean }) {
+  const { details } = useDetails();
+  const line = (
+    <>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-book text-[15px] font-bold">{a.name}</span>
+        <span className="font-book text-[16px] font-bold text-forest">{signed(a.toHit)}</span>
+      </div>
+      <p className="font-sans text-[12.5px] text-ink-soft">
+        <b className="font-medium text-ink">{a.damage}</b> · {a.range}
+        {a.properties.length > 0 && <> · {a.properties.join(", ")}</>}
+      </p>
+    </>
+  );
+  if (a.name === "Unarmed Strike") return <div className="pr-5">{line}</div>;
+  const props = spell ? [] : a.properties.map((p) => [p, details?.properties[detailKey(p)] ?? null] as [string, string | null]);
+  return (
+    <Expandable kind={spell ? "spells" : "items"} name={a.name} extra={<Notes items={props} />}>
+      {line}
+    </Expandable>
+  );
+}
+
 function ActionsPanel({ stats: s }: { stats: SheetStats }) {
   const groups = (["action", "bonus", "reaction", "other"] as const).map((k) => [k, s.actions.filter((a) => a.kind === k)] as const).filter(([, l]) => l.length);
+  const spellNames = new Set(s.spells.map((x) => x.name));
   return (
     <div className={card}>
       {s.attacks.length > 0 && (
         <>
           <h4 className="mb-1 flex items-baseline justify-between font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
             Attacks
-            {s.attacksPerAction > 1 && <span className="font-sans text-[12px] tracking-normal">{s.attacksPerAction} per Attack action</span>}
+            {s.attacksPerAction > 1 && (
+              <Hint text={TERM_HINTS.attacksPerAction} className="font-sans text-[12px] tracking-normal">
+                {s.attacksPerAction} per Attack action
+              </Hint>
+            )}
           </h4>
           <ul>
             {s.attacks.map((a) => (
-              <li key={a.name} className="border-b border-line py-1.5 last:border-0">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-book text-[15px] font-bold">{a.name}</span>
-                  <span className="font-book text-[16px] font-bold text-forest" title="To hit">{signed(a.toHit)}</span>
-                </div>
-                <p className="font-sans text-[12.5px] text-ink-soft">
-                  <b className="font-medium text-ink">{a.damage}</b> · {a.range}
-                  {a.properties.length > 0 && <> · {a.properties.join(", ")}</>}
-                </p>
+              <li key={a.name} className="border-b border-line py-1 last:border-0">
+                <AttackRow a={a} spell={spellNames.has(a.name)} />
               </li>
             ))}
           </ul>
@@ -241,11 +286,15 @@ function ActionsPanel({ stats: s }: { stats: SheetStats }) {
       )}
       {groups.map(([kind, list]) => (
         <SheetPart key={kind} title={KIND_TITLE[kind]}>
-          <ul className="space-y-0.5">
+          <ul>
             {list.map((a, i) => (
-              <li key={`${a.name}-${i}`} className="flex items-baseline justify-between gap-2 font-sans text-[13.5px]">
-                <span>{a.name}</span>
-                <Uses uses={a.uses} reset={a.reset} />
+              <li key={`${a.name}-${i}`} className="py-0.5">
+                <Expandable kind="actions" name={a.name}>
+                  <span className="flex items-baseline justify-between gap-2 font-sans text-[13.5px]">
+                    <span>{a.name}</span>
+                    <Uses uses={a.uses} reset={a.reset} />
+                  </span>
+                </Expandable>
               </li>
             ))}
           </ul>
@@ -263,7 +312,13 @@ function SpellsPanel({ stats: s }: { stats: SheetStats }) {
     <div className={card}>
       {s.spellcasting.length > 0 && (
         <p className="font-sans text-[13.5px] text-ink-soft">
-          {s.spellcasting.map((c) => `${s.spellcasting.length > 1 ? `${c.className} ` : ""}${ABILITY_SHORT[c.ability]} · DC ${c.dc} · ${signed(c.attack)} to hit`).join(" — ")}
+          {s.spellcasting.map((c, i) => (
+            <Fragment key={c.className}>
+              {i > 0 && " — "}
+              {s.spellcasting.length > 1 && `${c.className} `}
+              {ABILITY_SHORT[c.ability]} · <Hint text={STAT_HINTS["Spell DC"]}>DC {c.dc}</Hint> · <Hint text={STAT_HINTS["Spell hit"]}>{signed(c.attack)} to hit</Hint>
+            </Fragment>
+          ))}
         </p>
       )}
       {levels.map((lvl, li) => {
@@ -274,29 +329,42 @@ function SpellsPanel({ stats: s }: { stats: SheetStats }) {
             <h4 className="mb-1 flex items-baseline justify-between font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
               {lvl === 0 ? "Cantrips" : `${ORDINAL[lvl - 1]} level`}
               {slots > 0 && (
-                <span className="font-sans text-[12px] tracking-[0.1em] text-forest" aria-label={`${slots} slots`} title={`${slots} slots`}>
-                  {"●".repeat(slots)}
-                </span>
+                <Hint text={`${slots} slots. ${TERM_HINTS.slots}`} className="font-sans text-[12px] tracking-[0.1em] text-forest no-underline hover:no-underline">
+                  <span aria-label={`${slots} slots`}>{"●".repeat(slots)}</span>
+                </Hint>
               )}
             </h4>
             <ul>
               {list.map((x) => (
-                <li key={x.name} className="py-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-book text-[15px] font-bold">
-                      {x.name}
-                      {x.concentration && <Mark title="Concentration">C</Mark>}
-                      {x.ritual && <Mark title="Ritual">R</Mark>}
-                    </span>
-                    <span className="shrink-0 font-sans text-[12px] text-ink-soft">{x.time}</span>
-                  </div>
-                  <p className="font-sans text-[12.5px] text-ink-soft">
-                    {[x.range, x.duration, x.roll].filter(Boolean).join(" · ")}
-                    {SOURCE_TAG[x.source] && <span className="text-ink-faint"> · {SOURCE_TAG[x.source]}</span>}
-                    {x.free && (
-                      <span className="text-forest"> · {x.free.uses} free / {x.free.reset}</span>
-                    )}
-                  </p>
+                <li key={x.name} className="py-0.5">
+                  <Expandable
+                    kind="spells"
+                    name={x.name}
+                    extra={
+                      <Notes
+                        items={[
+                          ["Concentration", x.concentration ? TERM_HINTS.concentration.replace(/^Concentration: /, "") : null],
+                          ["Ritual", x.ritual ? TERM_HINTS.ritual.replace(/^Ritual: /, "") : null],
+                          ["Always prepared", x.source === "always" ? TERM_HINTS.always.replace(/^Always prepared: /, "") : null],
+                          [x.free ? `${x.free.uses} free per ${x.free.reset}` : "", x.free ? TERM_HINTS.free : null],
+                        ]}
+                      />
+                    }
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-book text-[15px] font-bold">
+                        {x.name}
+                        {x.concentration && <Mark title="Concentration">C</Mark>}
+                        {x.ritual && <Mark title="Ritual">R</Mark>}
+                      </span>
+                      <span className="shrink-0 font-sans text-[12px] text-ink-soft">{x.time}</span>
+                    </div>
+                    <p className="font-sans text-[12.5px] text-ink-soft">
+                      {[x.range, x.duration, x.roll].filter(Boolean).join(" · ")}
+                      {SOURCE_TAG[x.source] && <span className="text-ink-faint"> · {SOURCE_TAG[x.source]}</span>}
+                      {x.free && <span className="text-forest"> · {x.free.uses} free / {x.free.reset}</span>}
+                    </p>
+                  </Expandable>
                 </li>
               ))}
             </ul>
@@ -317,6 +385,7 @@ function Mark({ title, children }: { title: string; children: ReactNode }) {
 
 const ORDINAL = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
 const ABILITY_SHORT = Object.fromEntries(ABILITY_LABEL) as Record<string, string>;
+const TILE_HINT: Record<string, string> = { ...STAT_HINTS };
 
 /**
  * The stat block: the profile's full one, or `compact` for Session mode (no species line, skills
@@ -328,11 +397,11 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
   const caster = s.spellcasting;
   const tiles: [string, string | number, string?][] = [
     ["HP", s.maxHp ?? "—"],
-    ["AC", s.ac ?? "—", s.ac === null ? "Worked out on the sheet (magic items or class features)" : undefined],
+    ["AC", s.ac ?? "—", s.ac === null ? `${STAT_HINTS.AC} Worked out on the sheet: it depends on items or features the atlas doesn't add up.` : undefined],
     ["Init", s.initiative === null ? "—" : signed(s.initiative)],
     ["Speed", s.speed ?? "—"],
     ["Prof", signed(s.proficiency)],
-    ["Passive", s.passivePerception ?? "—", "Passive Perception"],
+    ["Passive", s.passivePerception ?? "—"],
     ...(caster.length === 1 ? ([["Spell DC", caster[0]!.dc], ["Spell hit", signed(caster[0]!.attack)]] as [string, string | number][]) : []),
   ];
   return (
@@ -340,8 +409,8 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
       <p className="font-book text-[17px] leading-snug font-bold">{classLine(s) || "No class yet"}</p>
       {!compact && <p className="mt-0.5 font-sans text-[14px] text-ink-soft">{[s.species, s.classes[0]?.subclass].filter(Boolean).join(" · ")}</p>}
       <dl className="mt-3.5 grid grid-cols-4 gap-2 text-center">
-        {tiles.map(([label, value, title]) => (
-          <Stat key={label} label={label} value={value} title={title} />
+        {tiles.map(([label, value, hint]) => (
+          <Stat key={label} label={label} value={value} hint={hint ?? TILE_HINT[label]} />
         ))}
       </dl>
       <dl className="mt-2.5 grid grid-cols-3 gap-2 text-center">
@@ -349,13 +418,17 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
           const save = saves.get(k);
           return (
             <div key={k} className="rounded-md bg-parchment/60 py-1.5">
-              <dt className="font-ledger text-[13px] tracking-[0.06em] text-ink-soft">{label}</dt>
+              <dt className="font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
+                <Hint text={ABILITY_HINTS[k]}>{label}</Hint>
+              </dt>
               <dd className="font-book text-[18px] leading-tight font-bold">{signed(abilityMod(s.abilities[k]))}</dd>
               <dd className="font-sans text-[12px] text-ink-faint">{s.abilities[k]}</dd>
               {save && (
-                <dd className={cn("mt-0.5 font-sans text-[12px]", save.prof ? "font-semibold text-forest" : "text-ink-soft")} title={save.prof ? "Proficient save" : undefined}>
-                  Save {signed(save.mod)}
-                  {save.prof && <span aria-label="proficient"> ●</span>}
+                <dd className={cn("mt-0.5 font-sans text-[12px]", save.prof ? "font-semibold text-forest" : "text-ink-soft")}>
+                  <Hint text={SAVE_HINT}>
+                    Save {signed(save.mod)}
+                    {save.prof && <span aria-label="proficient"> ●</span>}
+                  </Hint>
                 </dd>
               )}
             </div>
@@ -371,8 +444,8 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
               <Fragment key={k.name}>
                 {i > 0 && <span className="text-ink-faint"> · </span>}
                 <span className="whitespace-nowrap">
-                  {k.name} <b>{signed(k.mod)}</b>
-                  {k.prof === "expertise" && <span className="text-forest" title="Expertise"> ●●</span>}
+                  <Hint text={`${SKILL_HINTS[k.name] ?? k.name}${k.prof === "expertise" ? ` ${TERM_HINTS.expertise}` : ""}`}>{k.name}</Hint> <b>{signed(k.mod)}</b>
+                  {k.prof === "expertise" && <span className="text-forest"> ●●</span>}
                 </span>
               </Fragment>
             ))}
@@ -386,7 +459,7 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
             {s.skills.map((k) => (
               <li key={k.name} className={cn("flex justify-between gap-2 border-b border-line py-0.5", k.prof === "none" && "text-ink-soft")}>
                 <span className="truncate">
-                  {k.name}
+                  <Hint text={SKILL_HINTS[k.name] ?? k.name}>{k.name}</Hint>
                   <span className="text-ink-faint"> {ABILITY_SHORT[k.ability]}</span>
                 </span>
                 <b className={k.prof === "none" ? "font-normal" : undefined}>{signed(k.mod)}</b>
@@ -421,21 +494,25 @@ function SheetPart({ title, children }: { title: string; children: ReactNode }) 
 
 function FeatureList({ features }: { features: SheetStats["features"] }) {
   return (
-    <p className="mt-1 font-sans text-[13.5px] leading-relaxed">
-      {features.map((f, i) => (
-        <span key={f.name} title={`From level ${f.level}`}>
-          {i > 0 && <span className="text-ink-faint"> · </span>}
-          {f.name}
-        </span>
+    <ul className="mt-1">
+      {features.map((f) => (
+        <li key={f.name} className="py-0.5">
+          <Expandable kind="features" name={f.name}>
+            <span className="flex items-baseline justify-between gap-2 font-sans text-[13.5px]">
+              <span>{f.name}</span>
+              <span className="shrink-0 text-[12px] text-ink-faint">Lv {f.level}</span>
+            </span>
+          </Expandable>
+        </li>
       ))}
-    </p>
+    </ul>
   );
 }
 
-function Stat({ label, value, title }: { label: string; value: string | number; title?: string }) {
+function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="rounded-md border border-line py-1.5" title={title}>
-      <dt className="font-ledger text-[12px] tracking-[0.06em] text-ink-soft">{label}</dt>
+    <div className="rounded-md border border-line py-1.5">
+      <dt className="font-ledger text-[12px] tracking-[0.06em] text-ink-soft">{hint ? <Hint text={hint}>{label}</Hint> : label}</dt>
       <dd className="font-book text-[18px] leading-tight font-bold">{value}</dd>
     </div>
   );

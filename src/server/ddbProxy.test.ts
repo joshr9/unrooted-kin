@@ -37,4 +37,13 @@ describe("handleDdbRequest", () => {
     expect(await err(answer(200, { data: { something: "else" } }))).toBe("unreadable");
     expect(await err(vi.fn(async () => { throw new Error("offline"); }) as unknown as typeof fetch)).toBe("unreachable");
   });
+
+  it("answers ?details=1 with descriptions instead of stats", async () => {
+    const withText = structuredClone(character) as typeof character & { data: Record<string, unknown> };
+    withText.data.actions = { class: [{ name: "Rage", description: "<p>You can imbue yourself with a primal power called [action]Rage[/action].</p>" }] };
+    const res = await handleDdbRequest("123", answer(200, withText), { details: true });
+    const body = await res.json();
+    expect(Object.keys(body)).toEqual(["details"]);
+    expect(body.details.actions.rage).toBe("You can imbue yourself with a primal power called Rage.");
+  });
 });

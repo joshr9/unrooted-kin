@@ -27,6 +27,7 @@ import { PresentRecap } from "./PresentRecap";
 import { SessionBrowser } from "./SessionBrowser";
 import { SessionReader } from "./SessionReader";
 import { toneVar, type JournalModel, type ReaderTab } from "./model";
+import { SortNotesBanner } from "../session/SessionNotesCards";
 import "./journal.css";
 
 export function PageFrame({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
@@ -321,6 +322,7 @@ export function JournalPage() {
       style={highlight.toneCharacterId ? ({ "--j-hl": toneVar(highlight.toneCharacterId) } as React.CSSProperties) : undefined}
     >
       {/* Reading mode is a focus mode: no timeline, no list; the app nav stays. */}
+      {!reading && <SortNotesBanner className="shrink-0 px-4 pt-3" />}
       {!reading && <CampaignTimeline m={model} />}
       <div className="j-panes flex min-h-0 flex-1 overflow-hidden">
         {!reading && <SessionBrowser m={model} />}

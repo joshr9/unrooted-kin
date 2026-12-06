@@ -12,6 +12,7 @@ import { memoriesAsText, tonightsSharedMemories } from "@/domain/access";
 import { CERTAINTY_LABEL, LORE_GROUPS, loreGroup } from "@/domain/lore";
 import { applyLoreMoves, effectiveMode, type LoreMove } from "@/domain/loreMoves";
 import { parseNotes, suggestSummary, type Mention } from "@/domain/parseNotes";
+import { isSessionNotes, sortedNoteIds, stripTags, unfinishedParagraphs, wordCount } from "@/domain/sessionNotes";
 import {
   Character as CharacterSchema,
   Episode as EpisodeSchema,
@@ -54,8 +55,15 @@ export function AddEpisodePage() {
     character: (id) => data.characters.find((c) => c.id === id)?.name,
     place: (id) => data.locations.find((l) => l.id === id)?.name,
   });
+  // Sorting a note taker's session notes: they're the starting text, and the episode remembers them.
+  const fromNotes = data.notes.find((n) => n.id === params.get("notes") && isSessionNotes(n)) ?? null;
+  const alreadySorted = fromNotes ? data.episodes.find((e) => e.fromNotesId === fromNotes.id) : undefined;
   const [text, setText] = useState(() =>
-    params.get("memories") === "tonight" && memoriesText ? `\n\nPlayer memories:\n${memoriesText}\n` : "",
+    fromNotes
+      ? fromNotes.body
+      : params.get("memories") === "tonight" && memoriesText
+        ? `\n\nPlayer memories:\n${memoriesText}\n`
+        : "",
   );
   const [title, setTitle] = useState("");
   const [heading, setHeading] = useState("");
@@ -75,9 +83,11 @@ export function AddEpisodePage() {
   // Mentions start ticked, except ambiguous ones ("Grace" could just be grace): those start off.
   const on = (x: Mention) => (x.ambiguous ? off.has(key(x)) : !off.has(key(x)));
   const toggle = (k: string) => setOff((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const suggested = suggestSummary(parsed.sentences);
+  const suggested = stripTags(suggestSummary(parsed.sentences));
+  const unfinished = useMemo(() => unfinishedParagraphs(deferred), [deferred]);
   const finalSummary = summary ?? suggested;
-  const sentence = (i: number | undefined) => (i === undefined ? "" : (parsed.sentences[i]?.text ?? ""));
+  // "@" marks only help the matching; nothing saved keeps them.
+  const sentence = (i: number | undefined) => (i === undefined ? "" : stripTags(parsed.sentences[i]?.text ?? ""));
   const stopCount = places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length;
   const picked = new Set(moves.map((x) => x.loreId));
   const pick = (loreId: string) => { if (loreId && !picked.has(loreId)) setMoves((ms) => [...ms, { loreId, mode: "tag", text: "", certainty: "fact" }]); };
@@ -91,6 +101,7 @@ export function AddEpisodePage() {
     setBusy(true);
     setError(null);
     try {
+      if (fromNotes && sortedNoteIds(data.episodes).has(fromNotes.id)) throw new Error("These notes were already sorted into an episode.");
       const episodeId = uniqueId(`ep-${nextNumber}-${Date.now().toString(36)}`, new Set(data.episodes.map((e) => e.id)));
       const ref = (sentenceIdx: number | undefined): SourceRef => ({
         file: APP_SOURCE,
@@ -178,10 +189,11 @@ export function AddEpisodePage() {
         lineStart: 1,
         lineEnd: lines,
         flags: [],
+        ...(fromNotes ? { fromNotesId: fromNotes.id } : {}),
       });
       await m.group(`Added Episode ${nextNumber} “${episode.title}”`, async () => {
         await m.upsert("episodes", [episode], "Adding episode…");
-        await m.upsert("episodeTexts", [EpisodeTextSchema.parse({ episodeId, sourceFile: APP_SOURCE, lineStart: 1, text })], "Saving notes…");
+        await m.upsert("episodeTexts", [EpisodeTextSchema.parse({ episodeId, sourceFile: APP_SOURCE, lineStart: 1, text: stripTags(text) })], "Saving notes…");
         if (newLocs.length) await m.upsert("locations", newLocs.map((l) => l.rec), "Adding places…");
         if (newChars.length) await m.upsert("characters", newChars.map((c) => c.rec), "Adding characters…");
         if (visits.length) await m.upsert("visits", visits, "Recording the route…");
@@ -217,6 +229,13 @@ export function AddEpisodePage() {
       <Link to="/journal" className="text-[13px] text-ink-faint hover:text-forest">← All episodes</Link>
       <div className="mt-2"><EditorialHeader title={`Add Episode ${nextNumber}`} /></div>
       <p className="mt-1 max-w-2xl text-[14px] text-ink-soft">
+        {fromNotes && (
+          <span className="mb-2 block rounded-lg border border-forest/30 bg-forest-wash/40 px-3 py-2 text-forest-deep">
+            Sorting {fromNotes.authorName || "the note taker"}'s session notes from {new Date(fromNotes.createdAt).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })} ({wordCount(fromNotes.body).toLocaleString()} words).
+            Edits here go into the episode; the original notes stay as written.
+            {alreadySorted && <> Already sorted into <Link className="font-medium underline" to={`/journal/${alreadySorted.id}`}>{alreadySorted.title}</Link>.</>}
+          </span>
+        )}
         Paste the session's notes. The atlas finds the places, people and lore it already knows, proposes the route in the order places come up,
         and flags new names. Nothing is saved until you add the episode, and your notes are kept word for word.
       </p>
@@ -242,6 +261,20 @@ export function AddEpisodePage() {
             <EmptyState icon={<Wand2 />} title="Suggestions appear as you paste">Places, people and lore are matched by name and known spellings.</EmptyState>
           ) : (
             <>
+              {unfinished.length > 0 && (
+                <section aria-labelledby="unfinished-heading">
+                  <h2 id="unfinished-heading" className="eyebrow mb-1">Finish these? · {unfinished.length}</h2>
+                  <p className="mb-2 text-[12.5px] text-ink-soft">These paragraphs stop mid-sentence.</p>
+                  <ul className="space-y-1.5">
+                    {unfinished.slice(0, 6).map((u) => (
+                      <li key={u.line} className="rounded-lg border border-gold/40 bg-gold-wash/50 px-2.5 py-1.5 text-[12.5px] text-ink-soft">
+                        <span className="text-ink-faint">Line {u.line}: </span>…{stripTags(u.text).slice(-90)}<span className="text-gold-ink"> ▍</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               <section>
                 <h2 className="eyebrow mb-2">Summary</h2>
                 <Textarea value={finalSummary} onChange={(e) => setSummary(e.target.value)} rows={4} />
@@ -295,6 +328,7 @@ export function AddEpisodePage() {
                       <li key={n.text} className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate text-[14px]" title={sentence(n.sentences[0])}>
                           {n.text} {n.count > 1 && <span className="text-[11px] text-ink-faint">×{n.count}</span>}
+                          {n.tagged && <span className="ml-1 rounded bg-forest-wash px-1 text-[11px] text-forest-deep" title="Marked with @ in the notes">@</span>}
                         </span>
                         <Select value={newAs[n.text] ?? "ignore"} onChange={(e) => setNewAs((s) => ({ ...s, [n.text]: e.target.value as "ignore" }))} className="h-8 w-[150px] text-[13px]">
                           <option value="ignore">Ignore</option>
@@ -374,7 +408,7 @@ export function AddEpisodePage() {
                 <Badge tone="gold" className="ml-1">Player-added</Badge>
               </div>
               {error && <p className="text-[13px] text-rust">{error}</p>}
-              <Button variant="primary" size="lg" className="w-full" disabled={busy || !text.trim() || stranded.length > 0} onClick={save}>
+              <Button variant="primary" size="lg" className="w-full" disabled={busy || !text.trim() || stranded.length > 0 || !!alreadySorted} onClick={save}>
                 <Check /> Add Episode {nextNumber}
               </Button>
             </>

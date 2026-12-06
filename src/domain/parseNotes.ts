@@ -21,7 +21,8 @@ export type Mention = {
   ambiguous: boolean;
 };
 
-export type NewName = { text: string; count: number; sentences: number[] };
+/** `tagged`: written as "@Name" at least once, so the note taker meant it as a name. */
+export type NewName = { text: string; count: number; sentences: number[]; tagged: boolean };
 
 export type ParsedNotes = {
   sentences: Sentence[];
@@ -113,17 +114,19 @@ export function parseNotes(text: string, data: Pick<CampaignData, "locations" | 
       const end = start + r[0].length;
       if (overlaps(start, end)) continue;
       taken.push([start, end]);
-      spans.push({ start, end, kind: m.kind, id: m.id, ambiguous: m.ambiguous });
+      // "@Grace" means the person, not the word: an @ settles an ambiguous name.
+      const ambiguous = m.ambiguous && text[start - 1] !== "@";
+      spans.push({ start, end, kind: m.kind, id: m.id, ambiguous });
       const key = `${m.kind}:${m.id}`;
       const s = sentenceAt(start);
       const prev = byKey.get(key);
       if (prev) {
         prev.count++;
         prev.first = Math.min(prev.first, start);
-        prev.ambiguous &&= m.ambiguous;
+        prev.ambiguous &&= ambiguous;
         if (s >= 0 && !prev.sentences.includes(s)) prev.sentences.push(s);
       } else {
-        byKey.set(key, { kind: m.kind, id: m.id, name: m.name, first: start, count: 1, sentences: s >= 0 ? [s] : [], ambiguous: m.ambiguous });
+        byKey.set(key, { kind: m.kind, id: m.id, name: m.name, first: start, count: 1, sentences: s >= 0 ? [s] : [], ambiguous });
       }
     }
   }
@@ -131,24 +134,29 @@ export function parseNotes(text: string, data: Pick<CampaignData, "locations" | 
   // Unknown capitalised names (not at the very start of a sentence unless multi-word).
   const unknown = new Map<string, NewName>();
   const capRe = /(?<![\w'’])([A-Z][a-zà-ÿ'’]+(?:[ -](?:of|the|de|du|von)?[ -]?[A-Z][a-zà-ÿ'’]+)*)/g;
+  // Names written as "@Name" anywhere count everywhere, even at the start of a sentence.
+  const taggedNames = new Set([...text.matchAll(capRe)].filter((x) => text[x.index - 1] === "@").map((x) => x[1]!.replace(/['’]s$/, "")));
   let c: RegExpExecArray | null;
   while ((c = capRe.exec(text))) {
     const start = c.index;
     const word = c[1]!.replace(/['’]s$/, "");
     const end = start + word.length;
     if (overlaps(start, end)) continue;
+    const tagged = text[start - 1] === "@";
+    const named = tagged || taggedNames.has(word);
     const words = word.split(/[ -]+/);
-    if (words.every((w) => COMMON.has(w))) continue;
+    if (!named && words.every((w) => COMMON.has(w))) continue;
     const s = sentenceAt(start);
     const atSentenceStart = s >= 0 && sentences[s]!.start === start;
-    if (atSentenceStart && words.length === 1) continue;
-    const cleaned = words.filter((w, i) => !(i === 0 && COMMON.has(w))).join(" ");
+    if (!named && atSentenceStart && words.length === 1) continue;
+    const cleaned = named ? words.join(" ") : words.filter((w, i) => !(i === 0 && COMMON.has(w))).join(" ");
     if (cleaned.length < 3) continue;
     const prev = unknown.get(cleaned);
     if (prev) {
       prev.count++;
+      prev.tagged ||= tagged;
       if (s >= 0 && !prev.sentences.includes(s)) prev.sentences.push(s);
-    } else unknown.set(cleaned, { text: cleaned, count: 1, sentences: s >= 0 ? [s] : [] });
+    } else unknown.set(cleaned, { text: cleaned, count: 1, sentences: s >= 0 ? [s] : [], tagged });
   }
 
   const mentions = [...byKey.values()].sort((a, b) => a.first - b.first);
@@ -156,7 +164,7 @@ export function parseNotes(text: string, data: Pick<CampaignData, "locations" | 
   return {
     sentences,
     mentions,
-    newNames: [...unknown.values()].sort((a, b) => b.count - a.count || a.text.localeCompare(b.text)),
+    newNames: [...unknown.values()].sort((a, b) => Number(b.tagged) - Number(a.tagged) || b.count - a.count || a.text.localeCompare(b.text)),
     spans: spans.sort((a, b) => a.start - b.start),
   };
 }

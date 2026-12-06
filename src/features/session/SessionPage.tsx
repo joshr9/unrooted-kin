@@ -9,9 +9,11 @@ import { ThreadStrip } from "@/components/ThreadStrip";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { canSeeNote, isTonight, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
+import { isMemory } from "@/domain/sessionNotes";
 import { indexEpisodes } from "@/domain/timeline";
 import { PageFrame, PreviouslyOn } from "../journal/JournalPage";
 import { MemoryCard, newMemory, WritingAs } from "../memories/memories";
+import { SessionNotesCard, SortNotesBanner } from "./SessionNotesCards";
 
 /** One screen for the table: the recap, where we are, and a quick way to jot things down. */
 export function SessionPage() {
@@ -34,7 +36,7 @@ export function SessionPage() {
 
   // Tonight's notes: everything written in the last few hours that I'm allowed to see.
   const tonight = data.notes
-    .filter((n) => n.origin === "user" && isTonight(n.createdAt) && canSeeNote(viewer, n))
+    .filter((n) => isMemory(n) && n.origin === "user" && isTonight(n.createdAt) && canSeeNote(viewer, n))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Threads with the most recent beats.
@@ -72,12 +74,14 @@ export function SessionPage() {
   return (
     <PageFrame wide>
       <EditorialHeader title="At the table" />
+      <SortNotesBanner className="mt-3" />
       <div className="mt-2">
         <PreviouslyOn compact />
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
+          <SessionNotesCard />
           {here && world && (
             <Link to={`/?loc=${here.id}`} className="group relative block h-56 overflow-hidden rounded-2xl border border-line">
               {art.data && (

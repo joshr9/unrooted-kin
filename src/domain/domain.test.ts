@@ -152,7 +152,7 @@ describe("timeline filtering", () => {
       { id: "n1", body: "dated", episodeId: "ep-05", createdAt: "2026-01-01" },
       { id: "n2", body: "undated", episodeId: null, createdAt: "2026-01-02" },
       { id: "n3", body: "later", episodeId: "ep-40", createdAt: "2026-01-03" },
-    ].map((n) => ({ ...n, origin: "user" as const, editedByUser: false, authorName: "", authorId: null, authorCharacterId: null, locationId: null, characterId: null, loreId: null, private: false }));
+    ].map((n) => ({ ...n, origin: "user" as const, kind: "memory" as const, status: "writing" as const, editedByUser: false, authorName: "", authorId: null, authorCharacterId: null, locationId: null, characterId: null, loreId: null, private: false }));
     const r = notesInFilter(notes, { mode: "through", order: orderOf("ep-10") }, index);
     expect(r.dated.map((n) => n.id)).toEqual(["n1"]);
     expect(r.undated.map((n) => n.id)).toEqual(["n2"]);

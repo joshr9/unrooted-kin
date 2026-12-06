@@ -134,6 +134,8 @@ export const Episode = z.object({
   lineStart: z.number().int(),
   lineEnd: z.number().int(),
   flags: z.array(z.string()).default([]),
+  /** The session notes this episode was sorted from (so they're only sorted once). */
+  fromNotesId: Id.optional(),
 });
 export type Episode = z.infer<typeof Episode>;
 
@@ -236,7 +238,12 @@ export type Lore = z.infer<typeof Lore>;
 /** Player-added memory. episodeId null = no historical episode (shown as "undated"). */
 export const Note = z.object({
   ...base,
-  body: z.string().min(1).max(20000),
+  /** A memory (a quick jot) or the note taker's running notes for a whole session. */
+  kind: z.enum(["memory", "session"]).default("memory"),
+  /** Session notes only: still being written, or the note taker pressed "Done for tonight". */
+  status: z.enum(["writing", "done"]).default("writing"),
+  /** Session notes can run long (a busy night is 10–20k characters). */
+  body: z.string().min(1).max(200000),
   authorName: z.string().default(""),
   authorId: z.string().nullable().default(null),
   /** The character the author plays, stamped by the database when the memory is written. */

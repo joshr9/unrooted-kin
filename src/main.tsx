@@ -54,6 +54,7 @@ const router = createBrowserRouter([
       { path: "/party", element: <Navigate to="/characters?tier=kin" replace /> },
       { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
       { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
+      { path: "/session/notes/:notesId?", element: page(() => import("./features/session/SessionNotesPage"), "SessionNotesPage") },
       { path: "/characters", element: page(characters, "CharactersPage") },
       { path: "/characters/:characterId", element: page(characters, "CharacterPage") },
       { path: "/lore", element: page(lore, "LorePage") },

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/input";
 import { isOwnNote } from "@/domain/access";
+import { isMemory } from "@/domain/sessionNotes";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
@@ -32,7 +33,7 @@ export function MePage() {
   const [busy, setBusy] = useState(false);
 
   const mine = data.notes
-    .filter((n) => n.origin === "user" && isOwnNote(viewer, n))
+    .filter((n) => isMemory(n) && n.origin === "user" && isOwnNote(viewer, n))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const shown = mine.filter((n) => filter === "all" || (filter === "private") === n.private);
 

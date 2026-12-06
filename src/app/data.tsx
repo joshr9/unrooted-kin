@@ -97,6 +97,7 @@ export function useCampaignMutations() {
       label: string,
       changesOf?: (prev: CampaignData) => Change[],
       allowed = true,
+      quiet = false,
     ) => {
       if (!allowed) {
         const message = "You can't change that: players can add and edit their own memories only.";
@@ -106,19 +107,20 @@ export function useCampaignMutations() {
       const prev = qc.getQueryData<CampaignData>(key);
       const changes = prev && changesOf ? changesOf(prev) : [];
       if (prev) qc.setQueryData(key, optimistic(prev));
-      save.set({ state: "saving", message: label });
+      if (!quiet) save.set({ state: "saving", message: label });
       try {
         await persist();
-        save.set({
-          state: "saved",
-          message: mode === "demo" ? "Saved in this browser" : "Saved",
-        });
+        if (!quiet)
+          save.set({
+            state: "saved",
+            message: mode === "demo" ? "Saved in this browser" : "Saved",
+          });
       } catch (e) {
         if (prev) qc.setQueryData(key, prev);
-        save.set({ state: "error", message: e instanceof Error ? e.message : String(e) });
+        if (!quiet) save.set({ state: "error", message: e instanceof Error ? e.message : String(e) });
         throw e;
       }
-      if (!changes.length) return;
+      if (quiet || !changes.length) return;
       if (save.group.current) save.group.current.push(...changes);
       else await record({ id: newId(), at: new Date().toISOString(), actor: actor(), label: describe(changes), changes });
     },
@@ -135,7 +137,8 @@ export function useCampaignMutations() {
 
   return useMemo(
     () => ({
-      upsert: <K extends CollectionKey>(k: K, records: CampaignData[K], label = "Saving…") => {
+      /** `quiet`: no save indicator, undo toast or history entry (autosave reports its own status). */
+      upsert: <K extends CollectionKey>(k: K, records: CampaignData[K], label = "Saving…", opts: { quiet?: boolean } = {}) => {
         const stamp = new Date().toISOString();
         const stamped = (records as Record<string, unknown>[]).map((r) => ({ ...r, updatedAt: stamp }));
         return run(
@@ -144,6 +147,7 @@ export function useCampaignMutations() {
           label,
           (prev) => stamped.map((r) => ({ collection: k, key: keyOf(k, r), before: before(prev, k, keyOf(k, r)), after: r })),
           allowed(k, stamped, "upsert"),
+          opts.quiet,
         );
       },
       remove: (k: CollectionKey, ids: string[], label = "Deleting…") => {

@@ -491,6 +491,9 @@ function Row({
     if (!cond) return;
     const r = Number.parseInt(rounds, 10);
     set((x) => addCondition(x, c.id, { name: cond, rounds: Number.isFinite(r) && r > 0 ? r : null }));
+    closePicker();
+  };
+  const closePicker = () => {
     setCond("");
     setRounds("");
     setPicking(false);
@@ -588,26 +591,50 @@ function Row({
           {hp ?? "—"}
           <span className="font-normal text-ink-faint">/{c.maxHp ?? "—"}</span>
         </span>
-        <input
-          className={cn(field, "w-12 text-center")}
-          inputMode="numeric"
-          aria-label={`Damage or healing for ${c.name}`}
-          placeholder="±"
-          value={amount}
-          onChange={(ev) => setAmount(ev.target.value.replace(/[^\d]/g, ""))}
-          onKeyDown={(ev) => ev.key === "Enter" && apply(1)}
-        />
-        <button type="button" className={cn(btn, "px-2 text-rust")} onClick={() => apply(1)} disabled={hp === null}>Dmg</button>
-        <button type="button" className={cn(btn, "px-2 text-forest")} onClick={() => apply(-1)} disabled={hp === null}>Heal</button>
+        {picking ? (
+          // The picker takes the place of the damage controls, so the row never grows.
+          <form
+            onSubmit={addCond}
+            className="flex items-center gap-1"
+            onKeyDown={(ev) => {
+              if (ev.key === "Escape") closePicker();
+            }}
+          >
+            <select autoFocus className={cn(field, "py-1 text-[13px]")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Condition for ${c.name}`}>
+              <option value="">Condition…</option>
+              {CONDITIONS.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
+            </select>
+            {cond && (
+              <>
+                <input className={cn(field, "w-16 text-[13px]")} inputMode="numeric" placeholder="rounds" aria-label="Rounds (blank: until removed)" title="Blank: until you remove it" value={rounds} onChange={(ev) => setRounds(ev.target.value.replace(/[^\d]/g, ""))} />
+                <button type="submit" className={cn(btn, "px-2 text-gold-ink")}>Add</button>
+              </>
+            )}
+          </form>
+        ) : (
+          <>
+          <input
+            className={cn(field, "w-12 text-center")}
+            inputMode="numeric"
+            aria-label={`Damage or healing for ${c.name}`}
+            placeholder="±"
+            value={amount}
+            onChange={(ev) => setAmount(ev.target.value.replace(/[^\d]/g, ""))}
+            onKeyDown={(ev) => ev.key === "Enter" && apply(1)}
+          />
+          <button type="button" className={cn(btn, "px-2 text-rust")} onClick={() => apply(1)} disabled={hp === null}>Dmg</button>
+          <button type="button" className={cn(btn, "px-2 text-forest")} onClick={() => apply(-1)} disabled={hp === null}>Heal</button>
+          </>
+        )}
         <button
           type="button"
           className={cn("rounded p-1 hover:text-gold-ink", picking ? "text-gold-ink" : "text-ink-faint")}
-          aria-label={`Add a condition to ${c.name}`}
+          aria-label={picking ? "Cancel" : `Add a condition to ${c.name}`}
           aria-expanded={picking}
-          title="Add a condition"
-          onClick={() => setPicking(!picking)}
+          title={picking ? "Back to damage and healing" : "Add a condition"}
+          onClick={() => (picking ? closePicker() : setPicking(true))}
         >
-          <Sparkles className="size-4" />
+          {picking ? <X className="size-4" /> : <Sparkles className="size-4" />}
         </button>
         <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
           <Trash2 className="size-4" />
@@ -615,27 +642,6 @@ function Row({
         </>
         )}
       </div>
-      {c.kind !== "lair" && picking && (
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[96px]">
-        {(
-        <form onSubmit={addCond} className="flex items-center gap-1">
-          <select autoFocus className={cn(field, "py-0.5 text-[12.5px] text-ink-soft")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Condition for ${c.name}`}>
-            <option value="">Condition…</option>
-            {CONDITIONS.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
-          </select>
-          {cond && (
-            <>
-              <input className={cn(field, "w-16 py-0.5 text-[12.5px]")} inputMode="numeric" placeholder="rounds" aria-label="Rounds (blank: until removed)" value={rounds} onChange={(ev) => setRounds(ev.target.value.replace(/[^\d]/g, ""))} />
-              <button type="submit" className={cn(btn, "px-2 py-0.5 text-[12.5px]")}>Add</button>
-            </>
-          )}
-          <button type="button" className="rounded p-0.5 text-ink-faint hover:text-ink" aria-label="Cancel" onClick={() => { setPicking(false); setCond(""); setRounds(""); }}>
-            <X className="size-3.5" />
-          </button>
-        </form>
-        )}
-      </div>
-      )}
     </li>
   );
 }

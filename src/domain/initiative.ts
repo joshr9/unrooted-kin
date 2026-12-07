@@ -210,15 +210,8 @@ export function addCondition(e: Encounter, id: string, k: TrackedCondition): Enc
 export const removeCondition = (e: Encounter, id: string, name: string) =>
   update(e, id, (c) => ({ ...c, conditions: c.conditions.filter((x) => x.name !== name) }));
 
-/** Ends the fight: monsters leave, the party stays for the next one with fresh rolls. */
-export function endCombat(e: Encounter): Encounter {
-  return {
-    ...(e.order ? { order: e.order.filter((id) => e.combatants.some((c) => c.id === id && c.kind === "pc")) } : {}),
-    combatants: e.combatants.filter((c) => c.kind === "pc").map((c) => ({ ...c, init: null, conditions: [], hp: null, hpFromSheet: undefined })),
-    round: 0,
-    turnId: null,
-  };
-}
+/** Ends the fight and clears the tracker for next time. The party rejoins at the next roll. */
+export const endCombat = (_e: Encounter): Encounter => EMPTY_ENCOUNTER;
 
 /** A stored encounter, or an empty one if it's missing or unreadable. */
 export function parseEncounter(raw: string | null): Encounter {
@@ -227,7 +220,8 @@ export function parseEncounter(raw: string | null): Encounter {
     const e = JSON.parse(raw) as Encounter;
     if (!Array.isArray(e.combatants) || typeof e.round !== "number") return EMPTY_ENCOUNTER;
     return {
-      combatants: e.combatants.filter((c) => c && typeof c.id === "string" && typeof c.name === "string"),
+      // Before a fight only monsters wait in the tracker: the party joins when initiative is rolled.
+      combatants: e.combatants.filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && (e.round > 0 || c.kind !== "pc")),
       round: e.round,
       turnId: e.turnId ?? null,
       ...(Array.isArray(e.order) ? { order: e.order.filter((id) => typeof id === "string") } : {}),

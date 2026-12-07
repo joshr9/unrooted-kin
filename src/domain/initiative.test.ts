@@ -151,10 +151,14 @@ describe("initiative tracker", () => {
     expect(pcHp(ash(), 40)).toBe(40); // the player updated D&D Beyond: the sheet wins
   });
 
-  it("ends the fight: monsters go, the party stays for the next roll", () => {
-    const e = endCombat(start(fight()));
-    expect(e.combatants.map((c) => [c.name, c.init])).toEqual([["Ash", null], ["Luna", null]]);
-    expect([e.round, e.turnId]).toEqual([0, null]);
+  it("ends the fight with an empty tracker", () => {
+    expect(endCombat(start(fight()))).toEqual(EMPTY_ENCOUNTER);
+  });
+
+  it("a saved tracker before a fight keeps its monsters but not idle party rows", () => {
+    let e = addParty(EMPTY_ENCOUNTER, party);
+    e = addMonsters(e, { name: "Ogre", count: 1, initBonus: -1, hp: 59, ac: 11 });
+    expect(parseEncounter(JSON.stringify(e)).combatants.map((c) => c.name)).toEqual(["Ogre"]);
   });
 
   it("survives a reload, and a broken save starts empty", () => {

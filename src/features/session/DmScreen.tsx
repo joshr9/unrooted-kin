@@ -294,10 +294,7 @@ function Tracker({
   const fighting = e.round > 0;
   const newcomers = fighting ? e.combatants.filter((c) => c.init === null).length : 0;
   const [rolling, setRolling] = useState(false);
-  const openRoll = () => {
-    if (!fighting) set((x) => addParty(x, members));
-    setRolling(true);
-  };
+  const openRoll = () => setRolling(true);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
 
@@ -336,7 +333,7 @@ function Tracker({
             <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} onClick={() => set(nextTurn)}>
               Next turn <ChevronRight className="size-3.5" aria-hidden />
             </button>
-            <button type="button" className={btn} onClick={() => confirm("End the fight? Monsters are removed; the party stays.") && set(endCombat)}>
+            <button type="button" className={btn} onClick={() => confirm("End the fight? This clears the tracker for next time.") && set(endCombat)}>
               <Flag className="size-3.5" aria-hidden /> End
             </button>
           </>
@@ -347,9 +344,11 @@ function Tracker({
         )}
       </div>
 
+      <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} />
+
       {order.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
-          Add the monsters below, then press Roll initiative! and type in what everyone shouts.
+          Add this fight's monsters above, then press Roll initiative! The party joins as you type in what everyone shouts.
         </p>
       ) : (
         <ol
@@ -388,14 +387,14 @@ function Tracker({
           ))}
         </ol>
       )}
-      <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} />
       {rolling && (
         <RollPanel
-          e={e}
+          // Before the fight the party is in the panel but only joins the tracker on Start.
+          e={fighting ? e : addParty(e, members)}
           characters={characters}
           onClose={() => setRolling(false)}
           onApply={(rolls) => {
-            set((x) => applyRolls(x, rolls));
+            set((x) => applyRolls(fighting ? x : addParty(x, members), rolls));
             setRolling(false);
           }}
         />
@@ -567,7 +566,7 @@ function AddMonster({ onAdd }: { onAdd: (m: { name: string; count: number; initB
     </label>
   );
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-wrap items-end gap-2 rounded-xl border border-dashed border-line p-3">
+    <form onSubmit={submit} className="mb-3 flex flex-wrap items-end gap-2 rounded-xl border border-dashed border-line p-3">
       {input("name", "Monster", "w-44", "Goblin")}
       {input("count", "How many", "w-16 text-center")}
       {input("init", "Init bonus", "w-20 text-center", "+2")}

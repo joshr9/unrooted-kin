@@ -19,7 +19,6 @@ import {
   type Section,
   type TierFilter,
 } from "@/domain/characters";
-import { cn } from "@/lib/utils";
 import { useMyCharacter } from "../memories/memories";
 import { useCast } from "./cast";
 import { CharacterPortrait } from "./CharacterPortrait";
@@ -167,7 +166,7 @@ export function CharactersPage() {
             <ul className="ch-kin">
               {v.kin.map((e) => (
                 <li key={e.character.id}>
-                  <Tile entry={e} big me={me?.id === e.character.id} meta={kinMeta(e)} stats />
+                  <KinTile entry={e} me={me?.id === e.character.id} />
                 </li>
               ))}
             </ul>
@@ -219,31 +218,59 @@ const sessionsMeta = (e: CastEntry) => {
   return n ? `In ${n} ${n === 1 ? "session" : "sessions"}` : "No recorded scene yet";
 };
 
-/** "Paladin 10 · In 30 sessions" when a D&D Beyond sheet is linked; just the sessions otherwise. */
-const kinMeta = (e: CastEntry) => {
-  const s = e.character.sheet?.stats;
-  const cls = s ? classLine(s) : "";
-  return cls ? `${cls} · ${sessionsMeta(e)}` : sessionsMeta(e);
-};
-
-/** HP and AC from a linked sheet, in ledger small caps with bold figures. */
-function StatLine({ entry }: { entry: CastEntry }) {
+/** Class, HP and AC from a linked D&D Beyond sheet: "Paladin 10 · HP 104 · AC 22". */
+function SheetLine({ entry }: { entry: CastEntry }) {
   const s = entry.character.sheet?.stats;
-  if (!s || (s.maxHp == null && s.ac == null)) return null;
+  if (!s) return null;
+  const cls = classLine(s);
+  const parts = [
+    cls ? <span key="c">{cls}</span> : null,
+    s.maxHp != null ? (
+      <span key="hp" className="whitespace-nowrap">
+        <span className="font-ledger text-ink-faint">HP</span> <b className="font-semibold text-ink">{s.maxHp}</b>
+      </span>
+    ) : null,
+    s.ac != null ? (
+      <span key="ac" className="whitespace-nowrap">
+        <span className="font-ledger text-ink-faint">AC</span> <b className="font-semibold text-ink">{s.ac}</b>
+      </span>
+    ) : null,
+  ].filter(Boolean);
+  if (!parts.length) return null;
   return (
-    <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">
-      {s.maxHp != null && (
-        <>
-          <span className="font-ledger text-ink-faint">HP</span> <b className="font-semibold text-ink">{s.maxHp}</b>
-        </>
-      )}
-      {s.maxHp != null && s.ac != null && <span className="text-ink-faint"> · </span>}
-      {s.ac != null && (
-        <>
-          <span className="font-ledger text-ink-faint">AC</span> <b className="font-semibold text-ink">{s.ac}</b>
-        </>
-      )}
+    <span className="mt-1 block font-sans text-[14px] text-ink-soft">
+      {parts.map((p, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="text-ink-faint"> · </span>}
+          {p}
+        </Fragment>
+      ))}
     </span>
+  );
+}
+
+/** A member of the party: a large portrait, then who they are, their sheet and when we last saw them. */
+function KinTile({ entry, me }: { entry: CastEntry; me: boolean }) {
+  const c = entry.character;
+  const desc = shortDescription(c.description);
+  const seen = entry.last ? `${tileMeta(entry, "recent")} · ${sessionsMeta(entry)}` : sessionsMeta(entry);
+  return (
+    <Link to={`/characters/${c.id}`} className="ch-tile gap-4">
+      <CharacterPortrait entry={entry} size="kin" flag />
+      <span>
+        <span className="ch-name block font-book text-[21px] leading-[1.15] font-bold sm:text-[27px]">
+          {c.name}
+          {me && <YouMark />}
+        </span>
+        <SheetLine entry={entry} />
+        {desc && (
+          <span className="mt-1.5 hidden font-book text-[16px] leading-snug text-ink-soft sm:block">
+            <span className="line-clamp-2">{desc}</span>
+          </span>
+        )}
+        <span className="mt-1.5 block font-sans text-[13px] text-ink-faint">{seen}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -251,18 +278,17 @@ function YouMark() {
   return <span className="ml-2 font-sans text-[12px] font-medium tracking-[0.06em] text-forest">YOU</span>;
 }
 
-function Tile({ entry, meta, big, me, stats }: { entry: CastEntry; meta: string; big?: boolean; me: boolean; stats?: boolean }) {
+function Tile({ entry, meta, me }: { entry: CastEntry; meta: string; me: boolean }) {
   const c = entry.character;
   return (
-    <Link to={`/characters/${c.id}`} className={cn("ch-tile", big ? "gap-3" : "gap-2.5")}>
-      <CharacterPortrait entry={entry} size={big ? "kin" : "tile"} flag />
+    <Link to={`/characters/${c.id}`} className="ch-tile gap-2.5">
+      <CharacterPortrait entry={entry} size="tile" flag />
       <span>
-        <span className={cn("ch-name block font-book font-bold", big ? "text-[21px] leading-[1.15]" : "text-[17px] leading-[1.2]")}>
+        <span className="ch-name block font-book text-[17px] leading-[1.2] font-bold">
           {c.name}
           {me && <YouMark />}
         </span>
-        <span className={cn("block font-sans text-ink-faint", big ? "text-[13px]" : "text-[12.5px]")}>{meta}</span>
-        {stats && <StatLine entry={entry} />}
+        <span className="block font-sans text-[12.5px] text-ink-faint">{meta}</span>
       </span>
     </Link>
   );

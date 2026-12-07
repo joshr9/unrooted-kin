@@ -8,7 +8,7 @@ export type PortraitSize = "kin" | "tile" | "thumb" | "hero" | "rel" | "mini";
 
 /** Atlas zoom and initials size per use. Thumbs are fixed boxes; the rest fill their column at 3:4. */
 const SPEC: Record<PortraitSize, { zoom: number; font: number; box: string }> = {
-  kin: { zoom: 8, font: 44, box: "w-full aspect-[3/4] rounded-[6px]" },
+  kin: { zoom: 6, font: 76, box: "w-full aspect-[3/4] rounded-[6px]" },
   tile: { zoom: 8, font: 30, box: "w-full aspect-[3/4] rounded-[6px]" },
   hero: { zoom: 5, font: 80, box: "w-full aspect-[3/4] rounded-[6px]" },
   thumb: { zoom: 8, font: 13, box: "h-[52px] w-[40px] shrink-0 rounded-[4px]" },

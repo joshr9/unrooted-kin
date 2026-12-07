@@ -57,10 +57,11 @@
   background: rgb(127 110 80 / 0.09);
 }
 
+/* The party: three large portraits across, two rows. */
 .ch-kin {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 26px 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 32px;
 }
 .ch-grid {
   display: grid;
@@ -69,7 +70,7 @@
 }
 @media (max-width: 1180px) {
   .ch-kin {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 22px;
   }
   .ch-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));

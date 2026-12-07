@@ -81,7 +81,7 @@ function CaptureTable() {
       </div>
 
       <div className="grid gap-8 lg:mt-5 lg:grid-cols-2 lg:items-start">
-        <div className={cn("flex min-h-[calc(100dvh-134px-env(safe-area-inset-top))] min-w-0 flex-col max-lg:-mb-6 sm:max-lg:-mb-8 lg:min-h-0", phone(shown === "tonight"))}>
+        <div className={cn("flex min-h-[calc(var(--dvh)*100-134px-env(safe-area-inset-top))] min-w-0 flex-col max-lg:-mb-6 sm:max-lg:-mb-8 lg:min-h-0", phone(shown === "tonight"))}>
           <TableRecap stage={stage} />
           <NotesPresence stage={stage} />
           <h2 className="eyebrow mt-4 mb-2">Tonight</h2>
@@ -97,7 +97,7 @@ function CaptureTable() {
           <div className="flex-1" />
           <Composer />
         </div>
-        <aside className={cn("min-w-0 space-y-6 max-lg:pt-3 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]", phone(shown !== "tonight"))}>
+        <aside className={cn("min-w-0 space-y-6 max-lg:pt-3 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]", phone(shown !== "tonight"))}>
           <MySheet
             className={cn(phone(onSheet || shown === "party"))}
             headingClassName="max-lg:sr-only"

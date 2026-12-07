@@ -88,7 +88,9 @@ function useJournalSize(ref: React.RefObject<HTMLElement | null>) {
     const el = ref.current;
     if (!el) return;
     const measure = () => {
-      const { width, height } = el.getBoundingClientRect();
+      // Layout pixels (not getBoundingClientRect), so the breakpoints hold under the big-screen zoom.
+      const width = el.offsetWidth;
+      const height = el.offsetHeight;
       const narrow = width > 0 && width < NARROW_WIDTH;
       const compact = narrow || (height > 0 && height < COMPACT_HEIGHT);
       setSize((s) => (s.narrow === narrow && s.compact === compact ? s : { narrow, compact }));

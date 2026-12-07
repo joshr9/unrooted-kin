@@ -27,7 +27,7 @@ export function UnplacedPanel({
   const offMap = (l: AtlasLocation) => l.location.mapId === null && !l.location.parentLocationId;
 
   return (
-    <div className="w-[min(340px,calc(100vw-24px))] rounded-2xl border border-line bg-panel shadow-float">
+    <div className="w-[min(340px,calc(var(--vw)*100-24px))] rounded-2xl border border-line bg-panel shadow-float">
       <div className="flex items-start justify-between gap-2 border-b border-line px-4 py-3">
         <div>
           <h2 className="font-book text-[20px] font-semibold">Unplaced locations</h2>
@@ -40,7 +40,7 @@ export function UnplacedPanel({
       <div className="px-3 pt-3">
         <Input placeholder="Filter…" value={q} onChange={(e) => setQ(e.target.value)} className="h-8" />
       </div>
-      <ul className="max-h-[46vh] space-y-0.5 overflow-y-auto p-2">
+      <ul className="max-h-[calc(var(--dvh)*46)] space-y-0.5 overflow-y-auto p-2">
         {shown.length === 0 && <li className="p-3 text-[13px] text-ink-faint">Everything in view is placed.</li>}
         {shown.map((l) => (
           <li key={l.location.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-black/[0.03]">

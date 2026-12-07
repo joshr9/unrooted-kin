@@ -31,7 +31,7 @@ function Sheet({ title, description, children, className, style, ...props }: Pro
         className={cn(
           "fixed z-[1001] flex flex-col overflow-hidden bg-panel focus:outline-none",
           "max-md:inset-x-0 max-md:top-[var(--vv-top,0px)] max-md:h-[var(--vv-h,100dvh)] max-md:pt-[env(safe-area-inset-top)]",
-          "md:top-1/2 md:left-1/2 md:max-h-[88dvh] md:w-[min(560px,calc(100vw-24px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border md:border-line md:shadow-float",
+          "md:top-1/2 md:left-1/2 md:max-h-[calc(var(--dvh)*88)] md:w-[min(560px,calc(var(--vw)*100-24px))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border md:border-line md:shadow-float",
           className,
         )}
         {...(description ? {} : { "aria-describedby": undefined })}

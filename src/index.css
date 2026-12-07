@@ -50,6 +50,45 @@ body,
   height: 100%;
 }
 
+/* Big monitors: the layout is drawn for laptops (~1440px), so on a 27" screen everything read
+   small with wide empty margins. The whole interface scales with --z, like browser zoom.
+   Zoom also scales viewport units, so desktop layouts use --dvh / --vw (one 1dvh / 1vw,
+   corrected) instead of dvh / vw. Phones and laptops stay at 1. */
+:root {
+  --z: 1;
+  --dvh: calc(1dvh / var(--z));
+  --vw: calc(1vw / var(--z));
+}
+@media (min-width: 1800px) {
+  :root { --z: 1.1; }
+}
+@media (min-width: 2100px) {
+  :root { --z: 1.2; }
+}
+@media (min-width: 2400px) {
+  :root { --z: 1.3; }
+}
+@media (min-width: 2800px) {
+  :root { --z: 1.4; }
+}
+html {
+  zoom: var(--z);
+}
+/* The map keeps 1×: MapLibre's pointer math is only verified unzoomed. Its own pins and labels
+   scale with the map; the controls around it scale with the page. */
+.atlas-map {
+  zoom: calc(1 / var(--z));
+}
+/* Menus and popovers (Radix / Floating UI) are placed with translate() in screen pixels; zoom
+   would scale that offset too and push them off their button. The wrapper is unzoomed so the
+   offset lands true, and the menu itself is zoomed back up to match the page. */
+[data-radix-popper-content-wrapper] {
+  zoom: calc(1 / var(--z));
+}
+[data-radix-popper-content-wrapper] > * {
+  zoom: var(--z);
+}
+
 /* Candlelight: a warm dark theme for evening sessions. Same tokens, darker values. */
 :root[data-theme="candle"] {
   color-scheme: dark;

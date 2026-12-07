@@ -18,7 +18,7 @@ const Mark = ({ tone, children, small }: { tone: "visited" | "named" | "map"; ch
 /** What the marks, colours and lines on the map mean, and what each tool does. */
 export function MapLegend({ onClose }: { onClose: () => void }) {
   return (
-    <div className="w-[min(320px,calc(100vw-24px))] rounded-2xl border border-line bg-panel p-4 shadow-float" role="dialog" aria-label="Map legend">
+    <div className="w-[min(320px,calc(var(--vw)*100-24px))] rounded-2xl border border-line bg-panel p-4 shadow-float" role="dialog" aria-label="Map legend">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-serif text-[18px] font-semibold">Reading the map</h2>
         <button onClick={onClose} aria-label="Close legend" className="rounded p-1 text-ink-faint hover:bg-black/5"><X className="size-4" /></button>

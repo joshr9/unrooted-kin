@@ -78,7 +78,7 @@ export function GlobalSearch() {
           <D.Content
             aria-describedby={undefined}
             style={viewportVars(vv)}
-            className="fixed z-[1201] flex flex-col overflow-hidden bg-panel focus:outline-none max-md:inset-x-0 max-md:top-[var(--vv-top,0px)] max-md:h-[var(--vv-h,100dvh)] max-md:pt-[env(safe-area-inset-top)] md:top-[12vh] md:left-1/2 md:w-[min(620px,calc(100vw-24px))] md:-translate-x-1/2 md:rounded-2xl md:border md:border-line md:shadow-float"
+            className="fixed z-[1201] flex flex-col overflow-hidden bg-panel focus:outline-none max-md:inset-x-0 max-md:top-[var(--vv-top,0px)] max-md:h-[var(--vv-h,100dvh)] max-md:pt-[env(safe-area-inset-top)] md:top-[calc(var(--dvh)*12)] md:left-1/2 md:w-[min(620px,calc(var(--vw)*100-24px))] md:-translate-x-1/2 md:rounded-2xl md:border md:border-line md:shadow-float"
           >
             <D.Title className="sr-only">Search the atlas</D.Title>
             {open && <Palette close={() => setOpen(false)} />}
@@ -186,7 +186,7 @@ function Palette({ close }: { close: () => void }) {
           Cancel
         </button>
       </div>
-      <ul id="palette-list" ref={listRef} role="listbox" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 md:max-h-[min(60vh,460px)]">
+      <ul id="palette-list" ref={listRef} role="listbox" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 md:max-h-[min(calc(var(--dvh)*60),460px)]">
         {items.length === 0 && <li className="px-3 py-6 text-center text-[14px] text-ink-faint">Nothing matches “{q}”.</li>}
         {items.map((it, i) => {
           const header = it.group !== lastGroup ? it.group : null;

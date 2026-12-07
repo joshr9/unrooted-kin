@@ -261,7 +261,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
             </p>
             <TaggingEditor value={text} onChange={setText} data={data} />
           </div>
-          <div className="mt-3 hidden space-y-6 lg:sticky lg:top-16 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
+          <div className="mt-3 hidden space-y-6 lg:sticky lg:top-16 lg:block lg:max-h-[calc(var(--dvh)*100-10rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
             <MemoryRail text={text} onAdd={add} />
             <MySheet />
           </div>
@@ -440,7 +440,7 @@ function TaggingEditor({ value, onChange, data }: { value: string; onChange: (v:
         spellCheck
         placeholder={"We wake in New Dark and head for the pond…\n\nType @ for a name."}
         aria-label="Session notes"
-        className={cn(TEXT, "relative block min-h-[60vh] resize-none overflow-hidden bg-transparent text-ink caret-forest outline-none placeholder:text-ink-faint")}
+        className={cn(TEXT, "relative block min-h-[calc(var(--dvh)*60)] resize-none overflow-hidden bg-transparent text-ink caret-forest outline-none placeholder:text-ink-faint")}
       />
       {open && pos && (
         <div role="listbox" aria-label="Names" className="absolute z-20 w-[260px] overflow-hidden rounded-xl border border-line bg-card shadow-lg" style={{ top: pos.top, left: Math.max(8, pos.left) }}>

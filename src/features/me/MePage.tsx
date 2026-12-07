@@ -206,7 +206,7 @@ export function MePage() {
         </div>
 
         {me && (
-          <aside className="min-w-0 space-y-6 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-6rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
             {sideTabs.length > 1 && (
               <div role="tablist" aria-label="Story and sheet" className="flex gap-1 rounded-lg bg-parchment/70 p-1 max-lg:hidden">
                 {sideTabs.map((t) => (

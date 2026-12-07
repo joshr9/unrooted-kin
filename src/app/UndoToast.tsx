@@ -22,7 +22,7 @@ export function UndoToast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 z-[1100] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl bg-ink py-2 pr-2 pl-4 text-[14px] text-ivory shadow-float md:bottom-6"
+      className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] left-1/2 z-[1100] flex max-w-[calc(var(--vw)*100-24px)] -translate-x-1/2 items-center gap-3 rounded-xl bg-ink py-2 pr-2 pl-4 text-[14px] text-ivory shadow-float md:bottom-6"
     >
       <span className="min-w-0 truncate">{last.label}</span>
       {!last.undoes && canEdit && (

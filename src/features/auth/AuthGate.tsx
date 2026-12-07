@@ -16,7 +16,7 @@ import { supabase } from "@/persistence/supabase";
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-ivory p-4">
+    <div className="flex min-h-[calc(var(--dvh)*100)] items-center justify-center bg-ivory p-4">
       <div className="w-full max-w-[420px] rounded-2xl border border-line bg-panel p-7 shadow-float">
         <div className="mb-5 flex items-center gap-2.5">
           <img src="/compass.svg" alt="" className="size-8" />
@@ -366,7 +366,7 @@ export function CampaignGate({ children }: { children: ReactNode }) {
   if (mode === "supabase" && !user) return <SignIn joining={join.code} />;
   if (mode === "supabase" && join.code) return <JoinCampaign code={join.code} onDone={join.clear} />;
   if (mode === "supabase" && !campaignId) return <CampaignPicker />;
-  if (q.isLoading) return <div className="flex h-dvh items-center justify-center"><LoadingBlock label="Opening the atlas…" /></div>;
+  if (q.isLoading) return <div className="flex h-[calc(var(--dvh)*100)] items-center justify-center"><LoadingBlock label="Opening the atlas…" /></div>;
   if (q.error)
     return (
       <Frame>

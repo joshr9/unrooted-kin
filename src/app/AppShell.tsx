@@ -42,7 +42,7 @@ export function AppShell() {
   const barHidden = useHideOnScroll(mainRef, headerRef, loc.pathname);
 
   return (
-    <div className="flex h-dvh flex-col bg-ivory">
+    <div className="flex h-[calc(var(--dvh)*100)] flex-col bg-ivory">
       {/* Padded by the safe areas: with viewport-fit=cover the page runs under the status bar and
           camera (on a closed Duo the whole header sat behind Safari's blurred top edge). */}
       {/* Phones: slides away while reading down and returns on the first scroll up (useHideOnScroll).

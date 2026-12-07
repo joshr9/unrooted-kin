@@ -146,7 +146,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
         </div>
       </div>
 
-      <div key={m.animKey} className="j-fade max-w-[1120px] px-5 sm:px-12">
+      <div key={m.animKey} className="j-fade mx-auto max-w-[1120px] px-5 sm:px-12">
         <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
           <span className="text-[15px] font-semibold text-(--j-sage) tabular-nums">Session {s.n}</span>
           {heading && <span className="text-[13px] text-(--j-faint)">Heading in the notes: “{heading}”</span>}
@@ -197,7 +197,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
         </div>
       </div>
 
-      <div key={`b${m.animKey}`} className="j-fade flex max-w-[1120px] flex-col items-start gap-10 px-5 pt-7 pb-16 sm:px-12 lg:flex-row lg:gap-14">
+      <div key={`b${m.animKey}`} className="j-fade mx-auto flex max-w-[1120px] flex-col items-start gap-10 px-5 pt-7 pb-16 sm:px-12 lg:flex-row lg:gap-14">
         <article id="j-panel" role="tabpanel" aria-labelledby={m.tab === "summary" ? "j-tab-summary" : "j-tab-notes"} className="w-full max-w-[680px] min-w-0 flex-1">
           {m.tab === "summary" ? (
             <>

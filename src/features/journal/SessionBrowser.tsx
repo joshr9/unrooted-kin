@@ -46,12 +46,15 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
     const list = listRef.current;
     const row = list?.querySelector<HTMLElement>(`.j-row[data-session-id="${CSS.escape(id)}"]`);
     if (!list || !row) return;
-    const listTop = list.getBoundingClientRect().top;
+    const listRect = list.getBoundingClientRect();
+    const listTop = listRect.top;
+    // Rects are screen pixels; scrollTop is layout pixels. They differ under the big-screen zoom.
+    const k = list.offsetHeight ? listRect.height / list.offsetHeight : 1;
     // On compact screens the sticky search box covers the top of the list.
     const sticky = list.querySelector<HTMLElement>("[data-j-sticky]");
-    const cover = sticky ? Math.max(0, sticky.getBoundingClientRect().bottom - listTop) : 0;
-    const top = row.getBoundingClientRect().top - listTop - cover;
-    const bottom = row.getBoundingClientRect().bottom - listTop;
+    const cover = sticky ? Math.max(0, sticky.getBoundingClientRect().bottom - listTop) / k : 0;
+    const top = (row.getBoundingClientRect().top - listTop) / k - cover;
+    const bottom = (row.getBoundingClientRect().bottom - listTop) / k;
     if (top >= 0 && bottom <= list.clientHeight) return; // already visible
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || getComputedStyle(list).visibility === "hidden";
     const target = list.scrollTop + (top < 0 ? top - 8 : bottom - list.clientHeight + 8);

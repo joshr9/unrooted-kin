@@ -1,7 +1,7 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device.
 import { useQueries } from "@tanstack/react-query";
-import { ArrowDownWideNarrow, Castle, Check, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownWideNarrow, Castle, Check, ChevronsDownUp, ChevronsUpDown, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -44,6 +44,7 @@ import { PageFrame } from "../journal/JournalPage";
 import { TableHeader } from "./table";
 
 const POLL_MS = 15_000;
+const EXPANDED_KEY = "unrooted-kin:dm-cards-expanded";
 const signed = (n: number | null | undefined) => (n == null ? "—" : n >= 0 ? `+${n}` : `${n}`);
 
 type Live = { stats: SheetStats; live: LiveSheet; at: number };
@@ -115,6 +116,14 @@ export function DmScreen() {
     if (id) setSide("rules");
   };
   const byCharacter = useMemo(() => new Map(party.map((c) => [c.id, c])), [party]);
+  const fighting = encounter.round > 0;
+  // In combat the cards fold into a strip so the tracker gets the screen; his choice sticks on this laptop.
+  const [expanded, setExpandedState] = useState(() => localStorage.getItem(EXPANDED_KEY) === "1");
+  const setExpanded = (v: boolean) => {
+    localStorage.setItem(EXPANDED_KEY, v ? "1" : "0");
+    setExpandedState(v);
+  };
+  const compact = fighting && !expanded;
 
   const sheetOf = (c: Character) => live.byId.get(c.id)?.data?.stats ?? c.sheet?.stats ?? null;
   const liveHp = (characterId: string | undefined) => (characterId ? (live.byId.get(characterId)?.data?.live.hp ?? null) : null);
@@ -130,18 +139,28 @@ export function DmScreen() {
         <div className="mb-2 flex items-center gap-3">
           <h2 className="eyebrow">The party</h2>
           <span className="flex-1" />
+          {fighting && (
+            <button type="button" onClick={() => setExpanded(!expanded)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest" aria-pressed={expanded}>
+              {expanded ? <ChevronsDownUp className="size-3.5 text-forest" aria-hidden /> : <ChevronsUpDown className="size-3.5 text-forest" aria-hidden />}
+              {expanded ? "Compact for combat" : "Full cards"}
+            </button>
+          )}
           <button type="button" onClick={live.refreshAll} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest" title="Pull every sheet from D&D Beyond now">
             <RefreshCw className={cn("size-3.5 text-forest", live.refreshing && "animate-spin")} aria-hidden /> Refresh sheets
           </button>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-          {party.map((c) => (
-            <PartyCard key={c.id} c={c} q={live.byId.get(c.id)} onRule={setRule} />
-          ))}
-        </div>
+        {compact ? (
+          <PartyStrip party={party} live={live.byId} encounter={encounter} onRule={setRule} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+            {party.map((c) => (
+              <PartyCard key={c.id} c={c} q={live.byId.get(c.id)} onRule={setRule} />
+            ))}
+          </div>
+        )}
       </section>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-start">
+      <div className={cn("grid gap-8 lg:grid-cols-2 lg:items-start", compact ? "mt-5" : "mt-8")}>
         <Tracker e={encounter} set={setEncounter} members={members} characters={byCharacter} liveHp={liveHp} onRule={setRule} />
         <aside className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
           <div role="tablist" aria-label="DM panel" className="mb-3 flex gap-1 rounded-lg bg-parchment/70 p-0.5">
@@ -930,5 +949,82 @@ function RollPanel({
         </footer>
       </div>
     </div>
+  );
+}
+
+/**
+ * The party during a fight: one slim line each, in a fixed order (never initiative order, so
+ * everyone stays where the DM expects them). Whoever's turn it is lights up; the next one is marked.
+ */
+function PartyStrip({
+  party,
+  live,
+  encounter,
+  onRule,
+}: {
+  party: Character[];
+  live: Map<string, LiveQuery>;
+  encounter: Encounter;
+  onRule: (id: string) => void;
+}) {
+  const order = turnOrder(encounter);
+  const at = order.findIndex((c) => c.id === encounter.turnId);
+  const nextId = at >= 0 && order.length > 1 ? order[(at + 1) % order.length]!.id : null;
+  return (
+    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      {party.map((c) => {
+        const q = live.get(c.id);
+        const s = q?.data?.stats ?? c.sheet?.stats ?? null;
+        const sheet = q?.data?.live ?? null;
+        const tracked = encounter.combatants.find((x) => x.characterId === c.id);
+        const hp = tracked ? pcHp(tracked, sheet?.hp ?? null) : (sheet?.hp ?? null);
+        const max = sheet?.maxHp ?? s?.maxHp ?? null;
+        const pct = hp != null && max ? Math.round((hp / max) * 100) : null;
+        const conditions = [...new Map([...(sheet?.conditions ?? []), ...(tracked?.conditions ?? [])].map((k) => [k.name, k])).values()];
+        const now = tracked && tracked.id === encounter.turnId;
+        const next = tracked && tracked.id === nextId;
+        const down = hp === 0;
+        return (
+          <li
+            key={c.id}
+            className={cn("flex items-center gap-2.5 rounded-xl border bg-card px-2.5 py-1.5", now ? "border-forest ring-2 ring-forest/25" : down ? "border-rust" : "border-line")}
+            aria-current={now ? "step" : undefined}
+          >
+            <CharacterAvatar character={c} size={36} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline gap-2">
+                <Link to={`/characters/${c.id}`} className="truncate font-book text-[15px] font-semibold hover:text-forest">{c.name.split(" ")[0]}</Link>
+                {now && <span className="text-[11px] font-semibold tracking-[0.06em] text-forest uppercase">Turn</span>}
+                {next && !now && <span className="text-[11px] tracking-[0.06em] text-ink-faint uppercase">Next</span>}
+                <span className="flex-1" />
+                <span className={cn("font-sans text-[14px] font-semibold tabular-nums", down && "text-rust")}>
+                  {hp ?? "—"}
+                  <span className="font-normal text-ink-faint">/{max ?? "—"}</span>
+                  {sheet && sheet.temp > 0 && <span className="ml-1 text-[12px] text-sky">+{sheet.temp}</span>}
+                </span>
+              </div>
+              <div className="mt-1 h-1 overflow-hidden rounded-full bg-parchment" aria-hidden>
+                <div className={cn("h-full rounded-full", pct == null ? "" : pct > 50 ? "bg-forest" : pct > 25 ? "bg-gold" : "bg-rust")} style={{ width: `${pct ?? 0}%` }} />
+              </div>
+              {conditions.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {conditions.map((k) => <ConditionChip key={k.name} name={k.name} level={k.level} onOpen={onRule} />)}
+                </div>
+              )}
+            </div>
+            <dl className="flex flex-none gap-2.5 font-sans text-center">
+              <div title="Armor Class">
+                <dt className="text-[10px] tracking-[0.06em] text-ink-faint uppercase">AC</dt>
+                <dd className="text-[14px] font-semibold tabular-nums">{s?.ac ?? "—"}</dd>
+              </div>
+              <div title="Passive Perception">
+                <dt className="text-[10px] tracking-[0.06em] text-ink-faint uppercase">PP</dt>
+                <dd className="text-[14px] font-semibold tabular-nums">{s?.passivePerception ?? "—"}</dd>
+              </div>
+            </dl>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

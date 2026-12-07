@@ -16,10 +16,10 @@ import { useHideOnScroll } from "./useHideOnScroll";
 type NavItem = { to: string; label: string; icon: typeof MapIcon; end?: boolean };
 const NAV: NavItem[] = [
   { to: "/", label: "Map", icon: MapIcon, end: true },
+  { to: "/session", label: "At the table", icon: ScrollText },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/characters", label: "Characters", icon: Users },
   { to: "/lore", label: "Lore", icon: Layers },
-  { to: "/session", label: "At the table", icon: ScrollText },
   { to: "/me", label: "My character", icon: UserRound },
 ];
 const DM_DESK: NavItem = { to: "/dm", label: "DM desk", icon: NotebookTabs };

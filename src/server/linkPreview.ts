@@ -13,7 +13,7 @@ export type LinkPreview = { title: string; description: string; image: string; u
 const SITE = "Unrooted Kin";
 const SITE_TITLE = "Unrooted Kin — Dirge campaign atlas";
 const SITE_DESCRIPTION =
-  "The campaign atlas of the Unrooted Kin: every episode, place, character and mystery in the world of Dirge.";
+  "The campaign atlas of the Unrooted Kin: every session, place, character and mystery in the world of Dirge.";
 const IMAGE = "/maps/dirge-atlas.jpg";
 
 const BOT = /discordbot|twitterbot|slackbot|facebookexternalhit|whatsapp|telegrambot|linkedinbot|skypeuripreview|redditbot|embedly|iframely|mastodon|bluesky/i;
@@ -65,8 +65,8 @@ export function linkPreview(url: URL): LinkPreview {
   }
   if (section === "journal") {
     const meta = EPISODE_META[id];
-    if (meta) return page(`Episode ${EPISODE_NUMBER.get(id)}: ${meta.title}`, meta.summary);
-    return page("The Journal", "Every episode of the Unrooted Kin, in order, with the original session notes.");
+    if (meta) return page(`Session ${EPISODE_NUMBER.get(id)}: ${meta.title}`, meta.summary);
+    return page("The Journal", "Every session of the Unrooted Kin, in order, with the original notes.");
   }
   if (section === "characters") {
     const who = CHARACTERS.find((c) => c.id === id);

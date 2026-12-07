@@ -13,11 +13,11 @@ describe("link previews", () => {
     expect(isLinkBot(null)).toBe(false);
   });
 
-  it("numbers episodes in source order, like the journal", () => {
+  it("numbers sessions in source order, like the journal and the Discord recap", () => {
     const order = (GENERATED as { id: string; order: number }[]).map((g) => g.id);
     expect(Object.keys(EPISODE_META)).toEqual(order);
     const p = at("/journal/ep-45");
-    expect(p.title).toBe(`Episode ${order.indexOf("ep-45") + 1}: ${EPISODE_META["ep-45"]!.title} — Unrooted Kin`);
+    expect(p.title).toBe(`Session ${order.indexOf("ep-45") + 1}: ${EPISODE_META["ep-45"]!.title} — Unrooted Kin`);
     expect(p.description.length).toBeGreaterThan(0);
   });
 

@@ -167,11 +167,10 @@ export function CharactersPage() {
             <ul className="ch-kin">
               {v.kin.map((e) => (
                 <li key={e.character.id}>
-                  <Tile entry={e} big me={me?.id === e.character.id} meta={sessionsMeta(e)} />
+                  <Tile entry={e} big me={me?.id === e.character.id} meta={kinMeta(e)} stats />
                 </li>
               ))}
             </ul>
-            <PartyAtAGlance kin={v.kin} />
           </section>
         )}
 
@@ -220,11 +219,39 @@ const sessionsMeta = (e: CastEntry) => {
   return n ? `In ${n} ${n === 1 ? "session" : "sessions"}` : "No recorded scene yet";
 };
 
+/** "Paladin 10 · In 30 sessions" when a D&D Beyond sheet is linked; just the sessions otherwise. */
+const kinMeta = (e: CastEntry) => {
+  const s = e.character.sheet?.stats;
+  const cls = s ? classLine(s) : "";
+  return cls ? `${cls} · ${sessionsMeta(e)}` : sessionsMeta(e);
+};
+
+/** HP and AC from a linked sheet, in ledger small caps with bold figures. */
+function StatLine({ entry }: { entry: CastEntry }) {
+  const s = entry.character.sheet?.stats;
+  if (!s || (s.maxHp == null && s.ac == null)) return null;
+  return (
+    <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">
+      {s.maxHp != null && (
+        <>
+          <span className="font-ledger text-ink-faint">HP</span> <b className="font-semibold text-ink">{s.maxHp}</b>
+        </>
+      )}
+      {s.maxHp != null && s.ac != null && <span className="text-ink-faint"> · </span>}
+      {s.ac != null && (
+        <>
+          <span className="font-ledger text-ink-faint">AC</span> <b className="font-semibold text-ink">{s.ac}</b>
+        </>
+      )}
+    </span>
+  );
+}
+
 function YouMark() {
   return <span className="ml-2 font-sans text-[12px] font-medium tracking-[0.06em] text-forest">YOU</span>;
 }
 
-function Tile({ entry, meta, big, me }: { entry: CastEntry; meta: string; big?: boolean; me: boolean }) {
+function Tile({ entry, meta, big, me, stats }: { entry: CastEntry; meta: string; big?: boolean; me: boolean; stats?: boolean }) {
   const c = entry.character;
   return (
     <Link to={`/characters/${c.id}`} className={cn("ch-tile", big ? "gap-3" : "gap-2.5")}>
@@ -235,6 +262,7 @@ function Tile({ entry, meta, big, me }: { entry: CastEntry; meta: string; big?: 
           {me && <YouMark />}
         </span>
         <span className={cn("block font-sans text-ink-faint", big ? "text-[13px]" : "text-[12.5px]")}>{meta}</span>
+        {stats && <StatLine entry={entry} />}
       </span>
     </Link>
   );
@@ -255,30 +283,3 @@ function Row({ entry, me }: { entry: CastEntry; me: boolean }) {
   );
 }
 
-/** Level, class, HP and AC for each of the Kin with a D&D Beyond sheet linked. */
-function PartyAtAGlance({ kin }: { kin: CastEntry[] }) {
-  const linked = kin.flatMap((e) => (e.character.sheet?.stats ? [{ e, s: e.character.sheet.stats }] : []));
-  if (!linked.length) return null;
-  return (
-    <div className="mt-7">
-      <h3 className="mb-2.5 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase">At a glance</h3>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
-        {linked.map(({ e, s }) => (
-          <li key={e.character.id}>
-            <Link to={`/characters/${e.character.id}`} className="ch-row flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2.5">
-              <CharacterPortrait entry={e} size="rel" />
-              <span className="min-w-0 flex-1">
-                <span className="ch-name block truncate font-book text-[16px] font-bold">{e.character.name}</span>
-                <span className="block truncate font-sans text-[13px] text-ink-soft">{classLine(s) || "No class yet"}</span>
-              </span>
-              <span className="shrink-0 text-right font-sans text-[12.5px] leading-[1.35] text-ink-soft">
-                <span className="block"><span className="font-ledger text-ink-faint">HP</span> <b className="text-ink">{s.maxHp ?? "—"}</b></span>
-                <span className="block"><span className="font-ledger text-ink-faint">AC</span> <b className="text-ink">{s.ac ?? "—"}</b></span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

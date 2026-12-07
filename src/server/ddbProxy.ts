@@ -3,6 +3,7 @@
 // It can reach exactly one host, takes only a numeric id, holds no keys and writes nothing.
 import { statsFromDdb, type SheetFetchError } from "../domain/ddbSheet";
 import { detailsFromDdb, modsFromScores } from "../domain/ddbText";
+import { liveFromDdb } from "../domain/ddbLive";
 
 const UPSTREAM = "https://character-service.dndbeyond.com/character/v5/character/";
 
@@ -15,7 +16,7 @@ const fail = (error: SheetFetchError, status: number, detail?: string) => json(d
  * `details`: answer with the descriptions (spells, actions, features, items, weapon properties)
  * instead of the stat block. They're fetched when a sheet is opened, not stored on the character.
  */
-export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fetch, opts: { details?: boolean } = {}): Promise<Response> {
+export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fetch, opts: { details?: boolean; live?: boolean } = {}): Promise<Response> {
   if (!/^\d{1,12}$/.test(id)) return fail("bad-id", 400);
   let res: Response;
   try {
@@ -40,6 +41,12 @@ export async function handleDdbRequest(id: string, fetchImpl: typeof fetch = fet
     const details = detailsFromDdb(body, { level: stats.level, proficiency: stats.proficiency, mods: modsFromScores(stats.abilities) });
     if (!details) return fail("unreadable", 502);
     return json({ details }, 200, "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+  }
+  // Live: the DM screen polls HP during combat, so answers may be at most a few seconds old.
+  if (opts.live) {
+    const live = liveFromDdb(body, stats.maxHp);
+    if (!live) return fail("unreadable", 502);
+    return json({ stats, live }, 200, "public, max-age=0, s-maxage=3");
   }
   // Shared caches keep an answer five minutes, so a table full of refreshes is one request upstream.
   return json({ stats }, 200, "public, max-age=0, s-maxage=300, stale-while-revalidate=600");

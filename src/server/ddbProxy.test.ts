@@ -20,6 +20,28 @@ describe("handleDdbRequest", () => {
     expect(vi.mocked(f).mock.calls[0]![0]).toBe("https://character-service.dndbeyond.com/character/v5/character/123");
   });
 
+  it("live: current HP, temp HP, death saves and conditions, cached only seconds", async () => {
+    const hurt = { ...character, data: { ...character.data, removedHitPoints: 20, temporaryHitPoints: 5, deathSaves: { successCount: 1, failCount: 2, isStabilized: false }, conditions: [{ id: 12, level: null }, { id: 4, level: 2 }, { id: 99 }] } };
+    const res = await handleDdbRequest("123", answer(200, hurt), { live: true });
+    expect(res.headers.get("cache-control")).toContain("s-maxage=3");
+    const { live, stats: s } = await res.json();
+    expect(s.maxHp).toBe(55);
+    expect(live).toEqual({
+      hp: 35,
+      maxHp: 55,
+      temp: 5,
+      deathSaves: { successes: 1, failures: 2, stable: false },
+      conditions: [{ name: "Prone" }, { name: "Exhaustion", level: 2 }],
+    });
+  });
+
+  it("live: never below 0 HP, and a fresh sheet is unhurt", async () => {
+    const down = { ...character, data: { ...character.data, removedHitPoints: 500 } };
+    expect((await (await handleDdbRequest("1", answer(200, down), { live: true })).json()).live.hp).toBe(0);
+    const fresh = (await (await handleDdbRequest("1", answer(200, character), { live: true })).json()).live;
+    expect(fresh).toMatchObject({ hp: 55, temp: 0, conditions: [], deathSaves: { successes: 0, failures: 0, stable: false } });
+  });
+
   it("only ever asks D&D Beyond, and only for a number", async () => {
     const f = answer(200, character);
     for (const id of ["", "abc", "1/../2", "https://evil.example", "1234567890123"]) {

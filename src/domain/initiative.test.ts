@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { searchRules, CONDITIONS } from "./conditions";
+import {
+  addCondition,
+  addMonsters,
+  addParty,
+  changeHp,
+  EMPTY_ENCOUNTER,
+  endCombat,
+  nextTurn,
+  parseEncounter,
+  pcHp,
+  previousTurn,
+  remove,
+  rollInitiative,
+  setInit,
+  start,
+  turnOrder,
+  type Encounter,
+} from "./initiative";
+
+const party = [
+  { characterId: "ash", name: "Ash", initBonus: 1, maxHp: 50, ac: 16 },
+  { characterId: "luna", name: "Luna", initBonus: 3, maxHp: 30, ac: 14 },
+];
+
+function fight(): Encounter {
+  let e = addParty(EMPTY_ENCOUNTER, party);
+  e = addMonsters(e, { name: "Goblin", count: 2, initBonus: 2, hp: 7, ac: 15 });
+  const [g1, g2] = e.combatants.filter((c) => c.kind === "monster");
+  e = setInit(e, "pc-ash", 12);
+  e = setInit(e, "pc-luna", 18);
+  e = setInit(e, g1!.id, 12);
+  e = setInit(e, g2!.id, 5);
+  return e;
+}
+const names = (e: Encounter) => turnOrder(e).map((c) => c.name);
+
+describe("initiative tracker", () => {
+  it("adds the party once, and numbers a group of monsters", () => {
+    let e = addParty(addParty(EMPTY_ENCOUNTER, party), party);
+    expect(e.combatants).toHaveLength(2);
+    e = addMonsters(e, { name: "Goblin", count: 2, initBonus: 2, hp: 7, ac: 15 });
+    e = addMonsters(e, { name: "Goblin", count: 1, initBonus: 2, hp: 7, ac: 15 });
+    e = addMonsters(e, { name: "Ogre", count: 1, initBonus: -1, hp: 59, ac: 11 });
+    expect(e.combatants.map((c) => c.name)).toEqual(["Ash", "Luna", "Goblin 1", "Goblin 2", "Goblin 3", "Ogre"]);
+  });
+
+  it("orders by roll, then bonus; unrolled last", () => {
+    const e = addMonsters(fight(), { name: "Wolf", count: 1, initBonus: 2, hp: 11, ac: 13 });
+    expect(names(e)).toEqual(["Luna", "Goblin 1", "Ash", "Goblin 2", "Wolf"]);
+  });
+
+  it("rolls for monsters only, d20 + bonus", () => {
+    let e = addParty(EMPTY_ENCOUNTER, party);
+    e = addMonsters(e, { name: "Goblin", count: 1, initBonus: 2, hp: 7, ac: 15 });
+    e = rollInitiative(e, (c) => c.kind === "monster", () => 10);
+    expect(e.combatants.map((c) => c.init)).toEqual([null, null, 12]);
+  });
+
+  it("goes round the table and counts rounds", () => {
+    let e = start(fight());
+    expect([e.round, e.turnId]).toEqual([1, "pc-luna"]);
+    for (let i = 0; i < 4; i++) e = nextTurn(e);
+    expect([e.round, e.turnId]).toEqual([2, "pc-luna"]);
+    e = previousTurn(e);
+    expect(e.round).toBe(1);
+    expect(turnOrder(e).find((c) => c.id === e.turnId)!.name).toBe("Goblin 2");
+  });
+
+  it("counts conditions down at the end of the creature's own turn", () => {
+    let e = start(fight());
+    e = addCondition(e, "pc-luna", { name: "Frightened", rounds: 1 });
+    e = addCondition(e, "pc-luna", { name: "Prone", rounds: null });
+    e = nextTurn(e);
+    expect(e.combatants.find((c) => c.id === "pc-luna")!.conditions.map((c) => c.name)).toEqual(["Prone"]);
+  });
+
+  it("keeps the turn when someone who isn't up leaves, and passes it on when they are", () => {
+    let e = start(fight());
+    const g1 = turnOrder(e)[1]!.id;
+    e = remove(e, g1);
+    expect(e.turnId).toBe("pc-luna");
+    e = remove(e, "pc-luna");
+    expect(e.turnId).toBe("pc-ash");
+  });
+
+  it("tracks monster HP between 0 and max", () => {
+    let e = fight();
+    const g = e.combatants.find((c) => c.kind === "monster")!.id;
+    e = changeHp(e, g, 5);
+    e = changeHp(e, g, -20);
+    expect(e.combatants.find((c) => c.id === g)!.hp).toBe(7);
+    e = changeHp(e, g, 99);
+    expect(e.combatants.find((c) => c.id === g)!.hp).toBe(0);
+  });
+
+  it("party HP follows the sheet, a hand-set value holds until the sheet changes", () => {
+    let e = fight();
+    const ash = () => e.combatants.find((c) => c.id === "pc-ash")!;
+    expect(pcHp(ash(), 50)).toBe(50);
+    e = changeHp(e, "pc-ash", 12, 50);
+    expect(pcHp(ash(), 50)).toBe(38); // the sheet hasn't caught up yet
+    expect(pcHp(ash(), 40)).toBe(40); // the player updated D&D Beyond: the sheet wins
+  });
+
+  it("ends the fight: monsters go, the party stays for the next roll", () => {
+    const e = endCombat(start(fight()));
+    expect(e.combatants.map((c) => [c.name, c.init])).toEqual([["Ash", null], ["Luna", null]]);
+    expect([e.round, e.turnId]).toEqual([0, null]);
+  });
+
+  it("survives a reload, and a broken save starts empty", () => {
+    const e = start(fight());
+    expect(parseEncounter(JSON.stringify(e))).toEqual(e);
+    expect(parseEncounter("{oops")).toEqual(EMPTY_ENCOUNTER);
+    expect(parseEncounter(null)).toEqual(EMPTY_ENCOUNTER);
+  });
+});
+
+describe("conditions reference", () => {
+  it("has the fifteen 2024 conditions", () => {
+    expect(CONDITIONS).toHaveLength(15);
+    expect(new Set(CONDITIONS.map((c) => c.id)).size).toBe(15);
+  });
+
+  it("finds by name first, then by what the rule says", () => {
+    expect(searchRules("prone")[0]!.name).toBe("Prone");
+    expect(searchRules("critical hit").map((r) => r.name)).toEqual(expect.arrayContaining(["Paralyzed", "Unconscious"]));
+    expect(searchRules("").length).toBeGreaterThan(15);
+  });
+});

@@ -1,0 +1,467 @@
+// The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
+// tracker, and the 2024 conditions. Everything here stays on the DM's device.
+import { useQueries } from "@tanstack/react-query";
+import { BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router";
+import { useCampaign } from "@/app/data";
+import { useSession } from "@/app/session";
+import { CharacterAvatar } from "@/components/campaign";
+import { CONDITIONS, RULES_SOURCE, searchRules, type RuleEntry } from "@/domain/conditions";
+import type { LiveSheet } from "@/domain/ddbLive";
+import {
+  addCondition,
+  addMonsters,
+  addParty,
+  changeHp,
+  endCombat,
+  nextTurn,
+  parseEncounter,
+  pcHp,
+  previousTurn,
+  remove,
+  removeCondition,
+  rollInitiative,
+  setInit,
+  start,
+  turnOrder,
+  type Combatant,
+  type Encounter,
+  type PartyMember,
+} from "@/domain/initiative";
+import { SheetStats, type Character } from "@/domain/schema";
+import { cn } from "@/lib/utils";
+import { PageFrame } from "../journal/JournalPage";
+import { TableHeader } from "./table";
+
+const POLL_MS = 15_000;
+const signed = (n: number | null | undefined) => (n == null ? "—" : n >= 0 ? `+${n}` : `${n}`);
+
+type Live = { stats: SheetStats; live: LiveSheet; at: number };
+
+async function fetchLive(ddbId: string): Promise<Live> {
+  const res = await fetch(`/api/ddb/${encodeURIComponent(ddbId)}?live=1`, { headers: { accept: "application/json" } });
+  const body = (await res.json().catch(() => null)) as { stats?: unknown; live?: LiveSheet; error?: string } | null;
+  if (!res.ok || !body?.live) throw new Error(body?.error ?? "unreachable");
+  const stats = SheetStats.safeParse(body.stats);
+  if (!stats.success) throw new Error("unreadable");
+  return { stats: stats.data, live: body.live, at: Date.now() };
+}
+
+/** Each Kin character's sheet, re-read every 15 seconds while this page is on screen. */
+function useLiveParty(party: Character[]) {
+  const queries = useQueries({
+    queries: party.map((c) => ({
+      queryKey: ["ddb-live", c.sheet?.ddbId ?? null],
+      queryFn: () => fetchLive(c.sheet!.ddbId),
+      enabled: !!c.sheet?.ddbId,
+      refetchInterval: POLL_MS,
+      refetchIntervalInBackground: false,
+      retry: 1,
+      staleTime: 5_000,
+    })),
+  });
+  const byId = new Map(party.map((c, i) => [c.id, queries[i]!]));
+  const refreshAll = () => queries.forEach((q) => void q.refetch());
+  const refreshing = queries.some((q) => q.isFetching);
+  return { byId, refreshAll, refreshing };
+}
+
+/** Seconds since, ticking. */
+function useNow(ms = 1000) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+
+const ago = (at: number, now: number) => {
+  const s = Math.max(0, Math.round((now - at) / 1000));
+  return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`;
+};
+
+/** The tracker lives in this browser, one per campaign. */
+function useEncounter(campaignId: string | null) {
+  const key = `unrooted-kin:encounter:${campaignId ?? "none"}`;
+  const [e, setE] = useState<Encounter>(() => parseEncounter(localStorage.getItem(key)));
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(e));
+  }, [key, e]);
+  return [e, setE] as const;
+}
+
+export function DmScreen() {
+  const data = useCampaign();
+  const { campaignId } = useSession();
+  const party = useMemo(() => data.characters.filter((c) => c.kind === "party").sort((a, b) => a.name.localeCompare(b.name)), [data.characters]);
+  const live = useLiveParty(party);
+  const [encounter, setEncounter] = useEncounter(campaignId);
+  const [rule, setRule] = useState<string | null>(null);
+
+  const sheetOf = (c: Character) => live.byId.get(c.id)?.data?.stats ?? c.sheet?.stats ?? null;
+  const liveHp = (characterId: string | undefined) => (characterId ? (live.byId.get(characterId)?.data?.live.hp ?? null) : null);
+  const members: PartyMember[] = party.map((c) => {
+    const s = sheetOf(c);
+    return { characterId: c.id, name: c.name.split(" ")[0]!, initBonus: s?.initiative ?? null, maxHp: s?.maxHp ?? null, ac: s?.ac ?? null };
+  });
+
+  return (
+    <PageFrame wide>
+      <TableHeader />
+      <section className="mt-5">
+        <div className="mb-2 flex items-center gap-3">
+          <h2 className="eyebrow">The party</h2>
+          <span className="flex-1" />
+          <button type="button" onClick={live.refreshAll} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest" title="Pull every sheet from D&D Beyond now">
+            <RefreshCw className={cn("size-3.5 text-forest", live.refreshing && "animate-spin")} aria-hidden /> Refresh sheets
+          </button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+          {party.map((c) => (
+            <PartyCard key={c.id} c={c} q={live.byId.get(c.id)} onRule={setRule} />
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <Tracker e={encounter} set={setEncounter} members={members} liveHp={liveHp} onRule={setRule} />
+        <RulesPanel open={rule} onOpen={setRule} />
+      </div>
+    </PageFrame>
+  );
+}
+
+type LiveQuery = ReturnType<typeof useLiveParty>["byId"] extends Map<string, infer Q> ? Q : never;
+
+function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; onRule: (id: string) => void }) {
+  const now = useNow();
+  const s = q?.data?.stats ?? c.sheet?.stats ?? null;
+  const live = q?.data?.live ?? null;
+  const skill = (name: string) => s?.skills.find((k) => k.name === name)?.mod;
+  const passive = (name: string) => (skill(name) == null ? "—" : 10 + skill(name)!);
+  const dc = s?.spellcasting[0]?.dc;
+  const hp = live?.hp ?? null;
+  const max = live?.maxHp ?? s?.maxHp ?? null;
+  const pct = hp != null && max ? Math.round((hp / max) * 100) : null;
+  const down = hp === 0;
+
+  return (
+    <article className={cn("rounded-xl border bg-card p-3", down ? "border-rust" : "border-line")}>
+      <header className="flex items-center gap-2">
+        <CharacterAvatar character={c} size={30} />
+        <Link to={`/characters/${c.id}`} className="min-w-0 flex-1 truncate font-book text-[17px] font-semibold hover:text-forest">
+          {c.name.split(" ")[0]}
+        </Link>
+        <span className="rounded-md bg-parchment px-2 py-0.5 font-sans text-[13px] font-bold" title="Armor Class">AC {s?.ac ?? "—"}</span>
+      </header>
+
+      {!c.sheet ? (
+        <p className="mt-3 text-[13px] text-ink-soft">No D&D Beyond sheet linked.</p>
+      ) : (
+        <>
+          <div className="mt-2.5">
+            <div className="flex items-baseline gap-1.5 font-sans">
+              <span className={cn("text-[24px] leading-none font-bold tabular-nums", down && "text-rust")}>{hp ?? "—"}</span>
+              <span className="text-[14px] text-ink-soft tabular-nums">/ {max ?? "—"} HP</span>
+              {live && live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1.5 text-[12px] font-semibold text-sky tabular-nums">+{live.temp} temp</span>}
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-parchment" aria-hidden>
+              <div className={cn("h-full rounded-full", pct == null ? "" : pct > 50 ? "bg-forest" : pct > 25 ? "bg-gold" : "bg-rust")} style={{ width: `${pct ?? 0}%` }} />
+            </div>
+            {down && live && (
+              <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-rust">
+                <Skull className="size-3.5" aria-hidden />
+                {live.deathSaves.stable ? "Stable" : `Death saves: ${live.deathSaves.successes} ✓ · ${live.deathSaves.failures} ✗`}
+              </p>
+            )}
+          </div>
+
+          <dl className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-1.5 font-sans text-[12px]">
+            <Stat label="Init" value={signed(s?.initiative)} />
+            <Stat label="Speed" value={s?.speed != null ? `${s.speed} ft` : "—"} />
+            <Stat label="Spell DC" value={dc ?? "—"} />
+            <Stat label="Perception" value={s?.passivePerception ?? passive("Perception")} hint="Passive Perception" />
+            <Stat label="Insight" value={passive("Insight")} hint="Passive Insight" />
+            <Stat label="Investig." value={passive("Investigation")} hint="Passive Investigation" />
+          </dl>
+
+          {live && live.conditions.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {live.conditions.map((k) => (
+                <ConditionChip key={k.name} name={k.name} level={k.level} onOpen={onRule} />
+              ))}
+            </div>
+          )}
+
+          <p className="mt-2 text-[11.5px] text-ink-faint">
+            {q?.isError ? (
+              <span className="text-rust">Couldn't reach the sheet{q.data ? `; showing ${ago(q.data.at, now)}` : ""}.</span>
+            ) : q?.data ? (
+              `From D&D Beyond · ${ago(q.data.at, now)}`
+            ) : (
+              "Reading the sheet…"
+            )}
+          </p>
+        </>
+      )}
+    </article>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+  return (
+    <div title={hint}>
+      <dt className="text-[10.5px] tracking-[0.06em] text-ink-faint uppercase">{label}</dt>
+      <dd className="text-[15px] font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function ConditionChip({ name, level, rounds, onOpen, onRemove }: { name: string; level?: number; rounds?: number | null; onOpen: (id: string) => void; onRemove?: () => void }) {
+  const entry = CONDITIONS.find((c) => c.name === name);
+  return (
+    <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold-wash text-[12px] text-gold-ink">
+      <button type="button" className="py-0.5 pr-1 pl-2 hover:underline" title={entry?.gist} onClick={() => entry && onOpen(entry.id)}>
+        {name}
+        {level ? ` ${level}` : ""}
+        {rounds ? ` · ${rounds}r` : ""}
+      </button>
+      {onRemove && (
+        <button type="button" className="rounded-full p-0.5 pr-1.5 hover:text-rust" aria-label={`Remove ${name}`} onClick={onRemove}>
+          <X className="size-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
+const btn = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[13px] font-medium hover:border-forest disabled:opacity-50 disabled:hover:border-line";
+const field = "rounded-md border border-line bg-card px-2 py-1 text-[14px] tabular-nums focus:border-forest focus:outline-none";
+
+function Tracker({
+  e,
+  set,
+  members,
+  liveHp,
+  onRule,
+}: {
+  e: Encounter;
+  set: (f: (e: Encounter) => Encounter) => void;
+  members: PartyMember[];
+  liveHp: (characterId: string | undefined) => number | null;
+  onRule: (id: string) => void;
+}) {
+  const order = turnOrder(e);
+  const missing = members.filter((m) => !e.combatants.some((c) => c.characterId === m.characterId));
+  const unrolledMonsters = e.combatants.some((c) => c.kind === "monster" && c.init === null);
+  const fighting = e.round > 0;
+
+  return (
+    <section className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="eyebrow mr-2">Initiative{fighting && <span className="ml-2 text-ink normal-case">· Round {e.round}</span>}</h2>
+        <span className="flex-1" />
+        {missing.length > 0 && (
+          <button type="button" className={btn} onClick={() => set((x) => addParty(x, members))}>
+            <UserPlus className="size-3.5" aria-hidden /> Add the party
+          </button>
+        )}
+        {unrolledMonsters && (
+          <button type="button" className={btn} onClick={() => set((x) => rollInitiative(x, (c) => c.kind === "monster"))}>
+            <Dices className="size-3.5" aria-hidden /> Roll for monsters
+          </button>
+        )}
+        {fighting ? (
+          <>
+            <button type="button" className={btn} onClick={() => set(previousTurn)} aria-label="Previous turn"><ChevronLeft className="size-3.5" /></button>
+            <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} onClick={() => set(nextTurn)}>
+              Next turn <ChevronRight className="size-3.5" aria-hidden />
+            </button>
+            <button type="button" className={btn} onClick={() => confirm("End the fight? Monsters are removed; the party stays.") && set(endCombat)}>
+              <Flag className="size-3.5" aria-hidden /> End
+            </button>
+          </>
+        ) : (
+          <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} disabled={!e.combatants.length} onClick={() => set(start)}>
+            <Swords className="size-3.5" aria-hidden /> Start combat
+          </button>
+        )}
+      </div>
+
+      {order.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
+          Add the party and some monsters, enter everyone's roll, then start combat.
+        </p>
+      ) : (
+        <ol className="space-y-1.5">
+          {order.map((c) => (
+            <Row key={c.id} c={c} active={c.id === e.turnId} set={set} sheetHp={c.kind === "pc" ? liveHp(c.characterId) : null} onRule={onRule} />
+          ))}
+        </ol>
+      )}
+      <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} />
+    </section>
+  );
+}
+
+function Row({ c, active, set, sheetHp, onRule }: { c: Combatant; active: boolean; set: (f: (e: Encounter) => Encounter) => void; sheetHp: number | null; onRule: (id: string) => void }) {
+  const [amount, setAmount] = useState("");
+  const [cond, setCond] = useState("");
+  const [rounds, setRounds] = useState("");
+  const hp = c.kind === "pc" ? pcHp(c, sheetHp) : c.hp;
+  const fromSheet = c.kind === "pc" && hp === sheetHp && sheetHp !== null;
+  const apply = (sign: 1 | -1) => {
+    const n = Number.parseInt(amount, 10);
+    if (!Number.isFinite(n) || n <= 0) return;
+    set((x) => changeHp(x, c.id, sign * n, sheetHp));
+    setAmount("");
+  };
+  const addCond = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!cond) return;
+    const r = Number.parseInt(rounds, 10);
+    set((x) => addCondition(x, c.id, { name: cond, rounds: Number.isFinite(r) && r > 0 ? r : null }));
+    setCond("");
+    setRounds("");
+  };
+  const down = hp === 0;
+
+  return (
+    <li className={cn("rounded-xl border bg-card px-3 py-2", active ? "border-forest ring-2 ring-forest/25" : "border-line", down && "opacity-70")} aria-current={active ? "step" : undefined}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <input
+          className={cn(field, "w-14 text-center font-bold")}
+          inputMode="numeric"
+          aria-label={`${c.name} initiative`}
+          placeholder={signed(c.initBonus)}
+          value={c.init ?? ""}
+          onChange={(ev) => {
+            const v = ev.target.value.trim();
+            const n = Number.parseInt(v, 10);
+            set((x) => setInit(x, c.id, v === "" || !Number.isFinite(n) ? null : n));
+          }}
+        />
+        <div className="min-w-[8rem] flex-1">
+          <p className={cn("font-book text-[16px] font-semibold", c.kind === "monster" && "text-rust")}>
+            {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
+            {c.name}
+          </p>
+          <p className="text-[12px] text-ink-soft">AC {c.ac ?? "—"}</p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className={cn("min-w-[4.5rem] text-right font-sans text-[15px] font-semibold tabular-nums", down && "text-rust")} title={fromSheet ? "From D&D Beyond" : c.kind === "pc" ? "Set here; the sheet takes over when it changes" : undefined}>
+            {hp ?? "—"}
+            <span className="font-normal text-ink-faint"> / {c.maxHp ?? "—"}</span>
+          </span>
+          <input
+            className={cn(field, "w-16")}
+            inputMode="numeric"
+            aria-label={`Damage or healing for ${c.name}`}
+            placeholder="±"
+            value={amount}
+            onChange={(ev) => setAmount(ev.target.value.replace(/[^\d]/g, ""))}
+            onKeyDown={(ev) => ev.key === "Enter" && apply(1)}
+          />
+          <button type="button" className={cn(btn, "px-2 text-rust")} onClick={() => apply(1)} disabled={hp === null}>Dmg</button>
+          <button type="button" className={cn(btn, "px-2 text-forest")} onClick={() => apply(-1)} disabled={hp === null}>Heal</button>
+        </div>
+        <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
+          <Trash2 className="size-4" />
+        </button>
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        {c.conditions.map((k) => (
+          <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
+        ))}
+        <form onSubmit={addCond} className="flex items-center gap-1">
+          <select className={cn(field, "py-0.5 text-[12.5px]")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Add a condition to ${c.name}`}>
+            <option value="">+ Condition</option>
+            {CONDITIONS.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
+          </select>
+          {cond && (
+            <>
+              <input className={cn(field, "w-16 py-0.5 text-[12.5px]")} inputMode="numeric" placeholder="rounds" aria-label="Rounds (blank: until removed)" value={rounds} onChange={(ev) => setRounds(ev.target.value.replace(/[^\d]/g, ""))} />
+              <button type="submit" className={cn(btn, "px-2 py-0.5 text-[12.5px]")}>Add</button>
+            </>
+          )}
+        </form>
+      </div>
+    </li>
+  );
+}
+
+function AddMonster({ onAdd }: { onAdd: (m: { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null }) => void }) {
+  const [m, setM] = useState({ name: "", count: "1", init: "", hp: "", ac: "" });
+  const int = (v: string) => (v.trim() === "" || !Number.isFinite(Number.parseInt(v, 10)) ? null : Number.parseInt(v, 10));
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!m.name.trim()) return;
+    onAdd({ name: m.name, count: int(m.count) ?? 1, initBonus: int(m.init), hp: int(m.hp), ac: int(m.ac) });
+    setM({ name: "", count: "1", init: "", hp: "", ac: "" });
+  };
+  const input = (key: keyof typeof m, label: string, cls: string, placeholder = "") => (
+    <label className="flex flex-col gap-0.5 text-[11px] tracking-[0.05em] text-ink-faint uppercase">
+      {label}
+      <input className={cn(field, cls)} placeholder={placeholder} value={m[key]} onChange={(ev) => setM({ ...m, [key]: ev.target.value })} />
+    </label>
+  );
+  return (
+    <form onSubmit={submit} className="mt-4 flex flex-wrap items-end gap-2 rounded-xl border border-dashed border-line p-3">
+      {input("name", "Monster", "w-44", "Goblin")}
+      {input("count", "How many", "w-16 text-center")}
+      {input("init", "Init bonus", "w-20 text-center", "+2")}
+      {input("hp", "HP", "w-16 text-center")}
+      {input("ac", "AC", "w-16 text-center")}
+      <button type="submit" className={btn} disabled={!m.name.trim()}>
+        <Plus className="size-3.5" aria-hidden /> Add
+      </button>
+    </form>
+  );
+}
+
+function RulesPanel({ open, onOpen }: { open: string | null; onOpen: (id: string | null) => void }) {
+  const [q, setQ] = useState("");
+  const results = searchRules(q);
+  return (
+    <aside className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
+      <h2 className="eyebrow mb-2 flex items-center gap-1.5"><BookOpenText className="size-3.5" aria-hidden /> Conditions & rules</h2>
+      <label className="relative block">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint" aria-hidden />
+        <input className={cn(field, "w-full py-1.5 pl-8")} placeholder="Search: prone, cover, crit…" value={q} onChange={(ev) => setQ(ev.target.value)} aria-label="Search conditions and rules" />
+      </label>
+      <ul className="mt-2 space-y-1.5">
+        {results.map((r) => (
+          <RuleItem key={r.id} r={r} open={open === r.id} onToggle={() => onOpen(open === r.id ? null : r.id)} />
+        ))}
+      </ul>
+      <p className="mt-3 text-[11px] text-ink-faint">{RULES_SOURCE}</p>
+    </aside>
+  );
+}
+
+function RuleItem({ r, open, onToggle }: { r: RuleEntry; open: boolean; onToggle: () => void }) {
+  return (
+    <li id={`rule-${r.id}`} className={cn("rounded-lg border bg-card", open ? "border-forest" : "border-line")}>
+      <button
+        type="button"
+        className="w-full px-3 py-2 text-left"
+        aria-expanded={open}
+        onClick={onToggle}
+        ref={(el) => {
+          if (open && el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }}
+      >
+        <span className="font-book text-[15px] font-semibold">{r.name}</span>
+        {r.kind === "rule" && <span className="ml-2 text-[11px] tracking-[0.06em] text-ink-faint uppercase">Rule</span>}
+        {!open && <span className="mt-0.5 block text-[12.5px] text-ink-soft">{r.gist}</span>}
+      </button>
+      {open && (
+        <ul className="list-disc space-y-1 px-3 pb-3 pl-7 text-[13.5px] leading-snug">
+          {r.points.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+    </li>
+  );
+}

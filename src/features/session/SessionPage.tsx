@@ -11,17 +11,18 @@ import { PageFrame } from "../journal/JournalPage";
 import { cn } from "@/lib/utils";
 import { MemoryCard, newMemory, useMyCharacter, WritingAs } from "../memories/memories";
 import { NoteTakerTable } from "./SessionNotesPage";
+import { DmScreen } from "./DmScreen";
 import { sheetTabsFor, type SheetTab } from "../characters/SheetSection";
 import { MySheet, Reference, TableHeader, TableRecap, useTableRefresh, useTonightsMemories, useWhereTheKinAre, VitalsBar } from "./table";
 
 /**
- * At the table, each role gets one job. The note taker's page is her notes; everyone else
- * jots memories into tonight's feed, with the composer always in reach.
+ * At the table, each role gets one job. The DM (owner) runs the fight from the DM screen; the
+ * note taker's page is her notes; players jot memories into tonight's feed.
  */
 export function SessionPage() {
   const { role } = useSession();
   useTableRefresh();
-  return role === "editor" ? <NoteTakerTable /> : <CaptureTable />;
+  return role === "owner" ? <DmScreen /> : role === "editor" ? <NoteTakerTable /> : <CaptureTable />;
 }
 
 type View = "tonight" | SheetTab | "party";

@@ -13,7 +13,7 @@ function ddbApi(): Plugin {
         const { handleDdbRequest } = (await server.ssrLoadModule("/src/server/ddbProxy.ts")) as typeof import("./src/server/ddbProxy");
         const [path = "", query = ""] = (req.url ?? "").split("?");
         const id = decodeURIComponent(path.replace(/^\//, ""));
-        const out = await handleDdbRequest(id, fetch, { details: new URLSearchParams(query).get("details") === "1" });
+        const out = await handleDdbRequest(id, fetch, { details: new URLSearchParams(query).get("details") === "1", live: new URLSearchParams(query).get("live") === "1" });
         res.statusCode = out.status;
         out.headers.forEach((v, k) => res.setHeader(k, v));
         res.end(await out.text());

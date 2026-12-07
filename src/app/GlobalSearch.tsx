@@ -107,7 +107,7 @@ function Palette({ close }: { close: () => void }) {
       { id: "a-party", group: "Actions", title: "Go to the Kin", sub: "The party and companions", icon: Shield, keywords: "party", run: go("/characters?tier=kin") },
       { id: "a-chars", group: "Actions", title: "Go to characters", icon: Users, run: go("/characters") },
       { id: "a-lore", group: "Actions", title: "Go to lore", icon: Layers, run: go("/lore") },
-      { id: "a-session", group: "Actions", title: "Start session mode", sub: "Recap, where we are, quick memories", icon: ScrollText, keywords: "previously recap table", run: go("/session") },
+      { id: "a-session", group: "Actions", title: "Go to the table", sub: "Recap, where we are, quick memories", icon: ScrollText, keywords: "session mode previously recap table", run: go("/session") },
       ...(canEdit ? [{ id: "a-add", group: "Actions" as const, title: "Add an episode", sub: "Paste notes", icon: Plus, keywords: "new session notes", run: go("/journal/new") }] : []),
       { id: "a-journey", group: "Actions", title: "Show our journey on the map", sub: latest ? `Through ${epName(latest, true)}` : undefined, icon: Route, keywords: "routes travel timeline", run: go(latest ? `/?journey=1&t=through&ep=${latest.id}` : "/?journey=1") },
       { id: "a-theme", group: "Actions", title: "Switch theme (daylight / candlelight)", icon: Flame, keywords: "dark mode night", run: toggleTheme },

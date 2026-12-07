@@ -194,7 +194,7 @@ export function SheetTabs({
 }: {
   sheet: CharacterSheet & { stats: SheetStats };
   compact?: boolean;
-  /** Set from outside (Session mode on a phone picks the tab from its own switch). */
+  /** Set from outside (At the table on a phone picks the tab from its own switch). */
   tab?: SheetTab;
   onTab?: (tab: SheetTab) => void;
   tabsClassName?: string;
@@ -424,7 +424,7 @@ const ABILITY_SHORT = Object.fromEntries(ABILITY_LABEL) as Record<string, string
 const TILE_HINT: Record<string, string> = { ...STAT_HINTS };
 
 /**
- * The stat block: the profile's full one, or `compact` for Session mode (no species line, skills
+ * The stat block: the profile's full one, or `compact` for At the table (no species line, skills
  * and features folded away). Stats saved before the combat numbers existed show what they have.
  */
 export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; compact?: boolean }) {

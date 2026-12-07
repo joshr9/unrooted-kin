@@ -197,7 +197,7 @@ export function MePage() {
             </div>
             {shown.length === 0 ? (
               <p className="text-[13.5px] text-ink-faint">
-                {mine.length === 0 ? "Nothing yet. Add a memory from any place, person or lore page, or jot one down in Session mode." : "None of these."}
+                {mine.length === 0 ? "Nothing yet. Add a memory from any place, person or lore page, or jot one down at the table." : "None of these."}
               </p>
             ) : (
               <ul className="space-y-2">{shown.map((n) => <MemoryCard key={n.id} note={n} />)}</ul>

@@ -38,7 +38,7 @@ export function PageFrame({ children, wide }: { children: React.ReactNode; wide?
   );
 }
 
-/** A recap for the start of a session: the last two episodes and where the Kin are now. Used by Session mode. */
+/** A recap for the start of a session: the last two episodes and where the Kin are now. Used by At the table. */
 export function PreviouslyOn({ compact }: { compact?: boolean }) {
   const data = useCampaign();
   const eps = [...data.episodes].sort((a, b) => b.order - a.order).slice(0, 2).reverse();

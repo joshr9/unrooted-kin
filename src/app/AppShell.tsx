@@ -18,7 +18,7 @@ const NAV: { to: string; label: string; icon: typeof MapIcon; end?: boolean }[] 
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/characters", label: "Characters", icon: Users },
   { to: "/lore", label: "Lore", icon: Layers },
-  { to: "/session", label: "Session mode", icon: ScrollText },
+  { to: "/session", label: "At the table", icon: ScrollText },
   { to: "/me", label: "My character", icon: UserRound },
 ];
 const SECONDARY = [{ to: "/settings", label: "Settings", icon: Settings }];
@@ -217,7 +217,7 @@ function crumbs(path: string, data: ReturnType<typeof useCampaign>): { label: st
     case "lore":
       return id ? [{ label: "Lore", to: "/lore" }, { label: byId(data.lore)?.title ?? "Lore" }] : [{ label: "Lore" }];
     case "session":
-      return [{ label: "Session" }];
+      return [{ label: "At the table" }];
     case "me":
       return [{ label: "My character" }];
     case "settings":

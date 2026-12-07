@@ -1,7 +1,7 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device.
 import { useQueries } from "@tanstack/react-query";
-import { ArrowDownWideNarrow, Castle, Check, ChevronsDownUp, ChevronsUpDown, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownWideNarrow, Castle, Check, ChevronsDownUp, ChevronsUpDown, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Sparkles, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -134,8 +134,8 @@ export function DmScreen() {
 
   return (
     <PageFrame wide>
-      <TableHeader />
-      <section className="mt-5">
+      {!fighting && <TableHeader />}
+      <section className={fighting ? undefined : "mt-5"}>
         <div className="mb-2 flex items-center gap-3">
           <h2 className="eyebrow">The party</h2>
           <span className="flex-1" />
@@ -316,6 +316,7 @@ function Tracker({
   const fighting = e.round > 0;
   const newcomers = fighting ? e.combatants.filter((c) => c.init === null).length : 0;
   const [rolling, setRolling] = useState(false);
+  const [adding, setAdding] = useState(false);
   const openRoll = () => setRolling(true);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -351,6 +352,9 @@ function Tracker({
         )}
         {fighting ? (
           <>
+            <button type="button" className={btn} onClick={() => setAdding(!adding)} aria-expanded={adding} title="Add monsters or a lair action mid-fight">
+              <Plus className="size-3.5" aria-hidden /> Monster
+            </button>
             <button type="button" className={btn} onClick={() => set(previousTurn)} aria-label="Previous turn"><ChevronLeft className="size-3.5" /></button>
             <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} onClick={() => set(nextTurn)}>
               Next turn <ChevronRight className="size-3.5" aria-hidden />
@@ -366,7 +370,18 @@ function Tracker({
         )}
       </div>
 
-      <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} onLair={() => set((x) => addLair(x))} />
+      {(!fighting || adding) && (
+        <AddMonster
+          onAdd={(m) => {
+            set((x) => addMonsters(x, m));
+            if (fighting) setAdding(false);
+          }}
+          onLair={() => {
+            set((x) => addLair(x));
+            if (fighting) setAdding(false);
+          }}
+        />
+      )}
 
       {order.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
@@ -454,6 +469,12 @@ function Row({
 }) {
   const [amount, setAmount] = useState("");
   const [cond, setCond] = useState("");
+  const [picking, setPicking] = useState(false);
+  const li = useRef<HTMLLIElement>(null);
+  // Follow the turn: when it comes round to this row, bring it on screen if it isn't.
+  useEffect(() => {
+    if (active) li.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [active]);
   const [rounds, setRounds] = useState("");
   // Only the handle starts a drag, so the inputs in the row keep working normally.
   const [armed, setArmed] = useState(false);
@@ -472,11 +493,13 @@ function Row({
     set((x) => addCondition(x, c.id, { name: cond, rounds: Number.isFinite(r) && r > 0 ? r : null }));
     setCond("");
     setRounds("");
+    setPicking(false);
   };
   const down = hp === 0;
 
   return (
     <li
+      ref={li}
       draggable={armed}
       onDragStart={(ev) => {
         ev.dataTransfer.effectAllowed = "move";
@@ -568,20 +591,31 @@ function Row({
         />
         <button type="button" className={cn(btn, "px-2 text-rust")} onClick={() => apply(1)} disabled={hp === null}>Dmg</button>
         <button type="button" className={cn(btn, "px-2 text-forest")} onClick={() => apply(-1)} disabled={hp === null}>Heal</button>
+        <button
+          type="button"
+          className={cn("rounded p-1 hover:text-gold-ink", picking ? "text-gold-ink" : "text-ink-faint")}
+          aria-label={`Add a condition to ${c.name}`}
+          aria-expanded={picking}
+          title="Add a condition"
+          onClick={() => setPicking(!picking)}
+        >
+          <Sparkles className="size-4" />
+        </button>
         <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
           <Trash2 className="size-4" />
         </button>
         </>
         )}
       </div>
-      {c.kind !== "lair" && (
+      {c.kind !== "lair" && (c.conditions.length > 0 || picking) && (
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[96px]">
         {c.conditions.map((k) => (
           <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
         ))}
+        {picking && (
         <form onSubmit={addCond} className="flex items-center gap-1">
-          <select className={cn(field, "py-0.5 text-[12.5px] text-ink-soft")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Add a condition to ${c.name}`}>
-            <option value="">+ Condition</option>
+          <select autoFocus className={cn(field, "py-0.5 text-[12.5px] text-ink-soft")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Condition for ${c.name}`}>
+            <option value="">Condition…</option>
             {CONDITIONS.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
           </select>
           {cond && (
@@ -590,7 +624,11 @@ function Row({
               <button type="submit" className={cn(btn, "px-2 py-0.5 text-[12.5px]")}>Add</button>
             </>
           )}
+          <button type="button" className="rounded p-0.5 text-ink-faint hover:text-ink" aria-label="Cancel" onClick={() => { setPicking(false); setCond(""); setRounds(""); }}>
+            <X className="size-3.5" />
+          </button>
         </form>
+        )}
       </div>
       )}
     </li>

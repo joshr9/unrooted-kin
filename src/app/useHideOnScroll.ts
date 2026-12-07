@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 const PHONE = "(max-width: 767px)";
 /** Past this from the top, scrolling down hides the bar; above it the bar always shows. */
@@ -14,8 +14,14 @@ const UP = 12;
  */
 export function useHideOnScroll(main: RefObject<HTMLElement | null>, header: RefObject<HTMLElement | null>, routeKey: string) {
   const [hidden, setHidden] = useState(false);
+  // What the scroll handler last decided; shared so a route change resets it too (otherwise the
+  // handler would think the bar is still hidden and never hide it again).
+  const isHidden = useRef(false);
 
-  useEffect(() => setHidden(false), [routeKey]);
+  useEffect(() => {
+    isHidden.current = false;
+    setHidden(false);
+  }, [routeKey]);
 
   useEffect(() => {
     const root = main.current;
@@ -23,10 +29,9 @@ export function useHideOnScroll(main: RefObject<HTMLElement | null>, header: Ref
     const mq = window.matchMedia(PHONE);
     const last = new WeakMap<EventTarget, number>();
     let run = 0; // distance scrolled in the current direction (+ down, − up)
-    let isHidden = false;
     const set = (h: boolean) => {
-      if (h === isHidden) return;
-      isHidden = h;
+      if (h === isHidden.current) return;
+      isHidden.current = h;
       run = 0;
       setHidden(h);
     };
@@ -39,18 +44,29 @@ export function useHideOnScroll(main: RefObject<HTMLElement | null>, header: Ref
       const dy = y - prev;
       if (!dy) return; // horizontal scrollers (chip rows, tabs) leave scrollTop alone
       if (!mq.matches || y <= TOP) return set(false);
-      // Keep it while the account menu or search is open, or the bar has keyboard focus.
+      // Keep it while the account menu or search is open, or someone is tabbing through it. Only
+      // :focus-visible counts: tapping a tab leaves focus on it, which must not pin the bar.
       const bar = header.current;
-      if (bar && (bar.contains(document.activeElement) || bar.querySelector('[aria-expanded="true"]'))) return set(false);
+      if (bar?.querySelector(':focus-visible, [aria-expanded="true"]')) return set(false);
       run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
       if (run > DOWN) set(true);
       else if (run < -UP) set(false);
     };
+    // Note where each scroller under the finger (or wheel) starts, so the first scroll event of a
+    // gesture already counts; a quick flick can arrive as a single event.
+    const prime = (e: Event) => {
+      for (let el = e.target as Element | null; el && el !== root.parentElement; el = el.parentElement) last.set(el, el.scrollTop);
+    };
     const onPhoneChange = () => !mq.matches && set(false);
-    root.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    const opts = { capture: true, passive: true } as const;
+    root.addEventListener("scroll", onScroll, opts);
+    root.addEventListener("touchstart", prime, opts);
+    root.addEventListener("wheel", prime, opts);
     mq.addEventListener("change", onPhoneChange);
     return () => {
-      root.removeEventListener("scroll", onScroll, { capture: true });
+      root.removeEventListener("scroll", onScroll, opts);
+      root.removeEventListener("touchstart", prime, opts);
+      root.removeEventListener("wheel", prime, opts);
       mq.removeEventListener("change", onPhoneChange);
     };
   }, [main, header]);

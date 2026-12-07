@@ -184,7 +184,7 @@ function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; o
   return (
     <article className={cn("rounded-xl border bg-card p-3", down ? "border-rust" : "border-line")}>
       <header className="flex items-center gap-2">
-        <CharacterAvatar character={c} size={30} />
+        <CharacterAvatar character={c} size={44} />
         <Link to={`/characters/${c.id}`} className="min-w-0 flex-1 truncate font-book text-[17px] font-semibold hover:text-forest">
           {c.name.split(" ")[0]}
         </Link>
@@ -494,10 +494,10 @@ function Row({
           <GripVertical className="size-4" aria-hidden />
         </button>
         {character ? (
-          <CharacterAvatar character={character} size={34} />
+          <CharacterAvatar character={character} size={46} />
         ) : (
-          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden>
-            <Skull className="size-4" />
+          <span className="grid size-[46px] flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden>
+            <Skull className="size-5" />
           </span>
         )}
         <InitBox c={c} onCommit={(n) => set((x) => setInit(x, c.id, n))} />
@@ -530,7 +530,7 @@ function Row({
           <Trash2 className="size-4" />
         </button>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[84px]">
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[96px]">
         {c.conditions.map((k) => (
           <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
         ))}
@@ -832,9 +832,9 @@ function RollPanel({
             return (
               <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2">
                 {character ? (
-                  <CharacterAvatar character={character} size={36} />
+                  <CharacterAvatar character={character} size={48} />
                 ) : (
-                  <span className="grid size-9 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-4" /></span>
+                  <span className="grid size-12 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-5" /></span>
                 )}
                 <label htmlFor={`roll-${c.id}`} className="min-w-0 flex-1">
                   <span className={cn("block truncate font-book text-[17px] font-semibold", c.kind === "monster" && "text-rust")}>{c.name}</span>

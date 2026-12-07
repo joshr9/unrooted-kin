@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fightLine, fightsForEpisode, summarizeFight } from "./fights";
+import { fightLine, fightsForEpisode, foesFaced, summarizeFight } from "./fights";
 import { addLair, addMonsters, addParty, changeHp, EMPTY_ENCOUNTER, markDowned, parseEncounter, start, type Encounter } from "./initiative";
 
 const party = [
@@ -56,5 +56,22 @@ describe("saved fights", () => {
     ];
     expect(fightsForEpisode({ id: "ep-55", fromNotesId: "notes-1" }, notes).map((n) => n.id)).toEqual(["f-early", "f-late"]);
     expect(fightsForEpisode({ id: "ep-60" }, notes).map((n) => n.id)).toEqual(["f-pinned"]);
+  });
+
+  it("gathers every foe across fights, newest first, with the sessions they were fought in", () => {
+    const fightNote = (id: string, createdAt: string, foes: { name: string; count: number; defeated: number }[], episodeId: string | null = null) => ({
+      id, kind: "fight" as const, episodeId, createdAt, fight: { foes, lairs: [], rounds: 2, characterIds: [], downedIds: [], outcome: "" },
+    });
+    const notes = [
+      { id: "notes-1", kind: "session" as const, episodeId: null, createdAt: "2026-12-05T19:00:00Z", updatedAt: "2026-12-05T23:00:00Z" },
+      fightNote("a", "2026-12-05T20:00:00Z", [{ name: "Goblin", count: 3, defeated: 3 }]),
+      fightNote("b", "2026-12-05T21:00:00Z", [{ name: "goblin", count: 2, defeated: 1 }, { name: "Ogre", count: 1, defeated: 0 }]),
+      fightNote("c", "2026-12-12T20:00:00Z", [{ name: "Ogre", count: 1, defeated: 1 }]), // not filed yet
+    ];
+    const foes = foesFaced([{ id: "ep-55", order: 55, fromNotesId: "notes-1" }], notes);
+    expect(foes.map((f) => [f.name, f.fights, f.count, f.defeated, f.episodeIds])).toEqual([
+      ["Ogre", 2, 2, 1, ["ep-55"]],
+      ["Goblin", 2, 5, 4, ["ep-55"]],
+    ]);
   });
 });

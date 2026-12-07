@@ -29,6 +29,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useCast } from "../characters/cast";
 import { LoreEditor } from "./editors";
+import { FoesSection } from "./Foes";
 import { LoreLane } from "./LoreLane";
 import { useLoreModel } from "./model";
 import "./lore.css";
@@ -252,6 +253,7 @@ export function LorePage() {
             );
           })}
         </div>
+        {kind === "all" && !domain.chapter && <FoesSection query={q} />}
         {shown === 0 && (
           <p className="mt-10 font-book text-[22px] text-ink-soft italic">
             {searching ? "Nothing in the lore matches. Try a name, a place, or a word from a beat." : "Nothing in this chapter yet."}

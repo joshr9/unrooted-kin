@@ -5,6 +5,7 @@ import { useCampaign } from "@/app/data";
 import { useSession } from "@/app/session";
 import { positionsAsOf, type Session } from "@/domain/journal";
 import { pinnedMapJpeg } from "./recapMap";
+import { fightLine, fightsForEpisode } from "@/domain/fights";
 import { supabase } from "@/persistence/supabase";
 
 const PROBLEM: Record<string, string> = {
@@ -28,6 +29,11 @@ export function PostToDiscordButton({ s, placeId, place }: { s: Session; placeId
     // Where the place stood as of this session (Skyrend moved, for one).
     const at = placeId ? positionsAsOf(data, s.episode.order)(placeId) : null;
     const map = at && place ? await pinnedMapJpeg(at, place) : null;
+    const name = (id: string) => data.characters.find((c) => c.id === id)?.name.split(" ")[0] ?? "Someone";
+    const fought = fightsForEpisode(s.episode, data.notes)
+      .map((n) => (n.fight ? fightLine(n.fight, name) : n.body))
+      .join("\n")
+      .slice(0, 1000);
     const token = (await supabase!.auth.getSession()).data.session?.access_token;
     const res = await fetch("/api/discord-recap", {
       method: "POST",
@@ -39,6 +45,7 @@ export function PostToDiscordButton({ s, placeId, place }: { s: Session; placeId
         title: s.episode.title,
         summary: s.episode.summary.slice(0, 3000),
         place,
+        ...(fought ? { fought } : {}),
         ...(map ? { map } : {}),
       }),
     }).catch(() => null);

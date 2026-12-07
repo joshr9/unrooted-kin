@@ -74,3 +74,42 @@ export function fightsForEpisode<N extends Pick<Note, "id" | "kind" | "episodeId
     })
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
+
+/** One kind of enemy the party has faced, across every saved fight. */
+export type Foe = {
+  name: string;
+  /** Fights it turned up in, how many there were in all, and how many fell. */
+  fights: number;
+  count: number;
+  defeated: number;
+  /** Sessions it was fought in, oldest first (fights not yet filed under a session aren't listed). */
+  episodeIds: string[];
+  /** The last fight it was in. */
+  lastSeen: string;
+};
+
+/** Everything the party has fought, most recently met first. Names match case-insensitively. */
+export function foesFaced<N extends Pick<Note, "id" | "kind" | "episodeId" | "createdAt" | "updatedAt" | "fight">>(
+  episodes: Pick<Episode, "id" | "fromNotesId" | "order">[],
+  notes: N[],
+): Foe[] {
+  const episodeOf = new Map<string, string>();
+  for (const ep of [...episodes].sort((a, b) => a.order - b.order)) for (const n of fightsForEpisode(ep, notes)) episodeOf.set(n.id, ep.id);
+  const foes = new Map<string, Foe>();
+  const fights = notes.filter((n) => n.kind === "fight" && n.fight).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  for (const n of fights) {
+    for (const f of n.fight!.foes) {
+      const key = f.name.trim().toLowerCase();
+      if (!key) continue;
+      const foe = foes.get(key) ?? { name: f.name.trim(), fights: 0, count: 0, defeated: 0, episodeIds: [], lastSeen: n.createdAt };
+      foe.fights += 1;
+      foe.count += f.count;
+      foe.defeated += f.defeated;
+      foe.lastSeen = n.createdAt;
+      const ep = episodeOf.get(n.id);
+      if (ep && !foe.episodeIds.includes(ep)) foe.episodeIds.push(ep);
+      foes.set(key, foe);
+    }
+  }
+  return [...foes.values()].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
+}

@@ -91,4 +91,16 @@ describe("Discord recap", () => {
     expect(m.embeds[0]!.image.url).toBe("https://unrootedkin.com/maps/dirge-atlas.jpg");
     expect(m.embeds[0]!.fields).toEqual([{ name: "Where we are", value: "Fallcrest", inline: true }]);
   });
+
+  it("lists the session's fights under Fought, within Discord's field limit", () => {
+    const fought = "Goblin ×3 (2 defeated) · Luna went down";
+    const m = recapMessage(parseRecapRequest({ ...BODY, fought })!, "https://unrootedkin.com");
+    expect(m.embeds[0]!.fields).toEqual([
+      { name: "Where we are", value: "Fallcrest", inline: true },
+      { name: "Fought", value: fought, inline: false },
+    ]);
+    expect(parseRecapRequest({ ...BODY, fought: "x".repeat(1001) })).toBeNull();
+    const { place: _, ...noPlace } = BODY;
+    expect(recapMessage(parseRecapRequest(noPlace)!, "https://unrootedkin.com").embeds[0]!.fields).toEqual([]);
+  });
 });

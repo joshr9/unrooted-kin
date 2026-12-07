@@ -19,6 +19,8 @@ export type RecapRequest = {
   summary: string;
   /** Where the party was, if known. */
   place?: string;
+  /** The session's saved fights, one line each ("Goblin ×3 (2 defeated) · Luna went down"). */
+  fought?: string;
   /** A JPEG of the map around that place with a pin, drawn by the poster's browser. */
   map?: Uint8Array;
 };
@@ -62,10 +64,12 @@ export function parseRecapRequest(body: unknown): RecapRequest | null {
   const title = str(b.title, 200);
   const summary = b.summary === "" ? "" : str(b.summary, 3000);
   const place = b.place == null || b.place === "" ? undefined : str(b.place, 120);
+  // Discord caps a field at 1024 characters.
+  const fought = b.fought == null || b.fought === "" ? undefined : str(b.fought, 1000);
   const map = b.map == null || b.map === "" ? undefined : decodeJpeg(b.map);
-  if (!campaignId || !episodeId || !label || !title || summary === null || place === null || map === null) return null;
+  if (!campaignId || !episodeId || !label || !title || summary === null || place === null || fought === null || map === null) return null;
   if (!/^[\w-]+$/.test(episodeId)) return null;
-  return { campaignId, episodeId, label, title, summary, ...(place ? { place } : {}), ...(map ? { map } : {}) };
+  return { campaignId, episodeId, label, title, summary, ...(place ? { place } : {}), ...(fought ? { fought } : {}), ...(map ? { map } : {}) };
 }
 
 /** The Discord message: one card that links back to the episode. */
@@ -81,7 +85,10 @@ export function recapMessage(r: RecapRequest, origin: string) {
         url,
         description: r.summary || undefined,
         color: FOREST,
-        fields: r.place ? [{ name: "Where we are", value: r.place, inline: true }] : undefined,
+        fields: [
+          ...(r.place ? [{ name: "Where we are", value: r.place, inline: true }] : []),
+          ...(r.fought ? [{ name: "Fought", value: r.fought, inline: false }] : []),
+        ],
         // The pinned map travels with the message; without one, the whole atlas.
         image: { url: r.map ? `attachment://${MAP_FILE}` : `${origin}/maps/dirge-atlas.jpg` },
         footer: { text: "Read the full session in the atlas" },

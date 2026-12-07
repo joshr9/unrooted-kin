@@ -1,8 +1,8 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device.
 import { useQueries } from "@tanstack/react-query";
-import { ArrowDownWideNarrow, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { ArrowDownWideNarrow, Check, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -14,7 +14,9 @@ import {
   addMonsters,
   addParty,
   changeHp,
+  applyRolls,
   endCombat,
+  rollD20,
   moveTo,
   nextTurn,
   parseEncounter,
@@ -22,10 +24,8 @@ import {
   previousTurn,
   remove,
   removeCondition,
-  rollInitiative,
   setInit,
   sortByInitiative,
-  start,
   turnOrder,
   type Combatant,
   type Encounter,
@@ -291,8 +291,13 @@ function Tracker({
 }) {
   const order = turnOrder(e);
   const missing = members.filter((m) => !e.combatants.some((c) => c.characterId === m.characterId));
-  const unrolledMonsters = e.combatants.some((c) => c.kind === "monster" && c.init === null);
   const fighting = e.round > 0;
+  const newcomers = fighting ? e.combatants.filter((c) => c.init === null).length : 0;
+  const [rolling, setRolling] = useState(false);
+  const openRoll = () => {
+    if (!fighting) set((x) => addParty(x, members));
+    setRolling(true);
+  };
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
 
@@ -310,14 +315,14 @@ function Tracker({
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="eyebrow mr-2">Initiative{fighting && <span className="ml-2 text-ink normal-case">· Round {e.round}</span>}</h2>
         <span className="flex-1" />
-        {missing.length > 0 && (
+        {fighting && missing.length > 0 && (
           <button type="button" className={btn} onClick={() => set((x) => addParty(x, members))}>
             <UserPlus className="size-3.5" aria-hidden /> Add the party
           </button>
         )}
-        {unrolledMonsters && (
-          <button type="button" className={btn} onClick={() => set((x) => rollInitiative(x, (c) => c.kind === "monster"))}>
-            <Dices className="size-3.5" aria-hidden /> Roll for monsters
+        {newcomers > 0 && (
+          <button type="button" className={btn} onClick={openRoll}>
+            <Dices className="size-3.5" aria-hidden /> Roll for newcomers ({newcomers})
           </button>
         )}
         {e.order && (
@@ -336,15 +341,15 @@ function Tracker({
             </button>
           </>
         ) : (
-          <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} disabled={!e.combatants.length} onClick={() => set(start)}>
-            <Swords className="size-3.5" aria-hidden /> Start combat
+          <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} disabled={!e.combatants.length && !members.length} onClick={openRoll}>
+            <Dices className="size-3.5" aria-hidden /> Roll initiative!
           </button>
         )}
       </div>
 
       {order.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
-          Add the party and some monsters. Drag them into turn order, or enter everyone's roll, then start combat.
+          Add the monsters below, then press Roll initiative! and type in what everyone shouts.
         </p>
       ) : (
         <ol
@@ -384,6 +389,17 @@ function Tracker({
         </ol>
       )}
       <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} />
+      {rolling && (
+        <RollPanel
+          e={e}
+          characters={characters}
+          onClose={() => setRolling(false)}
+          onApply={(rolls) => {
+            set((x) => applyRolls(x, rolls));
+            setRolling(false);
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -484,19 +500,7 @@ function Row({
             <Skull className="size-4" />
           </span>
         )}
-        <input
-          className={cn(field, "w-12 text-center font-bold")}
-          inputMode="numeric"
-          aria-label={`${c.name} initiative`}
-          title="Initiative roll"
-          placeholder={signed(c.initBonus)}
-          value={c.init ?? ""}
-          onChange={(ev) => {
-            const v = ev.target.value.trim();
-            const n = Number.parseInt(v, 10);
-            set((x) => setInit(x, c.id, v === "" || !Number.isFinite(n) ? null : n));
-          }}
-        />
+        <InitBox c={c} onCommit={(n) => set((x) => setInit(x, c.id, n))} />
         <div className="min-w-0 flex-1">
           <p className={cn("truncate font-book text-[16px] leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
             {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
@@ -703,6 +707,180 @@ function DmNotes() {
           </section>
         ))
       )}
+    </div>
+  );
+}
+
+/** A roll typed into a tracker row. It's saved (and the list re-sorts) only on leaving the box
+ * or pressing Enter, so a row never jumps away halfway through "18". */
+function InitBox({ c, onCommit }: { c: Combatant; onCommit: (n: number | null) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const n = Number.parseInt(draft, 10);
+    onCommit(draft.trim() === "" || !Number.isFinite(n) ? null : n);
+    setDraft(null);
+  };
+  return (
+    <input
+      className={cn(field, "w-12 text-center font-bold")}
+      inputMode="numeric"
+      aria-label={`${c.name} initiative`}
+      title="Initiative roll"
+      placeholder={signed(c.initBonus)}
+      value={draft ?? c.init ?? ""}
+      onChange={(ev) => setDraft(ev.target.value.replace(/[^\d-]/g, ""))}
+      onBlur={commit}
+      onKeyDown={(ev) => ev.key === "Enter" && (ev.currentTarget as HTMLInputElement).blur()}
+    />
+  );
+}
+
+type Draft = { value: string; auto: boolean };
+
+/**
+ * "Roll initiative!": one big box per combatant for the numbers the players shout, in any order.
+ * Monsters arrive pre-rolled (greyed until overwritten). Nothing re-sorts until Start.
+ * Before the fight it covers everyone; during it, only the newcomers.
+ */
+function RollPanel({
+  e,
+  characters,
+  onApply,
+  onClose,
+}: {
+  e: Encounter;
+  characters: Map<string, Character>;
+  onApply: (rolls: Record<string, number>) => void;
+  onClose: () => void;
+}) {
+  const fighting = e.round > 0;
+  const targets = (fighting ? e.combatants.filter((c) => c.init === null) : e.combatants)
+    .slice()
+    .sort((a, b) => (a.kind === "pc" ? 0 : 1) - (b.kind === "pc" ? 0 : 1));
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const boxes = useRef(new Map<string, HTMLInputElement>());
+  const startRef = useRef<HTMLButtonElement>(null);
+  const targetKey = targets.map((c) => c.id).join("|");
+
+  // New rows (the party joining as the panel opens): their current roll, or a pre-roll for monsters.
+  useEffect(() => {
+    setDrafts((d) => {
+      const next = { ...d };
+      for (const c of targets) {
+        if (next[c.id]) continue;
+        if (c.init !== null) next[c.id] = { value: String(c.init), auto: false };
+        else if (c.kind === "monster") next[c.id] = { value: String(rollD20(c.initBonus)), auto: true };
+        else next[c.id] = { value: "", auto: false };
+      }
+      return next;
+    });
+  }, [targetKey]);
+
+  const filled = (id: string) => /^-?\d+$/.test(drafts[id]?.value.trim() ?? "");
+  const entered = targets.filter((c) => filled(c.id)).length;
+  const firstEmpty = targets.find((c) => !filled(c.id));
+
+  useEffect(() => {
+    const t = setTimeout(() => (firstEmpty ? boxes.current.get(firstEmpty.id)?.focus() : startRef.current?.focus()), 30);
+    return () => clearTimeout(t);
+  }, [targetKey]);
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  /** Enter: on to the next empty box after this one (wrapping), else to Start. */
+  const advance = (from: string) => {
+    const i = targets.findIndex((c) => c.id === from);
+    const rest = [...targets.slice(i + 1), ...targets.slice(0, i)];
+    const next = rest.find((c) => !filled(c.id));
+    if (next) boxes.current.get(next.id)?.focus();
+    else startRef.current?.focus();
+  };
+
+  const rollEveryone = () =>
+    setDrafts((d) => {
+      const next = { ...d };
+      for (const c of targets) if (!filled(c.id)) next[c.id] = { value: String(rollD20(c.initBonus)), auto: true };
+      return next;
+    });
+
+  const apply = () => {
+    const rolls: Record<string, number> = {};
+    for (const c of targets) if (filled(c.id)) rolls[c.id] = Number.parseInt(drafts[c.id]!.value, 10);
+    onApply(rolls);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="roll-title">
+      <div className="flex max-h-[88vh] w-full max-w-md flex-col rounded-2xl border border-line bg-ivory shadow-xl">
+        <header className="flex items-center gap-2 border-b border-line px-5 py-3">
+          <h2 id="roll-title" className="font-serif text-[22px] font-semibold">{fighting ? "Newcomers' initiative" : "Roll initiative!"}</h2>
+          <span className="flex-1" />
+          <button type="button" className="rounded p-1 text-ink-faint hover:text-ink" aria-label="Close" onClick={onClose}><X className="size-4" /></button>
+        </header>
+        <p className="px-5 pt-3 text-[13px] text-ink-soft">
+          Type each number as it's shouted; Enter jumps to the next empty box. Monsters are pre-rolled; type over them if you like.
+        </p>
+        <ul className="flex-1 space-y-1.5 overflow-y-auto px-5 py-3">
+          {targets.map((c) => {
+            const d = drafts[c.id];
+            const character = c.characterId ? characters.get(c.characterId) : undefined;
+            return (
+              <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2">
+                {character ? (
+                  <CharacterAvatar character={character} size={36} />
+                ) : (
+                  <span className="grid size-9 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-4" /></span>
+                )}
+                <label htmlFor={`roll-${c.id}`} className="min-w-0 flex-1">
+                  <span className={cn("block truncate font-book text-[17px] font-semibold", c.kind === "monster" && "text-rust")}>{c.name}</span>
+                  <span className="text-[12px] text-ink-soft">Init {signed(c.initBonus)}</span>
+                </label>
+                {filled(c.id) && <Check className="size-4 text-forest" aria-hidden />}
+                <input
+                  id={`roll-${c.id}`}
+                  ref={(el) => {
+                    if (el) boxes.current.set(c.id, el);
+                    else boxes.current.delete(c.id);
+                  }}
+                  className={cn(field, "w-20 py-1.5 text-center text-[22px] font-bold", d?.auto && "text-ink-faint")}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-label={`${c.name}'s initiative`}
+                  value={d?.value ?? ""}
+                  onFocus={(ev) => ev.currentTarget.select()}
+                  onChange={(ev) => {
+                    const value = ev.target.value.replace(/[^\d-]/g, "").slice(0, 3);
+                    setDrafts((x) => ({ ...x, [c.id]: { value, auto: false } }));
+                  }}
+                  onKeyDown={(ev) => {
+                    if (ev.key === "Enter") {
+                      ev.preventDefault();
+                      advance(c.id);
+                    }
+                  }}
+                />
+              </li>
+            );
+          })}
+        </ul>
+        <footer className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
+          <span className="text-[13px] text-ink-soft tabular-nums">{entered} of {targets.length} entered</span>
+          <span className="flex-1" />
+          {entered < targets.length && (
+            <button type="button" className={btn} onClick={rollEveryone} title="Roll d20 + bonus for every empty box">
+              <Dices className="size-3.5" aria-hidden /> Roll the rest
+            </button>
+          )}
+          <button ref={startRef} type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} onClick={apply} disabled={entered === 0}>
+            <Swords className="size-3.5" aria-hidden /> {fighting ? "Add to the fight" : "Start combat"}
+          </button>
+        </footer>
+      </div>
     </div>
   );
 }

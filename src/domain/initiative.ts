@@ -112,6 +112,31 @@ export function moveTo(e: Encounter, id: string, to: number): Encounter {
   return { ...e, order: ids };
 }
 
+/** A d20 roll plus bonus. */
+export const rollD20 = (bonus: number | null, d20: () => number = () => 1 + Math.floor(Math.random() * 20)) => d20() + (bonus ?? 0);
+
+/**
+ * The rolls entered in the "Roll initiative!" panel. Before the fight: numbers win over any
+ * dragged order, and combat starts with the highest roll. During it: each newcomer slots in by
+ * roll, ahead of the first combatant who rolled lower, and the turn stays where it was.
+ */
+export function applyRolls(e: Encounter, rolls: Record<string, number>): Encounter {
+  const withRolls = { ...e, combatants: e.combatants.map((c) => (c.id in rolls ? { ...c, init: rolls[c.id]! } : c)) };
+  if (e.round === 0) return start(sortByInitiative(withRolls));
+  if (!withRolls.order) return withRolls;
+  let ids = turnOrder(withRolls).map((c) => c.id).filter((id) => !(id in rolls));
+  const byId = new Map(withRolls.combatants.map((c) => [c.id, c]));
+  for (const id of Object.keys(rolls).sort((a, b) => rolls[b]! - rolls[a]!)) {
+    if (!byId.has(id)) continue;
+    const at = ids.findIndex((x) => {
+      const init = byId.get(x)!.init;
+      return init !== null && init < rolls[id]!;
+    });
+    ids = at < 0 ? [...ids, id] : [...ids.slice(0, at), id, ...ids.slice(at)];
+  }
+  return { ...withRolls, order: ids };
+}
+
 /** Back to sorting by roll, dropping the dragged order. */
 export function sortByInitiative(e: Encounter): Encounter {
   const { order: _, ...rest } = e;

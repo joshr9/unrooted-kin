@@ -5,6 +5,7 @@ import {
   addMonsters,
   addParty,
   changeHp,
+  applyRolls,
   EMPTY_ENCOUNTER,
   moveTo,
   sortByInitiative,
@@ -74,6 +75,27 @@ describe("initiative tracker", () => {
     expect(names(e)).toEqual(["Luna", "Ogre", "Ash"]);
     expect(e.turnId).toBe("pc-luna");
     expect(parseEncounter(JSON.stringify(e))).toEqual(e);
+  });
+
+  it("entered rolls start the fight in order, over any dragged order", () => {
+    let e = addParty(EMPTY_ENCOUNTER, party);
+    e = addMonsters(e, { name: "Ogre", count: 1, initBonus: -1, hp: 59, ac: 11 });
+    e = moveTo(e, "pc-ash", 0);
+    const ogre = e.combatants.find((c) => c.kind === "monster")!.id;
+    e = applyRolls(e, { "pc-ash": 7, "pc-luna": 18, [ogre]: 12 });
+    expect(names(e)).toEqual(["Luna", "Ogre", "Ash"]);
+    expect([e.round, e.turnId, e.order]).toEqual([1, "pc-luna", undefined]);
+  });
+
+  it("a newcomer mid-fight slots in by roll and the turn stays put", () => {
+    let e = start(fight()); // Luna 18, Goblin 1 12, Ash 12, Goblin 2 5
+    e = moveTo(e, "pc-ash", 1); // DM settled the tie by hand: Luna, Ash, Goblin 1, Goblin 2
+    e = nextTurn(e);
+    e = addMonsters(e, { name: "Wolf", count: 1, initBonus: 2, hp: 11, ac: 13 });
+    const wolf = e.combatants.find((c) => c.name === "Wolf")!.id;
+    e = applyRolls(e, { [wolf]: 9 });
+    expect(names(e)).toEqual(["Luna", "Ash", "Goblin 1", "Wolf", "Goblin 2"]);
+    expect([e.round, e.turnId]).toEqual([1, "pc-ash"]);
   });
 
   it("rolls for monsters only, d20 + bonus", () => {

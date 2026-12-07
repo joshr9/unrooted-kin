@@ -22,8 +22,29 @@ function ddbApi(): Plugin {
   };
 }
 
+/** Under `npm run dev`, link-preview crawlers get what middleware.ts serves on Vercel. */
+function linkPreviews(): Plugin {
+  return {
+    name: "link-previews",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const path = (req.url ?? "/").split("?")[0];
+        if (req.method !== "GET" || /^\/(api|assets|maps|icons|@|src|node_modules)\b|\.[a-z0-9]+$/i.test(path)) return next();
+        const lp = (await server.ssrLoadModule("/src/server/linkPreview.ts")) as {
+          isLinkBot(ua: string | undefined): boolean;
+          linkPreview(url: URL): unknown;
+          previewHtml(preview: unknown): string;
+        }; // typed by hand: the seed it imports uses the app's "@" alias, unknown to this tsconfig
+        if (!lp.isLinkBot(req.headers["user-agent"])) return next();
+        res.setHeader("content-type", "text/html; charset=utf-8");
+        res.end(lp.previewHtml(lp.linkPreview(new URL(req.url ?? "/", `http://${req.headers.host}`))));
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), ddbApi()],
+  plugins: [react(), tailwindcss(), ddbApi(), linkPreviews()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

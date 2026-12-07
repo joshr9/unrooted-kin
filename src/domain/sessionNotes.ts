@@ -2,7 +2,8 @@
 // person, turned into an episode afterwards ("Sort tonight's notes"). Pure: no React, no Supabase.
 import type { Episode, Note } from "./schema";
 
-export const isMemory = (n: Pick<Note, "kind">) => n.kind !== "session";
+export const isMemory = (n: Pick<Note, "kind">) => (n.kind ?? "memory") === "memory";
+export const isFight = (n: Pick<Note, "kind">) => n.kind === "fight";
 export const isSessionNotes = (n: Pick<Note, "kind">) => n.kind === "session";
 
 /** Untouched this long while still "writing" counts as finished: the note taker forgot to press Done. */

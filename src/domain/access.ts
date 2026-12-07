@@ -98,7 +98,7 @@ export function isTonight(createdAt: string, now: Date = new Date(), hours = TON
 /** Shared player memories from tonight, oldest first: the note taker folds these into the write-up. */
 export function tonightsSharedMemories<N extends Pick<Note, "createdAt" | "private" | "origin"> & { kind?: Note["kind"] }>(notes: N[], now = new Date()) {
   return notes
-    .filter((n) => n.kind !== "session" && !n.private && n.origin === "user" && isTonight(n.createdAt, now))
+    .filter((n) => (n.kind ?? "memory") === "memory" && !n.private && n.origin === "user" && isTonight(n.createdAt, now))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

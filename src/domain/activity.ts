@@ -44,7 +44,8 @@ export function describe(changes: Change[]): string {
   // Describe the most important record (first non-text change), mention the rest as a count.
   const main = changes.find((c) => c.collection !== "episodeTexts") ?? changes[0]!;
   const verb = !main.before ? "Added" : !main.after ? "Deleted" : "Edited";
-  const noun = NOUN[main.collection];
+  const rec = main.after ?? main.before;
+  const noun = main.collection === "notes" && rec?.kind === "fight" ? "fight" : NOUN[main.collection];
   const name = nameOf(main.after ?? main.before);
   let text: string;
   if (main.collection === "locations" && main.before && main.after) {

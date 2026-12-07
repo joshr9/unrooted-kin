@@ -18,6 +18,7 @@ import {
   applyRolls,
   endCombat,
   groupOf,
+  markDowned,
   rollD20,
   moveTo,
   nextTurn,
@@ -35,8 +36,9 @@ import {
   type PartyMember,
 } from "@/domain/initiative";
 import { isMemory } from "@/domain/sessionNotes";
+import { fightLine, summarizeFight } from "@/domain/fights";
 import { isOwnNote } from "@/domain/access";
-import { SheetStats, type Character, type Note } from "@/domain/schema";
+import { SheetStats, type Character, type FightSummary, type Note } from "@/domain/schema";
 import { Textarea } from "@/components/ui/input";
 import { MemoryCard, newMemory } from "../memories/memories";
 import { cn } from "@/lib/utils";
@@ -127,6 +129,11 @@ export function DmScreen() {
 
   const sheetOf = (c: Character) => live.byId.get(c.id)?.data?.stats ?? c.sheet?.stats ?? null;
   const liveHp = (characterId: string | undefined) => (characterId ? (live.byId.get(characterId)?.data?.live.hp ?? null) : null);
+  // Someone at 0 on their sheet went down in this fight, even if they're healed before the end.
+  const downKey = fighting ? encounter.combatants.filter((c) => c.kind === "pc" && liveHp(c.characterId) === 0).map((c) => c.id).join(",") : "";
+  useEffect(() => {
+    if (downKey) setEncounter((x) => markDowned(x, downKey.split(",")));
+  }, [downKey, setEncounter]);
   const members: PartyMember[] = party.map((c) => {
     const s = sheetOf(c);
     return { characterId: c.id, name: c.name.split(" ")[0]!, initBonus: s?.initiative ?? null, maxHp: s?.maxHp ?? null, ac: s?.ac ?? null };
@@ -317,6 +324,7 @@ function Tracker({
   const newcomers = fighting ? e.combatants.filter((c) => c.init === null).length : 0;
   const [rolling, setRolling] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [ending, setEnding] = useState(false);
   const openRoll = () => setRolling(true);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -359,7 +367,7 @@ function Tracker({
             <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} onClick={() => set(nextTurn)}>
               Next turn <ChevronRight className="size-3.5" aria-hidden />
             </button>
-            <button type="button" className={btn} onClick={() => confirm("End the fight? This clears the tracker for next time.") && set(endCombat)}>
+            <button type="button" className={btn} onClick={() => setEnding(true)}>
               <Flag className="size-3.5" aria-hidden /> End
             </button>
           </>
@@ -423,6 +431,18 @@ function Tracker({
             />
           ))}
         </ol>
+      )}
+      {ending && (
+        <EndFightPanel
+          e={e}
+          characters={characters}
+          liveHp={liveHp}
+          onClose={() => setEnding(false)}
+          onEnd={() => {
+            set(endCombat);
+            setEnding(false);
+          }}
+        />
       )}
       {rolling && (
         <RollPanel
@@ -1075,5 +1095,128 @@ function PartyStrip({
         );
       })}
     </ul>
+  );
+}
+
+/** End of a fight: save who the party faced to the journal (the DM can tidy names first), or just clear. */
+function EndFightPanel({
+  e,
+  characters,
+  liveHp,
+  onClose,
+  onEnd,
+}: {
+  e: Encounter;
+  characters: Map<string, Character>;
+  liveHp: (characterId: string | undefined) => number | null;
+  onClose: () => void;
+  onEnd: () => void;
+}) {
+  const data = useCampaign();
+  const { user } = useSession();
+  const m = useCampaignMutations();
+  const [f, setF] = useState<FightSummary>(() => summarizeFight(e, (c) => (c.kind === "pc" ? pcHp(c, liveHp(c.characterId)) : c.hp)));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const name = (id: string) => characters.get(id)?.name.split(" ")[0] ?? "Someone";
+  const named = { ...f, foes: f.foes.filter((x) => x.name.trim()).map((x) => ({ ...x, name: x.name.trim() })) };
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && !busy && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, busy]);
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const note: Note = {
+        ...newMemory({ body: fightLine(named, name) }, { takenIds: data.notes.map((n) => n.id), userId: user?.id ?? null, userEmail: user?.email ?? null, characterId: null }),
+        kind: "fight",
+        fight: named,
+      };
+      await m.upsert("notes", [note], "Saving the fight…");
+      onEnd();
+    } catch {
+      setError("Couldn't save the fight. Try again, or end without saving.");
+      setBusy(false);
+    }
+  };
+  const setFoe = (i: number, name: string) => setF((x) => ({ ...x, foes: x.foes.map((foe, j) => (j === i ? { ...foe, name } : foe)) }));
+  const toggleDown = (id: string) =>
+    setF((x) => ({ ...x, downedIds: x.downedIds.includes(id) ? x.downedIds.filter((d) => d !== id) : [...x.downedIds, id] }));
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div className="flex max-h-[88vh] w-full max-w-md flex-col rounded-2xl border border-line bg-ivory shadow-xl">
+        <header className="flex items-center gap-2 border-b border-line px-5 py-3">
+          <h2 id="end-title" className="font-serif text-[22px] font-semibold">End the fight</h2>
+          <span className="flex-1" />
+          <button type="button" className="rounded p-1 text-ink-faint hover:text-ink" aria-label="Keep fighting" onClick={onClose} disabled={busy}><X className="size-4" /></button>
+        </header>
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          <p className="text-[13px] text-ink-soft">
+            Save it to the journal so the party can look back on who they fought. It shows on this session's page. Rename anyone whose real name would spoil a reveal.
+          </p>
+          {f.foes.length > 0 && (
+            <fieldset>
+              <legend className="eyebrow mb-1.5">Foes</legend>
+              <ul className="space-y-1.5">
+                {f.foes.map((foe, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <span className="grid size-8 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-4" /></span>
+                    <input className={cn(field, "min-w-0 flex-1 font-book font-semibold text-rust")} aria-label="Foe name" value={foe.name} onChange={(ev) => setFoe(i, ev.target.value)} />
+                    <span className="w-28 text-right text-[12.5px] text-ink-soft tabular-nums">{[foe.count > 1 && `×${foe.count}`, foe.defeated > 0 && (foe.defeated === foe.count ? "defeated" : `${foe.defeated} defeated`)].filter(Boolean).join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
+          {f.characterIds.length > 0 && (
+            <fieldset>
+              <legend className="eyebrow mb-1.5">Who went down</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {f.characterIds.map((id) => {
+                  const down = f.downedIds.includes(id);
+                  const c = characters.get(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={down}
+                      onClick={() => toggleDown(id)}
+                      className={cn("inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-3 pl-0.5 text-[13px]", down ? "border-rust bg-rust-wash text-rust" : "border-line bg-card text-ink-soft hover:border-forest")}
+                    >
+                      {c ? <CharacterAvatar character={c} size={24} /> : null}
+                      {name(id)}
+                      {down && <Skull className="size-3.5" aria-hidden />}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+          <label className="block">
+            <span className="eyebrow mb-1.5 block">How it ended <span className="normal-case text-ink-faint">(optional)</span></span>
+            <input className={cn(field, "w-full")} placeholder="The ogre fled into the marsh" maxLength={500} value={f.outcome} onChange={(ev) => setF((x) => ({ ...x, outcome: ev.target.value }))} />
+          </label>
+          <p className="rounded-lg bg-parchment px-3 py-2 text-[13px] text-ink-soft">
+            <Swords className="mr-1.5 inline size-3.5 text-rust" aria-hidden />
+            {fightLine(named, name)}
+          </p>
+          {error && <p className="text-[13px] text-rust">{error}</p>}
+        </div>
+        <footer className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
+          <button type="button" className={btn} onClick={() => confirm("End without saving? The tracker clears for next time.") && onEnd()} disabled={busy}>
+            End without saving
+          </button>
+          <span className="flex-1" />
+          <button type="button" className={cn(btn, "border-forest bg-forest text-on-accent hover:bg-forest-deep")} onClick={save} disabled={busy} autoFocus>
+            <BookOpenText className="size-3.5" aria-hidden /> {busy ? "Saving…" : "Save to journal & end"}
+          </button>
+        </footer>
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ChevronLeft, Map as MapIcon, MapPin, MonitorPlay } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, Map as MapIcon, MapPin, MonitorPlay, Skull, Swords, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { CharacterAvatar } from "@/components/campaign";
@@ -13,6 +13,11 @@ import {
   type Session,
 } from "@/domain/journal";
 import { MemoryCard } from "../memories/memories";
+import { useCampaignMutations } from "@/app/data";
+import { useSession } from "@/app/session";
+import { fightsForEpisode, foeLabel } from "@/domain/fights";
+import { isFight } from "@/domain/sessionNotes";
+import type { Character, Note } from "@/domain/schema";
 import { toneVar, type JournalModel } from "./model";
 import { EpisodeEditButton, OriginalNotes } from "./notes";
 import { ShareButton } from "@/app/share";
@@ -139,7 +144,8 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
   const otherLore = lore.filter((l) => !isThread(l));
   const discoveries = s.events.filter((e) => e.kind === "discovery");
   const notes = dataNotes(data.importQuestions, s.id);
-  const memories = data.notes.filter((n) => n.episodeId === s.id);
+  const memories = data.notes.filter((n) => n.episodeId === s.id && !isFight(n));
+  const fights = fightsForEpisode(ep, data.notes);
   const mapTarget = [...s.placeIds].reverse().find((id) => positionOf(id)) ?? s.placeIds[s.placeIds.length - 1];
 
   return (
@@ -231,6 +237,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
                   </ol>
                 </>
               )}
+              {fights.length > 0 && <Fights fights={fights} characters={data.characters} />}
               {(discoveries.length > 0 || threads.length > 0) && (
                 <>
                   <h3 className="j-eyebrow mb-3 font-sans">Discoveries &amp; open threads</h3>
@@ -356,6 +363,63 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
           )}
         </aside>
       </div>
+    </>
+  );
+}
+
+/** The fights the DM saved from the initiative tracker during this session. */
+function Fights({ fights, characters }: { fights: Note[]; characters: Character[] }) {
+  const { role } = useSession();
+  const m = useCampaignMutations();
+  const person = (id: string) => characters.find((c) => c.id === id);
+  return (
+    <>
+      <h3 className="j-eyebrow mb-3 font-sans">{fights.length === 1 ? "The fight" : `Fights (${fights.length})`}</h3>
+      <ol className="mb-8 flex flex-col gap-2">
+        {fights.map((n) => {
+          const f = n.fight;
+          return (
+            <li key={n.id} className="group flex items-start gap-3 rounded-[10px] border border-(--j-line) bg-(--j-raised) px-3.5 py-3">
+              <Swords className="mt-1 size-4 flex-none" style={{ color: KIND_COLOR.battle }} aria-hidden />
+              <div className="min-w-0 flex-1">
+                {f ? (
+                  <>
+                    <p className="font-semibold">{f.foes.map(foeLabel).join(", ") || "Unknown foes"}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-(--j-soft)">
+                      {f.lairs.length > 0 && <span>Lair: {f.lairs.join(", ")}</span>}
+                      {f.rounds > 0 && <span>{f.rounds} {f.rounds === 1 ? "round" : "rounds"}</span>}
+                      {f.downedIds.map((id) => {
+                        const c = person(id);
+                        return (
+                          <span key={id} className="inline-flex items-center gap-1 text-(--j-body)">
+                            {c && <CharacterAvatar character={c} size={20} />}
+                            {c?.name.split(" ")[0] ?? "Someone"} went down
+                            <Skull className="size-3" aria-hidden />
+                          </span>
+                        );
+                      })}
+                    </p>
+                    {f.outcome && <p className="mt-1 font-book text-[15px] text-(--j-body) italic">{f.outcome}</p>}
+                  </>
+                ) : (
+                  <p>{n.body}</p>
+                )}
+                <p className="mt-1 text-[12px] text-(--j-faint)">Saved by the DM from the initiative tracker</p>
+              </div>
+              {role === "owner" && (
+                <button
+                  type="button"
+                  className="rounded p-1 text-(--j-faint) opacity-60 group-hover:opacity-100 hover:text-rust"
+                  aria-label="Delete this fight"
+                  onClick={() => confirm("Delete this fight from the journal?") && m.remove("notes", [n.id], "Deleting fight…").catch(() => undefined)}
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </>
   );
 }

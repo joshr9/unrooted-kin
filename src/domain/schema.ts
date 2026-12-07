@@ -320,11 +320,28 @@ export const Lore = z.object({
 });
 export type Lore = z.infer<typeof Lore>;
 
+/** A fight the DM saved from the initiative tracker: who the party faced and how it went. */
+export const FightSummary = z.object({
+  /** Enemies by name, with how many there were and how many were brought to 0 HP. */
+  foes: z.array(z.object({ name: z.string().min(1).max(120), count: z.number().int().positive(), defeated: z.number().int().min(0) })).default([]),
+  /** Lair actions, by the name the DM gave them. */
+  lairs: z.array(z.string().max(120)).default([]),
+  rounds: z.number().int().min(0),
+  /** The party members who fought, and those who dropped to 0 HP at some point. */
+  characterIds: z.array(Id).default([]),
+  downedIds: z.array(Id).default([]),
+  /** The DM's one line on how it ended ("They fled into the marsh"). */
+  outcome: z.string().max(500).default(""),
+});
+export type FightSummary = z.infer<typeof FightSummary>;
+
 /** Player-added memory. episodeId null = no historical episode (shown as "undated"). */
 export const Note = z.object({
   ...base,
-  /** A memory (a quick jot) or the note taker's running notes for a whole session. */
-  kind: z.enum(["memory", "session"]).default("memory"),
+  /** A memory (a quick jot), the note taker's running notes for a whole session, or a saved fight. */
+  kind: z.enum(["memory", "session", "fight"]).default("memory"),
+  /** Fights only. The body holds the same fight as one readable line. */
+  fight: FightSummary.optional(),
   /** Session notes only: still being written, or the note taker pressed "Done for tonight". */
   status: z.enum(["writing", "done"]).default("writing"),
   /** Session notes can run long (a busy night is 10–20k characters). */

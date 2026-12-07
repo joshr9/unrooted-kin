@@ -38,6 +38,8 @@ export type Encounter = {
   turnId: string | null;
   /** Set once the DM drags someone: the turn order as he arranged it. Absent: sorted by roll. */
   order?: string[];
+  /** Party members who dropped to 0 HP during this fight (combatant ids), for the saved record. */
+  downed?: string[];
 };
 
 export const EMPTY_ENCOUNTER: Encounter = { combatants: [], round: 0, turnId: null };
@@ -213,13 +215,21 @@ export function pcHp(c: Combatant, sheetHp: number | null): number | null {
 
 /** Damage (positive) or healing (negative). For a PC, `sheetHp` is the live value it starts from. */
 export function changeHp(e: Encounter, id: string, amount: number, sheetHp: number | null = null): Encounter {
-  return update(e, id, (c) => {
+  const next = update(e, id, (c) => {
     const current = c.kind === "pc" ? pcHp(c, sheetHp) : c.hp;
     if (current === null) return c;
     const max = c.maxHp ?? Number.POSITIVE_INFINITY;
     const hp = Math.min(max, Math.max(0, current - amount));
     return c.kind === "pc" ? { ...c, hp, hpFromSheet: sheetHp } : { ...c, hp };
   });
+  const c = next.combatants.find((x) => x.id === id);
+  return c?.kind === "pc" && c.hp === 0 ? markDowned(next, [id]) : next;
+}
+
+/** Remembers that these party members hit 0 HP. Returns the same encounter if nothing is new. */
+export function markDowned(e: Encounter, ids: string[]): Encounter {
+  const fresh = ids.filter((id) => !e.downed?.includes(id) && e.combatants.some((c) => c.id === id && c.kind === "pc"));
+  return fresh.length ? { ...e, downed: [...(e.downed ?? []), ...fresh] } : e;
 }
 
 export function addCondition(e: Encounter, id: string, k: TrackedCondition): Encounter {
@@ -244,6 +254,7 @@ export function parseEncounter(raw: string | null): Encounter {
       round: e.round,
       turnId: e.turnId ?? null,
       ...(Array.isArray(e.order) ? { order: e.order.filter((id) => typeof id === "string") } : {}),
+      ...(e.round > 0 && Array.isArray(e.downed) ? { downed: e.downed.filter((id) => typeof id === "string") } : {}),
     };
   } catch {
     return EMPTY_ENCOUNTER;

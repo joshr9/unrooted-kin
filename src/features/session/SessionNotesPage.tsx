@@ -15,7 +15,8 @@ import { Note as NoteSchema, type CampaignData, type Note } from "@/domain/schem
 import { finishedTonight, isFinished, isSessionNotes, lastWritten, openNotes, sortedNoteIds, stripTags, tableStage, tagAtCaret, wordCount } from "@/domain/sessionNotes";
 import { cn, uniqueId } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
-import { MemoryRail, MySheet, TableTop, useTonightsMemories } from "./table";
+import { MemoryRail, MySheet, Reference, TableTop, useTonightsMemories } from "./table";
+import { TurnStrip } from "./TurnStrip";
 
 const AUTHOR_KEY = "unrooted-kin:author";
 const SAVE_AFTER_MS = 1500;
@@ -218,6 +219,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
       )}
 
       <div className="sticky top-0 z-10 -mx-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-ivory/95 px-1 py-2 backdrop-blur">
+        {!done && <TurnStrip className="basis-full" />}
         <SaveBadge save={save} demo={mode === "demo"} />
         <span className="text-[12.5px] text-ink-faint">{words.toLocaleString()} words</span>
         <span className="ml-auto flex gap-2">
@@ -256,6 +258,10 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
               <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">From the party tonight ({tonight.filter((n) => !n.private).length})</summary>
               <MemoryRail text={text} onAdd={add} className="px-4 pb-4" />
             </details>
+            <details className="mt-2 rounded-xl border border-line bg-panel lg:hidden">
+              <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">The party</summary>
+              <Reference className="px-4 pb-4" />
+            </details>
             <p className="mt-3 text-[13px] text-ink-soft">
               Write the way you always do; a blank line starts a new beat. Type <kbd className="rounded border border-line px-1 font-mono text-[12px]">@</kbd> to pick a person or place, or to mark a new name. Saved as you type.
             </p>
@@ -264,6 +270,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
           <div className="mt-3 hidden space-y-6 lg:sticky lg:top-16 lg:block lg:max-h-[calc(var(--dvh)*100-10rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
             <MemoryRail text={text} onAdd={add} />
             <MySheet />
+            <Reference />
           </div>
         </div>
       )}

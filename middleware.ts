@@ -3,7 +3,8 @@
 // Runs before the static files, so it also covers "/" (index.html), e.g. /?loc=fallcrest.
 import { isLinkBot, linkPreview, previewHtml } from "./src/server/linkPreview";
 
-export const config = { matcher: ["/((?!api/|assets/|maps/|icons/|.*\\.[a-z0-9]+$).*)"] };
+// Edge runtime: bundled at deploy (like api/ddb), so the extensionless TypeScript imports resolve.
+export const config = { runtime: "edge", matcher: ["/((?!api/|assets/|maps/|icons/|.*\\.[a-z0-9]+$).*)"] };
 
 export default function middleware(request: Request): Response {
   if (request.method !== "GET" || !isLinkBot(request.headers.get("user-agent"))) {

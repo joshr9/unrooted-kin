@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { ShareButton } from "@/app/share";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useCampaign, useCampaignMutations, useUpload } from "@/app/data";
@@ -175,6 +176,7 @@ export function CharacterPage() {
               {canEdit && <button type="button" className={textAction} onClick={() => setEditing(true)}>Edit</button>}
               {canEdit && <button type="button" className={textAction} onClick={() => setFactOpen(true)}>Add a fact</button>}
               <button type="button" className={textAction} onClick={() => setMemory(true)}>Add a memory</button>
+              <ShareButton path={`/characters/${c.id}`} title={c.name} className={textAction} variant="text" />
             </div>
           </div>
         </div>

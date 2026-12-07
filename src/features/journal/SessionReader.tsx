@@ -15,6 +15,8 @@ import {
 import { MemoryCard } from "../memories/memories";
 import { toneVar, type JournalModel } from "./model";
 import { EpisodeEditButton, OriginalNotes } from "./notes";
+import { ShareButton } from "@/app/share";
+import { PostToDiscordButton } from "./PostToDiscord";
 import { RouteMap } from "./RouteMap";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +101,10 @@ function TopBar({ m }: { m: JournalModel }) {
       )}
       <span className="flex-1" />
       {m.canEdit && selected && <EpisodeEditButton key={selected.id} episodeId={selected.id} />}
+      {selected && (
+        <ShareButton path={`/journal/${selected.id}`} title={selected.episode.title} className="j-btn" labelClassName="j-hide-mobile" />
+      )}
+      {selected && <PostToDiscordButton s={selected} place={m.location(selected.placeIds[selected.placeIds.length - 1])?.name} />}
       {selected && (
         <button type="button" className="j-btn" onClick={() => m.setPresenting(true)} title="Show this recap full screen for the table" aria-label="Present">
           <MonitorPlay className="size-3.5" aria-hidden /> <span className="j-hide-mobile">Present</span>

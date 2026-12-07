@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import type { Plugin } from "vite";
+import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 /** /api/ddb/:id under `npm run dev`, answered by the same handler Vercel runs (api/ddb/[id].ts). */
@@ -14,6 +14,34 @@ function ddbApi(): Plugin {
         const [path = "", query = ""] = (req.url ?? "").split("?");
         const id = decodeURIComponent(path.replace(/^\//, ""));
         const out = await handleDdbRequest(id, fetch, { details: new URLSearchParams(query).get("details") === "1" });
+        res.statusCode = out.status;
+        out.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await out.text());
+      });
+    },
+  };
+}
+
+/** /api/discord-recap under `npm run dev`; DISCORD_WEBHOOK_URL may be set in .env.local (never VITE_). */
+function discordRecapApi(mode: string): Plugin {
+  return {
+    name: "discord-recap-api",
+    configureServer(server) {
+      server.middlewares.use("/api/discord-recap", async (req, res) => {
+        const { handleRecapRequest } = (await server.ssrLoadModule("/src/server/discordRecap.ts")) as typeof import("./src/server/discordRecap");
+        const env = loadEnv(mode, process.cwd(), "");
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const request = new Request(`http://${req.headers.host}/api/discord-recap`, {
+          method: req.method,
+          headers: req.headers as Record<string, string>,
+          body: req.method === "POST" ? Buffer.concat(chunks) : undefined,
+        });
+        const out = await handleRecapRequest(request, {
+          DISCORD_WEBHOOK_URL: env.DISCORD_WEBHOOK_URL,
+          SUPABASE_URL: env.VITE_SUPABASE_URL,
+          SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY,
+        });
         res.statusCode = out.status;
         out.headers.forEach((v, k) => res.setHeader(k, v));
         res.end(await out.text());
@@ -43,8 +71,8 @@ function linkPreviews(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), ddbApi(), linkPreviews()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), ddbApi(), discordRecapApi(mode), linkPreviews()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
@@ -60,4 +88,4 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts"],
   },
-});
+}));

@@ -1,6 +1,7 @@
 // `/lore/:loreId`: one entry as a full page (like Characters, no drawer). Its own strip on the
 // shared axis, the beats in order, where it comes up, people, places and connected lore.
 import { ChevronLeft, MapPin } from "lucide-react";
+import { ShareButton } from "@/app/share";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -101,6 +102,7 @@ export function LoreEntryPage() {
           <span className="flex-1" />
           {canEdit && <button type="button" className={textAction} onClick={() => setEditing(true)}>Edit</button>}
           {canEdit && <button type="button" className={textAction} onClick={() => setBeatOpen(true)}>Add a beat</button>}
+          <ShareButton path={`/lore/${l.id}`} title={l.title} className={textAction} variant="text" />
         </div>
         <h1 className={cn("mt-2 font-book text-[30px] leading-[1.05] font-bold tracking-[-0.01em] sm:text-[44px]", isMystery && "italic")}>{l.title}</h1>
         {l.aliases.length > 0 && <p className="mt-2 font-book text-[18px] text-ink-faint italic">also {l.aliases.join(", ")}</p>}

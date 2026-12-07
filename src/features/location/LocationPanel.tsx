@@ -15,6 +15,7 @@ import { Link, useNavigate } from "react-router";
 import type { Atlas } from "@/app/atlas";
 import { useCampaignMutations, useImageUrl, useUpload } from "@/app/data";
 import { useSession } from "@/app/session";
+import { ShareButton } from "@/app/share";
 import { AvatarStack, CertaintyBadge, CharacterAvatar, EpisodeTag, SourceLink, UserNoteMark } from "@/components/campaign";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -177,6 +178,9 @@ export function LocationPanel({
             <Button size="sm" variant="secondary" onClick={() => onStartPlacing(location.id)}><Compass /> Place on map</Button>
           )}
           {canEdit && <Button size="sm" variant="ghost" onClick={() => setEditing(true)}><Pencil /> Edit</Button>}
+          <Button size="sm" variant="ghost" asChild>
+            <ShareButton path={`/?loc=${encodeURIComponent(location.id)}`} title={location.name} />
+          </Button>
         </div>
 
         {/* Visits */}

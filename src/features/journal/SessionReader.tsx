@@ -109,7 +109,7 @@ function TopBar({ m }: { m: JournalModel }) {
       {selected && (
         <ShareButton path={`/journal/${selected.id}`} title={selected.episode.title} className="j-btn" labelClassName="j-hide-mobile" />
       )}
-      {selected && <PostToDiscordButton s={selected} place={m.location(selected.placeIds[selected.placeIds.length - 1])?.name} />}
+      {selected && <PostToDiscordButton s={selected} placeId={selected.placeIds.at(-1)} place={m.location(selected.placeIds[selected.placeIds.length - 1])?.name} />}
       {selected && (
         <button type="button" className="j-btn" onClick={() => m.setPresenting(true)} title="Show this recap full screen for the table" aria-label="Present">
           <MonitorPlay className="size-3.5" aria-hidden /> <span className="j-hide-mobile">Present</span>

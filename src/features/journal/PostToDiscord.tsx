@@ -1,8 +1,10 @@
 // Editors post a session's recap to the party's Discord (src/server/discordRecap.ts holds the webhook).
 import { Check, Send } from "lucide-react";
 import { useState } from "react";
+import { useCampaign } from "@/app/data";
 import { useSession } from "@/app/session";
-import type { Session } from "@/domain/journal";
+import { positionsAsOf, type Session } from "@/domain/journal";
+import { pinnedMapJpeg } from "./recapMap";
 import { supabase } from "@/persistence/supabase";
 
 const PROBLEM: Record<string, string> = {
@@ -13,7 +15,9 @@ const PROBLEM: Record<string, string> = {
   "discord-failed": "Discord didn't accept the post. Try again in a moment.",
 };
 
-export function PostToDiscordButton({ s, place }: { s: Session; place: string | undefined }) {
+/** Posts the recap; `placeId` is where the party ended up, pinned on the map picture. */
+export function PostToDiscordButton({ s, placeId, place }: { s: Session; placeId: string | undefined; place: string | undefined }) {
+  const data = useCampaign();
   const { mode, canEdit, campaignId } = useSession();
   const [state, setState] = useState<"idle" | "posting" | "posted">("idle");
   if (mode !== "supabase" || !canEdit || !campaignId || !supabase) return null;
@@ -21,6 +25,9 @@ export function PostToDiscordButton({ s, place }: { s: Session; place: string | 
   const post = async () => {
     if (!confirm(`Post the recap of Session ${s.n}, “${s.episode.title}”, to the party's Discord?`)) return;
     setState("posting");
+    // Where the place stood as of this session (Skyrend moved, for one).
+    const at = placeId ? positionsAsOf(data, s.episode.order)(placeId) : null;
+    const map = at && place ? await pinnedMapJpeg(at, place) : null;
     const token = (await supabase!.auth.getSession()).data.session?.access_token;
     const res = await fetch("/api/discord-recap", {
       method: "POST",
@@ -32,6 +39,7 @@ export function PostToDiscordButton({ s, place }: { s: Session; place: string | 
         title: s.episode.title,
         summary: s.episode.summary.slice(0, 3000),
         place,
+        ...(map ? { map } : {}),
       }),
     }).catch(() => null);
     if (res?.ok) {

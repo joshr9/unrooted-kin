@@ -67,6 +67,24 @@ describe("Discord recap", () => {
     expect(parseRecapRequest(noPlace)).toEqual(noPlace);
   });
 
+  it("attaches the pinned map when the poster's browser drew one", async () => {
+    const jpeg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3));
+    const f = fakeFetch(true);
+    expect((await handleRecapRequest(req({ ...BODY, map: jpeg }), ENV, f)).status).toBe(200);
+    const form = f.mock.calls[1]![1].body as FormData;
+    const payload = JSON.parse(String(form.get("payload_json")));
+    expect(payload.embeds[0].image.url).toBe("attachment://where-we-are.jpg");
+    expect(payload.attachments).toEqual([{ id: 0, filename: "where-we-are.jpg" }]);
+    const file = form.get("files[0]") as File;
+    expect([file.name, file.type, file.size]).toEqual(["where-we-are.jpg", "image/jpeg", 7]);
+  });
+
+  it("refuses a map that isn't a JPEG or is too big", () => {
+    expect(parseRecapRequest({ ...BODY, map: btoa("<svg/>") })).toBeNull();
+    expect(parseRecapRequest({ ...BODY, map: "not base64!" })).toBeNull();
+    expect(parseRecapRequest({ ...BODY, map: "A".repeat(1_400_004) })).toBeNull();
+  });
+
   it("never pings anyone and links back to the atlas", () => {
     const m = recapMessage({ ...BODY, summary: "@everyone look" }, "https://unrootedkin.com");
     expect(m.allowed_mentions).toEqual({ parse: [] });

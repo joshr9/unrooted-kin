@@ -19,7 +19,27 @@ export type RecapRequest = {
   summary: string;
   /** Where the party was, if known. */
   place?: string;
+  /** A JPEG of the map around that place with a pin, drawn by the poster's browser. */
+  map?: Uint8Array;
 };
+
+/** The map picture's file name in the Discord message. */
+export const MAP_FILE = "where-we-are.jpg";
+/** Base64 of at most ~1 MB of JPEG. */
+const MAX_MAP_BASE64 = 1_400_000;
+
+/** A base64 JPEG, or null if it's anything else. */
+export function decodeJpeg(b64: unknown): Uint8Array | null {
+  if (typeof b64 !== "string" || !b64 || b64.length > MAX_MAP_BASE64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+  let bin: string;
+  try {
+    bin = atob(b64);
+  } catch {
+    return null;
+  }
+  const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+  return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff ? bytes : null;
+}
 
 export type RecapError = "not-configured" | "bad-request" | "signed-out" | "not-an-editor" | "discord-failed";
 
@@ -42,9 +62,10 @@ export function parseRecapRequest(body: unknown): RecapRequest | null {
   const title = str(b.title, 200);
   const summary = b.summary === "" ? "" : str(b.summary, 3000);
   const place = b.place == null || b.place === "" ? undefined : str(b.place, 120);
-  if (!campaignId || !episodeId || !label || !title || summary === null || place === null) return null;
+  const map = b.map == null || b.map === "" ? undefined : decodeJpeg(b.map);
+  if (!campaignId || !episodeId || !label || !title || summary === null || place === null || map === null) return null;
   if (!/^[\w-]+$/.test(episodeId)) return null;
-  return { campaignId, episodeId, label, title, summary, ...(place ? { place } : {}) };
+  return { campaignId, episodeId, label, title, summary, ...(place ? { place } : {}), ...(map ? { map } : {}) };
 }
 
 /** The Discord message: one card that links back to the episode. */
@@ -61,10 +82,12 @@ export function recapMessage(r: RecapRequest, origin: string) {
         description: r.summary || undefined,
         color: FOREST,
         fields: r.place ? [{ name: "Where we are", value: r.place, inline: true }] : undefined,
-        image: { url: `${origin}/maps/dirge-atlas.jpg` },
+        // The pinned map travels with the message; without one, the whole atlas.
+        image: { url: r.map ? `attachment://${MAP_FILE}` : `${origin}/maps/dirge-atlas.jpg` },
         footer: { text: "Read the full session in the atlas" },
       },
     ],
+    ...(r.map ? { attachments: [{ id: 0, filename: MAP_FILE }] } : {}),
   };
 }
 
@@ -95,11 +118,15 @@ export async function handleRecapRequest(request: Request, env: RecapEnv, fetchI
   if (!check.ok || (await check.json().catch(() => false)) !== true) return fail("not-an-editor", 403);
 
   const origin = new URL(request.url).origin;
-  const posted = await fetchImpl(`${hook}?wait=true`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(recapMessage(recap, origin)),
-  }).catch(() => null);
+  const message = JSON.stringify(recapMessage(recap, origin));
+  let init: RequestInit = { method: "POST", headers: { "content-type": "application/json" }, body: message };
+  if (recap.map) {
+    const form = new FormData();
+    form.append("payload_json", message);
+    form.append("files[0]", new Blob([recap.map.slice().buffer as ArrayBuffer], { type: "image/jpeg" }), MAP_FILE);
+    init = { method: "POST", body: form };
+  }
+  const posted = await fetchImpl(`${hook}?wait=true`, init).catch(() => null);
   if (!posted?.ok) return fail("discord-failed", 502);
   return json({ ok: true }, 200);
 }

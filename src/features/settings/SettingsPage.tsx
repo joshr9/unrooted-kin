@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Download, FileUp, ImageUp, RefreshCw, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { campaignKey, useCampaign, useCampaignMutations, useHistory, useImageUrl, useUpload } from "@/app/data";
@@ -334,6 +334,9 @@ function MembersSection() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const isOwner = role === "owner";
+  // App admins (an allowlist kept in the database) may change roles even while playing as a player.
+  const admin = useQuery({ queryKey: ["app-admin", user?.id], queryFn: () => supabaseRepo!.isAppAdmin(), enabled: !!supabaseRepo && !!user, staleTime: Infinity });
+  const canSetRoles = isOwner || admin.data === true;
   const party = data.characters.filter((c) => c.kind === "party").sort((a, b) => a.name.localeCompare(b.name));
   const act = async (fn: () => Promise<void>, ok?: string) => {
     setError(null);
@@ -392,7 +395,7 @@ function MembersSection() {
               ) : (
                 <span className="text-[13px] text-ink-soft">{ch?.name ?? "—"}</span>
               )}
-              {isOwner ? (
+              {canSetRoles ? (
                 <Select aria-label={`Role for ${mbr.email ?? "member"}`} value={mbr.role} onChange={(e) => act(() => supabaseRepo!.setMemberRole(campaignId!, mbr.user_id, e.target.value as Role))} className="h-8 w-auto text-[13px]">
                   {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </Select>

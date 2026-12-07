@@ -192,6 +192,37 @@ do $$ begin
   if exists (select 1 from public.activity_log) then raise exception 'outsider reads history'; end if;
 end $$;
 
+-- App admins change roles in campaigns they belong to, even as a player; outsiders still can't.
+reset role;
+insert into public.app_admins (user_id) values ('00000000-0000-0000-0000-00000000000c'), ('00000000-0000-0000-0000-00000000000d');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  if not public.is_app_admin() then raise exception 'admin not recognised'; end if;
+  if (select count(*) from public.app_admins) <> 1 then raise exception 'admin should see only their own row'; end if;
+  update public.campaign_members set role = 'owner' where user_id = '00000000-0000-0000-0000-00000000000c';
+  if (select role from public.campaign_members where user_id = '00000000-0000-0000-0000-00000000000c') <> 'owner' then
+    raise exception 'admin player could not switch to DM';
+  end if;
+  update public.campaign_members set role = 'viewer' where user_id = '00000000-0000-0000-0000-00000000000c';
+  if (select role from public.campaign_members where user_id = '00000000-0000-0000-0000-00000000000c') <> 'viewer' then
+    raise exception 'admin could not switch back to player';
+  end if;
+  begin
+    insert into public.app_admins (user_id) values ('00000000-0000-0000-0000-00000000000b');
+    raise exception 'admin granted admin from the app';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+update public.campaign_members set role = 'viewer' where user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;
+do $$ begin
+  if (select role from public.campaign_members where user_id = '00000000-0000-0000-0000-00000000000b') <> 'editor' then
+    raise exception 'admin outside the campaign changed a role';
+  end if;
+end $$;
+
 reset role;
 select 'RLS checks passed' as result;
 rollback;

@@ -315,6 +315,12 @@ export class SupabaseRepository implements CampaignRepository {
     return data as string;
   }
 
+  /** On the app admin allowlist: may change roles in any campaign they belong to. False if the check fails. */
+  async isAppAdmin(): Promise<boolean> {
+    const { data, error } = await this.db.rpc("is_app_admin");
+    return !error && data === true;
+  }
+
   async setMemberRole(campaignId: string, userId: string, role: CampaignSummary["role"]) {
     const { error } = await this.db
       .from("campaign_members")

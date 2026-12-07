@@ -13,9 +13,12 @@ export type TrackedCondition = {
 export type Combatant = {
   id: string;
   name: string;
-  kind: "pc" | "monster";
+  /** "lair": a lair action, a turn marker on its own count (20, losing ties) with no HP or AC. */
+  kind: "pc" | "monster" | "lair";
   /** The Kin character this is (pc only). */
   characterId?: string;
+  /** Monsters added together (Goblin ×3) share one initiative roll by default. */
+  groupId?: string;
   init: number | null;
   initBonus: number | null;
   /** Monsters: tracked here. PCs: a hand-set value (see pcHp); null follows the sheet. */
@@ -55,6 +58,7 @@ function sortByRoll(list: Combatant[]): Combatant[] {
     (a, b) =>
       (a.init === null ? 1 : 0) - (b.init === null ? 1 : 0) ||
       (b.init ?? 0) - (a.init ?? 0) ||
+      (a.kind === "lair" ? 1 : 0) - (b.kind === "lair" ? 1 : 0) ||
       (b.initBonus ?? 0) - (a.initBonus ?? 0) ||
       a.name.localeCompare(b.name, undefined, { numeric: true }),
   );
@@ -86,9 +90,11 @@ export function addMonsters(e: Encounter, m: MonsterInput): Encounter {
   const name = m.name.trim() || "Monster";
   const count = Math.min(20, Math.max(1, Math.floor(m.count)));
   const taken = e.combatants.filter((c) => c.kind === "monster" && (c.name === name || c.name.startsWith(`${name} `))).length;
+  const groupId = newId("g");
   const added = Array.from({ length: count }, (_, i): Combatant => ({
     id: newId("m"),
     kind: "monster",
+    groupId,
     name: count === 1 && taken === 0 ? name : `${name} ${taken + i + 1}`,
     init: null,
     initBonus: m.initBonus,
@@ -101,6 +107,19 @@ export function addMonsters(e: Encounter, m: MonsterInput): Encounter {
 }
 
 export const setInit = (e: Encounter, id: string, init: number | null) => update(e, id, (c) => ({ ...c, init }));
+
+/** Everyone sharing `c`'s roll: its group, or just itself. */
+export const groupOf = (e: Pick<Encounter, "combatants">, c: Combatant) =>
+  c.groupId ? e.combatants.filter((x) => x.groupId === c.groupId) : [c];
+
+/** A lair action on initiative count 20 (losing ties), or wherever the DM runs it. Mid-fight it slots in by count. */
+export function addLair(e: Encounter, name = "Lair action", count = 20): Encounter {
+  const lair: Combatant = { id: newId("lair"), kind: "lair", name: name.trim() || "Lair action", init: null, initBonus: null, hp: null, maxHp: null, ac: null, conditions: [] };
+  const withLair = { ...e, combatants: [...e.combatants, lair] };
+  return e.round > 0 ? applyRolls(withLair, { [lair.id]: count }) : setInit(withLair, lair.id, count);
+}
+
+export const rename = (e: Encounter, id: string, name: string) => update(e, id, (c) => ({ ...c, name }));
 
 /** Drag and drop: puts `id` at position `to` of the turn order, which from then on is the DM's. */
 export function moveTo(e: Encounter, id: string, to: number): Encounter {

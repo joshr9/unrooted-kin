@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { searchRules, CONDITIONS } from "./conditions";
 import {
   addCondition,
+  addLair,
+  groupOf,
   addMonsters,
   addParty,
   changeHp,
@@ -96,6 +98,33 @@ describe("initiative tracker", () => {
     e = applyRolls(e, { [wolf]: 9 });
     expect(names(e)).toEqual(["Luna", "Ash", "Goblin 1", "Wolf", "Goblin 2"]);
     expect([e.round, e.turnId]).toEqual([1, "pc-ash"]);
+  });
+
+  it("monsters added together form one group; a later batch is its own", () => {
+    let e = addMonsters(EMPTY_ENCOUNTER, { name: "Goblin", count: 3, initBonus: 2, hp: 7, ac: 15 });
+    e = addMonsters(e, { name: "Goblin", count: 1, initBonus: 2, hp: 7, ac: 15 });
+    e = addMonsters(e, { name: "Ogre", count: 1, initBonus: -1, hp: 59, ac: 11 });
+    const [g1, , , g4, ogre] = e.combatants;
+    expect(groupOf(e, g1!).map((c) => c.name)).toEqual(["Goblin 1", "Goblin 2", "Goblin 3"]);
+    expect(groupOf(e, g4!).map((c) => c.name)).toEqual(["Goblin 4"]);
+    expect(groupOf(e, ogre!).map((c) => c.name)).toEqual(["Ogre"]);
+  });
+
+  it("a lair action takes count 20 and loses ties", () => {
+    let e = addParty(EMPTY_ENCOUNTER, party);
+    e = addLair(e);
+    e = applyRolls(e, { "pc-ash": 20, "pc-luna": 21 });
+    expect(names(e)).toEqual(["Luna", "Ash", "Lair action"]);
+    const lair = e.combatants.find((c) => c.kind === "lair")!;
+    expect([lair.init, lair.hp, lair.ac]).toEqual([20, null, null]);
+  });
+
+  it("a lair action added mid-fight slots in at 20, even in a dragged order", () => {
+    let e = start(fight()); // Luna 18, Goblin 1 12, Ash 12, Goblin 2 5
+    e = moveTo(e, "pc-ash", 1);
+    e = addLair(e, "Ceiling collapses");
+    expect(names(e)).toEqual(["Ceiling collapses", "Luna", "Ash", "Goblin 1", "Goblin 2"]);
+    expect(e.turnId).toBe("pc-luna");
   });
 
   it("rolls for monsters only, d20 + bonus", () => {

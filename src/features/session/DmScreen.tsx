@@ -1,7 +1,7 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device.
 import { useQueries } from "@tanstack/react-query";
-import { ArrowDownWideNarrow, Check, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownWideNarrow, Castle, Check, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -11,11 +11,13 @@ import { CONDITIONS, RULES_SOURCE, searchRules, type RuleEntry } from "@/domain/
 import type { LiveSheet } from "@/domain/ddbLive";
 import {
   addCondition,
+  addLair,
   addMonsters,
   addParty,
   changeHp,
   applyRolls,
   endCombat,
+  groupOf,
   rollD20,
   moveTo,
   nextTurn,
@@ -23,6 +25,7 @@ import {
   pcHp,
   previousTurn,
   remove,
+  rename,
   removeCondition,
   setInit,
   sortByInitiative,
@@ -344,7 +347,7 @@ function Tracker({
         )}
       </div>
 
-      <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} />
+      <AddMonster onAdd={(m) => set((x) => addMonsters(x, m))} onLair={() => set((x) => addLair(x))} />
 
       {order.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
@@ -494,12 +497,33 @@ function Row({
         </button>
         {character ? (
           <CharacterAvatar character={character} size={46} />
+        ) : c.kind === "lair" ? (
+          <span className="grid size-[46px] flex-none place-items-center rounded-full bg-plum-wash text-plum" aria-hidden>
+            <Castle className="size-5" />
+          </span>
         ) : (
           <span className="grid size-[46px] flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden>
             <Skull className="size-5" />
           </span>
         )}
         <InitBox c={c} onCommit={(n) => set((x) => setInit(x, c.id, n))} />
+        {c.kind === "lair" ? (
+          <>
+            <div className="min-w-0 flex-1">
+              <input
+                className="w-full truncate rounded border border-transparent bg-transparent px-1 font-book text-[16px] leading-tight font-semibold text-plum hover:border-line focus:border-forest focus:outline-none"
+                aria-label="Lair action name"
+                value={c.name}
+                onChange={(ev) => set((x) => rename(x, c.id, ev.target.value))}
+              />
+              <p className="px-1 text-[12px] text-ink-soft">{active ? "▸ Lair action now" : "Lair action · loses ties"}</p>
+            </div>
+            <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
+              <Trash2 className="size-4" />
+            </button>
+          </>
+        ) : (
+        <>
         <div className="min-w-0 flex-1">
           <p className={cn("truncate font-book text-[16px] leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
             {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
@@ -528,7 +552,10 @@ function Row({
         <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
           <Trash2 className="size-4" />
         </button>
+        </>
+        )}
       </div>
+      {c.kind !== "lair" && (
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[96px]">
         {c.conditions.map((k) => (
           <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
@@ -546,11 +573,12 @@ function Row({
           )}
         </form>
       </div>
+      )}
     </li>
   );
 }
 
-function AddMonster({ onAdd }: { onAdd: (m: { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null }) => void }) {
+function AddMonster({ onAdd, onLair }: { onAdd: (m: { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null }) => void; onLair: () => void }) {
   const [m, setM] = useState({ name: "", count: "1", init: "", hp: "", ac: "" });
   const int = (v: string) => (v.trim() === "" || !Number.isFinite(Number.parseInt(v, 10)) ? null : Number.parseInt(v, 10));
   const submit = (ev: FormEvent) => {
@@ -574,6 +602,10 @@ function AddMonster({ onAdd }: { onAdd: (m: { name: string; count: number; initB
       {input("ac", "AC", "w-16 text-center")}
       <button type="submit" className={btn} disabled={!m.name.trim()}>
         <Plus className="size-3.5" aria-hidden /> Add
+      </button>
+      <span className="flex-1" />
+      <button type="button" className={cn(btn, "text-plum")} onClick={onLair} title="A lair action on initiative count 20, losing ties. Rename it in its row.">
+        <Castle className="size-3.5" aria-hidden /> Lair action
       </button>
     </form>
   );
@@ -769,7 +801,6 @@ function RollPanel({
       for (const c of targets) {
         if (next[c.id]) continue;
         if (c.init !== null) next[c.id] = { value: String(c.init), auto: false };
-        else if (c.kind === "monster") next[c.id] = { value: String(rollD20(c.initBonus)), auto: true };
         else next[c.id] = { value: "", auto: false };
       }
       return next;
@@ -800,10 +831,29 @@ function RollPanel({
     else startRef.current?.focus();
   };
 
+  /** One roll per group (Goblin ×3 share it), for every box still empty. */
   const rollEveryone = () =>
     setDrafts((d) => {
       const next = { ...d };
-      for (const c of targets) if (!filled(c.id)) next[c.id] = { value: String(rollD20(c.initBonus)), auto: true };
+      const rolled = new Map<string, string>();
+      for (const c of targets) {
+        if (filled(c.id)) continue;
+        const key = c.groupId ?? c.id;
+        if (!rolled.has(key)) rolled.set(key, String(rollD20(c.initBonus)));
+        next[c.id] = { value: rolled.get(key)!, auto: true };
+      }
+      return next;
+    });
+
+  /** Typing one enemy's roll fills the rest of its group, except boxes typed by hand. */
+  const type = (c: Combatant, value: string) =>
+    setDrafts((x) => {
+      const next = { ...x, [c.id]: { value, auto: false } };
+      for (const mate of groupOf({ combatants: targets }, c)) {
+        if (mate.id === c.id) continue;
+        const d = x[mate.id];
+        if (!d || d.auto || d.value === "") next[mate.id] = { value, auto: true };
+      }
       return next;
     });
 
@@ -822,7 +872,7 @@ function RollPanel({
           <button type="button" className="rounded p-1 text-ink-faint hover:text-ink" aria-label="Close" onClick={onClose}><X className="size-4" /></button>
         </header>
         <p className="px-5 pt-3 text-[13px] text-ink-soft">
-          Type each number as it's shouted; Enter jumps to the next empty box. Monsters are pre-rolled; type over them if you like.
+          Type each number as it's shouted; Enter jumps to the next empty box. One roll fills a whole group of enemies; type over any of them to split it off.
         </p>
         <ul className="flex-1 space-y-1.5 overflow-y-auto px-5 py-3">
           {targets.map((c) => {
@@ -832,12 +882,14 @@ function RollPanel({
               <li key={c.id} className="flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2">
                 {character ? (
                   <CharacterAvatar character={character} size={48} />
+                ) : c.kind === "lair" ? (
+                  <span className="grid size-12 flex-none place-items-center rounded-full bg-plum-wash text-plum" aria-hidden><Castle className="size-5" /></span>
                 ) : (
                   <span className="grid size-12 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-5" /></span>
                 )}
                 <label htmlFor={`roll-${c.id}`} className="min-w-0 flex-1">
                   <span className={cn("block truncate font-book text-[17px] font-semibold", c.kind === "monster" && "text-rust")}>{c.name}</span>
-                  <span className="text-[12px] text-ink-soft">Init {signed(c.initBonus)}</span>
+                  <span className="text-[12px] text-ink-soft">{c.kind === "lair" ? "Lair action · loses ties" : `Init ${signed(c.initBonus)}`}</span>
                 </label>
                 {filled(c.id) && <Check className="size-4 text-forest" aria-hidden />}
                 <input
@@ -852,10 +904,7 @@ function RollPanel({
                   aria-label={`${c.name}'s initiative`}
                   value={d?.value ?? ""}
                   onFocus={(ev) => ev.currentTarget.select()}
-                  onChange={(ev) => {
-                    const value = ev.target.value.replace(/[^\d-]/g, "").slice(0, 3);
-                    setDrafts((x) => ({ ...x, [c.id]: { value, auto: false } }));
-                  }}
+                  onChange={(ev) => type(c, ev.target.value.replace(/[^\d-]/g, "").slice(0, 3))}
                   onKeyDown={(ev) => {
                     if (ev.key === "Enter") {
                       ev.preventDefault();

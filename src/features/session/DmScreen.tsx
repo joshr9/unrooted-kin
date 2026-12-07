@@ -1,10 +1,10 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device.
 import { useQueries } from "@tanstack/react-query";
-import { ArrowDownWideNarrow, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownWideNarrow, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { useCampaign } from "@/app/data";
+import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
 import { CONDITIONS, RULES_SOURCE, searchRules, type RuleEntry } from "@/domain/conditions";
@@ -31,7 +31,11 @@ import {
   type Encounter,
   type PartyMember,
 } from "@/domain/initiative";
-import { SheetStats, type Character } from "@/domain/schema";
+import { isMemory } from "@/domain/sessionNotes";
+import { isOwnNote } from "@/domain/access";
+import { SheetStats, type Character, type Note } from "@/domain/schema";
+import { Textarea } from "@/components/ui/input";
+import { MemoryCard, newMemory } from "../memories/memories";
 import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
 import { TableHeader } from "./table";
@@ -100,7 +104,13 @@ export function DmScreen() {
   const party = useMemo(() => data.characters.filter((c) => c.kind === "party").sort((a, b) => a.name.localeCompare(b.name)), [data.characters]);
   const live = useLiveParty(party);
   const [encounter, setEncounter] = useEncounter(campaignId);
-  const [rule, setRule] = useState<string | null>(null);
+  const [rule, setRuleOnly] = useState<string | null>(null);
+  const [side, setSide] = useState<"notes" | "rules">("notes");
+  /** Opening a rule from a chip shows the Rules tab. */
+  const setRule = (id: string | null) => {
+    setRuleOnly(id);
+    if (id) setSide("rules");
+  };
   const byCharacter = useMemo(() => new Map(party.map((c) => [c.id, c])), [party]);
 
   const sheetOf = (c: Character) => live.byId.get(c.id)?.data?.stats ?? c.sheet?.stats ?? null;
@@ -130,7 +140,28 @@ export function DmScreen() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-start">
         <Tracker e={encounter} set={setEncounter} members={members} characters={byCharacter} liveHp={liveHp} onRule={setRule} />
-        <RulesPanel open={rule} onOpen={setRule} />
+        <aside className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
+          <div role="tablist" aria-label="DM panel" className="mb-3 flex gap-1 rounded-lg bg-parchment/70 p-0.5">
+            {(
+              [
+                ["notes", "My notes", NotebookPen],
+                ["rules", "Conditions & rules", BookOpenText],
+              ] as const
+            ).map(([v, label, Icon]) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={side === v}
+                onClick={() => setSide(v)}
+                className={cn("flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.03em]", side === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+              >
+                <Icon className="size-3.5" aria-hidden /> {label}
+              </button>
+            ))}
+          </div>
+          {side === "notes" ? <DmNotes /> : <RulesPanel open={rule} onOpen={setRuleOnly} />}
+        </aside>
       </div>
     </PageFrame>
   );
@@ -549,8 +580,7 @@ function RulesPanel({ open, onOpen }: { open: string | null; onOpen: (id: string
   const [q, setQ] = useState("");
   const results = searchRules(q);
   return (
-    <aside className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
-      <h2 className="eyebrow mb-2 flex items-center gap-1.5"><BookOpenText className="size-3.5" aria-hidden /> Conditions & rules</h2>
+    <div className="min-w-0">
       <label className="relative block">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint" aria-hidden />
         <input className={cn(field, "w-full py-1.5 pl-8")} placeholder="Search: prone, cover, crit…" value={q} onChange={(ev) => setQ(ev.target.value)} aria-label="Search conditions and rules" />
@@ -561,7 +591,7 @@ function RulesPanel({ open, onOpen }: { open: string | null; onOpen: (id: string
         ))}
       </ul>
       <p className="mt-3 text-[11px] text-ink-faint">{RULES_SOURCE}</p>
-    </aside>
+    </div>
   );
 }
 
@@ -587,5 +617,92 @@ function RuleItem({ r, open, onToggle }: { r: RuleEntry; open: boolean; onToggle
         </ul>
       )}
     </li>
+  );
+}
+
+const dayLabel = (iso: string) => {
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(today.getTime() - 86_400_000);
+  if (d.toDateString() === today.toDateString()) return "Tonight";
+  if (d.toDateString() === yesterday.toDateString()) return "Last night";
+  return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() !== today.getFullYear() ? { year: "numeric" } : {}) });
+};
+
+/** The DM's own quick notes: always private (the database lets only him read them), newest first. */
+function DmNotes() {
+  const data = useCampaign();
+  const { viewer, user } = useSession();
+  const m = useCampaignMutations();
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const mine = data.notes
+    .filter((n): n is Note => isMemory(n) && n.origin === "user" && n.private && isOwnNote(viewer, n))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const days = mine.reduce<[string, Note[]][]>((out, n) => {
+    const label = dayLabel(n.createdAt);
+    const last = out[out.length - 1];
+    if (last && last[0] === label) last[1].push(n);
+    else out.push([label, [n]]);
+    return out;
+  }, []);
+
+  const save = async (ev?: FormEvent) => {
+    ev?.preventDefault();
+    if (!body.trim() || busy) return;
+    setBusy(true);
+    try {
+      await m.upsert(
+        "notes",
+        [newMemory({ body, private: true }, { takenIds: data.notes.map((n) => n.id), userId: user?.id ?? null, userEmail: user?.email ?? null, characterId: null })],
+        "Saving private note…",
+      );
+      setBody("");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-w-0">
+      <form onSubmit={save} className="space-y-2">
+        <Textarea
+          value={body}
+          onChange={(ev) => setBody(ev.target.value)}
+          onKeyDown={(ev) => {
+            if (ev.key === "Enter" && !ev.shiftKey) {
+              ev.preventDefault();
+              void save();
+            }
+          }}
+          placeholder="An improvised name, loot handed out, a reminder…"
+          rows={2}
+          aria-label="Private note"
+          className="font-hand text-[20px] leading-snug"
+        />
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[12.5px] text-ink-soft">
+            <Lock className="size-3.5" aria-hidden /> Only you can read these. Enter saves; Shift+Enter for a new line.
+          </p>
+          <button type="submit" className={btn} disabled={!body.trim() || busy}>
+            Save
+          </button>
+        </div>
+      </form>
+      {days.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-5 text-center text-[13.5px] text-ink-soft">
+          Nothing yet. Jot down what you make up at the table so it's here next session.
+        </p>
+      ) : (
+        days.map(([label, notes]) => (
+          <section key={label} className="mt-5">
+            <h3 className="eyebrow mb-2">{label}</h3>
+            <ul className="space-y-2">
+              {notes.map((n) => <MemoryCard key={n.id} note={n} when="time" size="sm" showAuthor={false} />)}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
   );
 }

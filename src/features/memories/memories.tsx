@@ -183,8 +183,11 @@ export function MemoryCard({
   hide = [],
   size = "md",
   when = "episode",
+  showAuthor = true,
 }: {
   note: Note;
+  /** Off where every card is the viewer's own (the DM's notes). */
+  showAuthor?: boolean;
   /** Tags not worth repeating on this page (e.g. the place on that place's panel). */
   hide?: ("place" | "character")[];
   size?: "sm" | "md";
@@ -217,10 +220,10 @@ export function MemoryCard({
             <CharacterAvatar character={author} size={size === "sm" ? 22 : 26} />
             <span className="truncate text-[13px] font-semibold">{author.name}</span>
           </Link>
-        ) : (
+        ) : showAuthor ? (
           <span className="truncate text-[12.5px] text-ink-soft">{note.authorName || "A player"}</span>
-        )}
-        <span className="shrink-0 text-[11.5px] text-ink-faint">· {whenText}</span>
+        ) : null}
+        <span className="shrink-0 text-[11.5px] text-ink-faint">{showAuthor || author ? "· " : ""}{whenText}</span>
         <span className="ml-auto shrink-0"><UserNoteMark private={note.private} /></span>
       </div>
       <p className={cn("mt-1 font-hand leading-snug whitespace-pre-wrap text-ink", size === "sm" ? "text-[19px]" : "text-[20px]")}>{note.body}</p>

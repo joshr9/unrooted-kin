@@ -1,9 +1,19 @@
 // The note taker's running notes for a play session: one record per night, written by one
 // person, turned into an episode afterwards ("Sort tonight's notes"). Pure: no React, no Supabase.
 import type { Episode, Note } from "./schema";
+import { isTonight } from "./access";
 
 export const isMemory = (n: Pick<Note, "kind">) => (n.kind ?? "memory") === "memory";
 export const isFight = (n: Pick<Note, "kind">) => n.kind === "fight";
+export const isGoal = (n: Pick<Note, "kind">) => n.kind === "goal";
+
+/**
+ * The goal the DM pinned for tonight: the newest goal note written within the last
+ * TONIGHT_HOURS, so last week's goal doesn't linger into the next session.
+ */
+export function tonightsGoal<N extends Pick<Note, "kind" | "createdAt" | "private">>(notes: N[], now = new Date()): N | null {
+  return notes.filter((n) => isGoal(n) && !n.private && isTonight(n.createdAt, now)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+}
 export const isSessionNotes = (n: Pick<Note, "kind">) => n.kind === "session";
 
 /** Untouched this long while still "writing" counts as finished: the note taker forgot to press Done. */

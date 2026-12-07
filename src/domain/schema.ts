@@ -338,8 +338,8 @@ export type FightSummary = z.infer<typeof FightSummary>;
 /** Player-added memory. episodeId null = no historical episode (shown as "undated"). */
 export const Note = z.object({
   ...base,
-  /** A memory (a quick jot), the note taker's running notes for a whole session, or a saved fight. */
-  kind: z.enum(["memory", "session", "fight"]).default("memory"),
+  /** A memory (a quick jot), the note taker's running notes for a whole session, a saved fight, or the DM's goal for tonight. */
+  kind: z.enum(["memory", "session", "fight", "goal"]).default("memory"),
   /** Fights only. The body holds the same fight as one readable line. */
   fight: FightSummary.optional(),
   /** Session notes only: still being written, or the note taker pressed "Done for tonight". */

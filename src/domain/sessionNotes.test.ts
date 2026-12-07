@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "@/data/seed";
 import { parseNotes } from "./parseNotes";
-import { notesToSort, openNotes, stripTags, tableStage, tagAtCaret, unfinishedParagraphs, wordCount } from "./sessionNotes";
+import { notesToSort, openNotes, stripTags, tableStage, tagAtCaret, tonightsGoal, unfinishedParagraphs, wordCount } from "./sessionNotes";
 
 const now = new Date("2026-12-05T03:00:00Z");
 const notes = (id: string, over: Partial<{ status: "writing" | "done"; updatedAt: string; createdAt: string; body: string; kind: "memory" | "session" }> = {}) => ({
@@ -74,5 +74,19 @@ describe("@ in the notes", () => {
     const p = parseNotes("We meet @Grace in the hall. @Zorbin pours wine. Zorbin smiles.", seed);
     expect(p.mentions.find((m) => m.id === "grace")?.ambiguous).toBe(false);
     expect(p.newNames[0]).toMatchObject({ text: "Zorbin", tagged: true, count: 2 });
+  });
+});
+
+describe("tonightsGoal", () => {
+  const goal = (id: string, createdAt: string, over: { private?: boolean; kind?: "goal" | "memory" } = {}) => ({ id, kind: over.kind ?? ("goal" as const), createdAt, private: over.private ?? false });
+
+  it("picks the newest goal set tonight", () => {
+    expect(tonightsGoal([goal("a", "2026-12-04T22:00:00Z"), goal("b", "2026-12-05T01:00:00Z")], now)?.id).toBe("b");
+  });
+
+  it("ignores last week's goal, private notes and memories", () => {
+    expect(tonightsGoal([goal("old", "2026-11-28T01:00:00Z")], now)).toBeNull();
+    expect(tonightsGoal([goal("p", "2026-12-05T01:00:00Z", { private: true })], now)).toBeNull();
+    expect(tonightsGoal([goal("m", "2026-12-05T01:00:00Z", { kind: "memory" })], now)).toBeNull();
   });
 });

@@ -315,6 +315,21 @@ export class SupabaseRepository implements CampaignRepository {
     return data as string;
   }
 
+  /** The turn order the DM screen last published (players' view of a fight), or null if none. */
+  async tableTurns(campaignId: string): Promise<{ state: unknown; updatedAt: string } | null> {
+    const { data, error } = await this.db.from("table_turns").select("state, updated_at").eq("campaign_id", campaignId).maybeSingle();
+    this.fail("Reading the turn order", error);
+    return data ? { state: data.state, updatedAt: data.updated_at as string } : null;
+  }
+
+  /** DM only: publish the turn order players see (null: no fight). */
+  async publishTableTurns(campaignId: string, state: unknown): Promise<void> {
+    const { error } = await this.db
+      .from("table_turns")
+      .upsert({ campaign_id: campaignId, state, updated_at: new Date().toISOString() }, { onConflict: "campaign_id" });
+    this.fail("Sharing the turn order", error);
+  }
+
   /** On the app admin allowlist: may change roles in any campaign they belong to. False if the check fails. */
   async isAppAdmin(): Promise<boolean> {
     const { data, error } = await this.db.rpc("is_app_admin");

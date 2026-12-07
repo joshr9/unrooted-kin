@@ -1,7 +1,7 @@
 // Player memories: the dialog to add or edit one, and the card that shows one everywhere
 // (places, characters, lore, journal, session, My character).
 import { MapPin, Pencil, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -11,6 +11,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { canDeleteNote, canEditNote } from "@/domain/access";
 import { epName } from "@/domain/labels";
+import { parseNotes, type EntityKind } from "@/domain/parseNotes";
 import { Note as NoteSchema, type Character, type Note } from "@/domain/schema";
 import { cn, uniqueId } from "@/lib/utils";
 import { EpisodeSelect } from "../location/editors";
@@ -173,6 +174,32 @@ export function MemoryDialog({
   );
 }
 
+const hrefFor = (kind: EntityKind, id: string) => (kind === "character" ? `/characters/${id}` : kind === "lore" ? `/lore/${id}` : `/?loc=${id}`);
+
+/**
+ * A memory's text with the names the atlas knows (people, places, lore) linked, found the same
+ * way the note taker's editor finds them. Names that are also ordinary words stay plain.
+ */
+function LinkedNames({ text }: { text: string }) {
+  const data = useCampaign();
+  const spans = useMemo(() => parseNotes(text, data).spans.filter((x) => !x.ambiguous), [text, data]);
+  if (!spans.length) return text;
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const x of spans) {
+    if (x.start < at) continue;
+    out.push(text.slice(at, x.start));
+    out.push(
+      <Link key={x.start} to={hrefFor(x.kind, x.id)} className="underline decoration-ink-faint/50 decoration-1 underline-offset-[3px] hover:text-forest hover:decoration-forest">
+        {text.slice(x.start, x.end)}
+      </Link>,
+    );
+    at = x.end;
+  }
+  out.push(text.slice(at));
+  return out;
+}
+
 // ── Card ──────────────────────────────────────────────────────────────────
 /**
  * One memory: who wrote it (their character's portrait and name), when, what it's about, and
@@ -226,7 +253,7 @@ export function MemoryCard({
         <span className="shrink-0 text-[11.5px] text-ink-faint">{showAuthor || author ? "· " : ""}{whenText}</span>
         <span className="ml-auto shrink-0"><UserNoteMark private={note.private} /></span>
       </div>
-      <p className={cn("mt-1 font-hand leading-snug whitespace-pre-wrap text-ink", size === "sm" ? "text-[19px]" : "text-[20px]")}>{note.body}</p>
+      <p className={cn("mt-1 font-hand leading-snug whitespace-pre-wrap text-ink", size === "sm" ? "text-[19px]" : "text-[20px]")}><LinkedNames text={note.body} /></p>
       {(place || about || canEdit || canDelete) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
           {place && (

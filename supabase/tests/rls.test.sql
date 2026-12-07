@@ -223,6 +223,37 @@ do $$ begin
   end if;
 end $$;
 
+-- Shared turn order: the DM publishes it, every member reads it, nobody else writes it.
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.table_turns (campaign_id, state)
+  select campaign, '{"round":1,"turnId":"pc-x","order":[]}' from ctx;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  if (select count(*) from public.table_turns) <> 1 then raise exception 'player cannot read the turn order'; end if;
+  update public.table_turns set state = null;
+  if (select state from public.table_turns) is null then raise exception 'player changed the turn order'; end if;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  update public.table_turns set state = null;
+  if (select state from public.table_turns) is null then raise exception 'note taker changed the turn order'; end if;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+  if (select count(*) from public.table_turns) <> 0 then raise exception 'outsider sees the turn order'; end if;
+  begin
+    insert into public.table_turns (campaign_id, state) select campaign, '{}' from ctx on conflict (campaign_id) do update set state = '{}';
+    raise exception 'outsider wrote the turn order';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+update public.table_turns set state = null;
+do $$ begin
+  if (select state from public.table_turns) is not null then raise exception 'DM could not clear the turn order'; end if;
+end $$;
+
 reset role;
 select 'RLS checks passed' as result;
 rollback;

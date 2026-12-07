@@ -1,6 +1,6 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
-// tracker, and the 2024 conditions. Everything here stays on the DM's device.
-import { useQueries } from "@tanstack/react-query";
+// tracker, and the 2024 conditions. Everything here stays on the DM's device except the turn
+// order players see during a fight (names, round, conditions: see domain/tableTurns).
 import { ArrowDownWideNarrow, Castle, Check, ChevronsDownUp, ChevronsUpDown, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Sparkles, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
@@ -8,7 +8,6 @@ import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
 import { CONDITIONS, RULES_SOURCE, searchRules, type RuleEntry } from "@/domain/conditions";
-import type { LiveSheet } from "@/domain/ddbLive";
 import {
   addCondition,
   addLair,
@@ -38,46 +37,18 @@ import {
 import { isMemory } from "@/domain/sessionNotes";
 import { fightLine, summarizeFight } from "@/domain/fights";
 import { isOwnNote } from "@/domain/access";
-import { SheetStats, type Character, type FightSummary, type Note } from "@/domain/schema";
+import { shareTurns, turnsKey } from "@/domain/tableTurns";
+import type { Character, FightSummary, Note } from "@/domain/schema";
+import { hpPercent, hpTone, useLiveParty, type LiveQuery } from "./liveParty";
 import { Textarea } from "@/components/ui/input";
 import { MemoryCard, newMemory } from "../memories/memories";
 import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
-import { TableHeader } from "./table";
+import { TableHeader, TonightsGoal } from "./table";
 
 const POLL_MS = 15_000;
 const EXPANDED_KEY = "unrooted-kin:dm-cards-expanded";
 const signed = (n: number | null | undefined) => (n == null ? "—" : n >= 0 ? `+${n}` : `${n}`);
-
-type Live = { stats: SheetStats; live: LiveSheet; at: number };
-
-async function fetchLive(ddbId: string): Promise<Live> {
-  const res = await fetch(`/api/ddb/${encodeURIComponent(ddbId)}?live=1`, { headers: { accept: "application/json" } });
-  const body = (await res.json().catch(() => null)) as { stats?: unknown; live?: LiveSheet; error?: string } | null;
-  if (!res.ok || !body?.live) throw new Error(body?.error ?? "unreachable");
-  const stats = SheetStats.safeParse(body.stats);
-  if (!stats.success) throw new Error("unreadable");
-  return { stats: stats.data, live: body.live, at: Date.now() };
-}
-
-/** Each Kin character's sheet, re-read every 15 seconds while this page is on screen. */
-function useLiveParty(party: Character[]) {
-  const queries = useQueries({
-    queries: party.map((c) => ({
-      queryKey: ["ddb-live", c.sheet?.ddbId ?? null],
-      queryFn: () => fetchLive(c.sheet!.ddbId),
-      enabled: !!c.sheet?.ddbId,
-      refetchInterval: POLL_MS,
-      refetchIntervalInBackground: false,
-      retry: 1,
-      staleTime: 5_000,
-    })),
-  });
-  const byId = new Map(party.map((c, i) => [c.id, queries[i]!]));
-  const refreshAll = () => queries.forEach((q) => void q.refetch());
-  const refreshing = queries.some((q) => q.isFetching);
-  return { byId, refreshAll, refreshing };
-}
 
 /** Seconds since, ticking. */
 function useNow(ms = 1000) {
@@ -104,12 +75,50 @@ function useEncounter(campaignId: string | null) {
   return [e, setE] as const;
 }
 
+const HEARTBEAT_MS = 10 * 60_000;
+
+/**
+ * Publishes what players may see of the tracker (order, round, whose turn, conditions) whenever
+ * it changes, and again every few minutes mid-fight so a long turn doesn't read as stale.
+ * Ending the fight clears it. Opening the screen with no fight clears nothing, so a second
+ * device of the DM's can't wipe a fight running on the first.
+ */
+function usePublishTurns(encounter: Encounter) {
+  const { campaignId, supabaseRepo } = useSession();
+  const shared = shareTurns(encounter);
+  const key = turnsKey(shared);
+  const last = useRef<string | null>(null);
+  const latest = useRef(shared);
+  latest.current = shared;
+  useEffect(() => {
+    if (!supabaseRepo || !campaignId) return;
+    if (last.current === null && !key) {
+      last.current = key;
+      return;
+    }
+    if (last.current === key) return;
+    last.current = key;
+    const t = setTimeout(() => {
+      supabaseRepo.publishTableTurns(campaignId, latest.current).catch((err) => console.warn(err));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [key, campaignId, supabaseRepo]);
+  useEffect(() => {
+    if (!supabaseRepo || !campaignId || !key) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") supabaseRepo.publishTableTurns(campaignId, latest.current).catch((err) => console.warn(err));
+    }, HEARTBEAT_MS);
+    return () => clearInterval(t);
+  }, [key, campaignId, supabaseRepo]);
+}
+
 export function DmScreen() {
   const data = useCampaign();
   const { campaignId } = useSession();
   const party = useMemo(() => data.characters.filter((c) => c.kind === "party").sort((a, b) => a.name.localeCompare(b.name)), [data.characters]);
-  const live = useLiveParty(party);
+  const live = useLiveParty(party, POLL_MS);
   const [encounter, setEncounter] = useEncounter(campaignId);
+  usePublishTurns(encounter);
   const [rule, setRuleOnly] = useState<string | null>(null);
   const [side, setSide] = useState<"notes" | "rules">("notes");
   /** Opening a rule from a chip shows the Rules tab. */
@@ -142,6 +151,7 @@ export function DmScreen() {
   return (
     <PageFrame wide>
       {!fighting && <TableHeader />}
+      {!fighting && <TonightsGoal className="mt-3" />}
       <section className={fighting ? undefined : "mt-5"}>
         <div className="mb-2 flex items-center gap-3">
           <h2 className="eyebrow">The party</h2>
@@ -196,7 +206,6 @@ export function DmScreen() {
   );
 }
 
-type LiveQuery = ReturnType<typeof useLiveParty>["byId"] extends Map<string, infer Q> ? Q : never;
 
 function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; onRule: (id: string) => void }) {
   const now = useNow();
@@ -207,7 +216,7 @@ function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; o
   const dc = s?.spellcasting[0]?.dc;
   const hp = live?.hp ?? null;
   const max = live?.maxHp ?? s?.maxHp ?? null;
-  const pct = hp != null && max ? Math.round((hp / max) * 100) : null;
+  const pct = hpPercent(hp, max);
   const down = hp === 0;
 
   return (
@@ -231,7 +240,7 @@ function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; o
               {live && live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1.5 text-[12px] font-semibold text-sky tabular-nums">+{live.temp} temp</span>}
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-parchment" aria-hidden>
-              <div className={cn("h-full rounded-full", pct == null ? "" : pct > 50 ? "bg-forest" : pct > 25 ? "bg-gold" : "bg-rust")} style={{ width: `${pct ?? 0}%` }} />
+              <div className={cn("h-full rounded-full", hpTone(pct))} style={{ width: `${pct ?? 0}%` }} />
             </div>
             {down && live && (
               <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-rust">
@@ -1048,7 +1057,7 @@ function PartyStrip({
         const tracked = encounter.combatants.find((x) => x.characterId === c.id);
         const hp = tracked ? pcHp(tracked, sheet?.hp ?? null) : (sheet?.hp ?? null);
         const max = sheet?.maxHp ?? s?.maxHp ?? null;
-        const pct = hp != null && max ? Math.round((hp / max) * 100) : null;
+        const pct = hpPercent(hp, max);
         const conditions = [...new Map([...(sheet?.conditions ?? []), ...(tracked?.conditions ?? [])].map((k) => [k.name, k])).values()];
         const now = tracked && tracked.id === encounter.turnId;
         const next = tracked && tracked.id === nextId;
@@ -1073,7 +1082,7 @@ function PartyStrip({
                 </span>
               </div>
               <div className="mt-1 h-1 overflow-hidden rounded-full bg-parchment" aria-hidden>
-                <div className={cn("h-full rounded-full", pct == null ? "" : pct > 50 ? "bg-forest" : pct > 25 ? "bg-gold" : "bg-rust")} style={{ width: `${pct ?? 0}%` }} />
+                <div className={cn("h-full rounded-full", hpTone(pct))} style={{ width: `${pct ?? 0}%` }} />
               </div>
               {conditions.length > 0 && (
                 <div className="mt-1 flex flex-wrap gap-1">

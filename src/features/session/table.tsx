@@ -1,24 +1,26 @@
 // Pieces shared by both views of the table: the players' capture view and the note taker's
 // notes workspace. The top of the page follows the night: the recap leads before anything is
 // written, then folds away to one line so capture takes over.
-import { Check, ChevronRight, ExternalLink, MapPin, Plus, ScrollText } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronRight, ExternalLink, Flag, MapPin, Plus, ScrollText, Skull } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { useCampaign, useCampaignQuery } from "@/app/data";
+import { useCampaign, useCampaignMutations, useCampaignQuery } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
 import { EditorialHeader } from "@/components/editorial";
 import { ThreadStrip } from "@/components/ThreadStrip";
 import { canSeeNote, isTonight, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
-import type { CampaignData, Note } from "@/domain/schema";
-import { isMemory, type TableStage } from "@/domain/sessionNotes";
+import type { CampaignData, Character, Note } from "@/domain/schema";
+import { isMemory, tonightsGoal, type TableStage } from "@/domain/sessionNotes";
 import { signed } from "@/domain/ddbSheet";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
 import { SheetTabs, type SheetTab } from "../characters/SheetSection";
 import { PreviouslyOn } from "../journal/JournalPage";
-import { useMyCharacter } from "../memories/memories";
+import { newMemory, useMyCharacter } from "../memories/memories";
 import { SortNotesBanner } from "./SessionNotesCards";
+import { hpPercent, hpTone, useLiveParty, type LiveQuery } from "./liveParty";
+import { ConditionChips } from "./ConditionChips";
 
 const REFRESH_MS = 30_000;
 
@@ -92,6 +94,88 @@ export function TableHeader({ className }: { className?: string }) {
   );
 }
 
+/**
+ * The DM's goal for tonight, one line under the title. Players and the note taker read it; the
+ * DM sets, edits or clears it. It's a shared note of kind "goal" and lapses after TONIGHT_HOURS.
+ */
+export function TonightsGoal({ className }: { className?: string }) {
+  const data = useCampaign();
+  const { role, user } = useSession();
+  const m = useCampaignMutations();
+  const goal = tonightsGoal(data.notes);
+  const dm = role === "owner";
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!goal && !dm) return null;
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    const body = draft?.trim();
+    if (!body) return;
+    setBusy(true);
+    try {
+      const note: Note = goal
+        ? { ...goal, body }
+        : { ...newMemory({ body }, { takenIds: data.notes.map((n) => n.id), userId: user?.id ?? null, userEmail: user?.email ?? null, characterId: null }), kind: "goal" };
+      await m.upsert("notes", [note], "Saving tonight's goal…");
+      setDraft(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const clear = async () => {
+    if (!goal) return;
+    setBusy(true);
+    try {
+      await m.remove("notes", [goal.id], "Clearing tonight's goal…");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (draft !== null)
+    return (
+      <form onSubmit={save} className={cn("flex items-center gap-2", className)}>
+        <Flag className="size-4 shrink-0 text-forest" aria-hidden />
+        <input
+          autoFocus
+          aria-label="Tonight's goal"
+          value={draft}
+          maxLength={200}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => e.key === "Escape" && setDraft(null)}
+          placeholder="What the party is after tonight"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-1.5 text-[14px] focus:border-forest focus:outline-none"
+        />
+        <button type="submit" disabled={busy || !draft.trim()} className="text-[13px] font-medium text-forest hover:underline disabled:opacity-50">Save</button>
+        <button type="button" onClick={() => setDraft(null)} className="text-[13px] text-ink-soft hover:text-ink">Cancel</button>
+      </form>
+    );
+
+  if (!goal)
+    return (
+      <button type="button" onClick={() => setDraft("")} className={cn("inline-flex items-center gap-1.5 text-[13px] text-ink-soft hover:text-forest", className)}>
+        <Flag className="size-3.5" aria-hidden /> Set tonight's goal
+      </button>
+    );
+
+  return (
+    <div className={cn("flex items-center gap-2 rounded-xl border border-forest/30 bg-forest-wash/40 px-4 py-2", className)}>
+      <Flag className="size-4 shrink-0 text-forest" aria-hidden />
+      <p className="min-w-0 flex-1 text-[14px]">
+        <span className="font-ledger text-[12.5px] tracking-[0.04em] text-forest-deep">Tonight · </span>
+        <span className="font-book font-semibold">{goal.body}</span>
+      </p>
+      {dm && (
+        <>
+          <button type="button" onClick={() => setDraft(goal.body)} className="shrink-0 text-[12.5px] text-ink-soft hover:text-forest">Edit</button>
+          <button type="button" onClick={clear} disabled={busy} className="shrink-0 text-[12.5px] text-ink-soft hover:text-rust">Clear</button>
+        </>
+      )}
+    </div>
+  );
+}
+
 const isWide = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
 /**
@@ -105,6 +189,7 @@ export function TableRecap({ stage, className }: { stage: TableStage; className?
   const [open, setOpen] = useState(() => stage === "before" && isWide());
   return (
     <div className={className}>
+      <TonightsGoal className="mt-3" />
       <SortNotesBanner className="mt-3" />
       {last && (
         <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group mt-3 rounded-xl border border-gold/40 bg-gold-wash/40">
@@ -202,7 +287,8 @@ export function MySheet({
 export function Reference({ className }: { className?: string }) {
   const data = useCampaign();
   const index = useMemo(() => indexEpisodes(data.episodes), [data.episodes]);
-  const party = data.characters.filter((c) => c.kind === "party");
+  const party = useMemo(() => data.characters.filter((c) => c.kind === "party"), [data.characters]);
+  const live = useLiveParty(party, PARTY_POLL_MS);
   const threads = data.lore
     .filter((l) => l.kind === "thread" && l.facts.length)
     .map((l) => ({ l, latest: Math.max(...l.facts.map((f) => index.get(f.episodeId ?? "") ?? 0)) }))
@@ -212,19 +298,9 @@ export function Reference({ className }: { className?: string }) {
     <div className={cn("space-y-5", className)}>
       <section>
         <h2 className="eyebrow mb-2">The party</h2>
-        <div className="flex flex-wrap gap-2">
-          {party.map((c) => (
-            <Link key={c.id} to={`/characters/${c.id}`} className="flex items-center gap-2 rounded-full border border-line bg-card py-1 pr-3 pl-1 hover:border-forest">
-              <CharacterAvatar character={c} size={26} />
-              <span className="font-book text-[15px] font-medium">{c.name.split(" ")[0]}</span>
-              {c.sheet?.stats && (
-                <span className="font-sans text-[12px] text-ink-soft" title="Armor class · passive Perception">
-                  AC {c.sheet.stats.ac ?? "—"} · PP {c.sheet.stats.passivePerception ?? "—"}
-                </span>
-              )}
-            </Link>
-          ))}
-        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {party.map((c) => <PartyMemberCard key={c.id} c={c} q={live.byId.get(c.id)} />)}
+        </ul>
       </section>
       {threads.length > 0 && (
         <section>
@@ -243,6 +319,57 @@ export function Reference({ className }: { className?: string }) {
         </section>
       )}
     </div>
+  );
+}
+
+const PARTY_POLL_MS = 30_000;
+
+/**
+ * One of the Kin as the table sees them: HP from their D&D Beyond sheet, live, with temp HP,
+ * death saves when they're down, and any conditions (tap one for its rule). Without a reachable sheet, AC and passive
+ * Perception as before.
+ */
+function PartyMemberCard({ c, q }: { c: Character; q: LiveQuery | undefined }) {
+  const s = q?.data?.stats ?? c.sheet?.stats ?? null;
+  const live = q?.data?.live ?? null;
+  const hp = live?.hp ?? null;
+  const max = live?.maxHp ?? s?.maxHp ?? null;
+  const pct = hpPercent(hp, max);
+  const down = hp === 0;
+  return (
+    <li className={cn("rounded-xl border bg-card px-2.5 py-2", down ? "border-rust" : "border-line")}>
+      <div className="flex items-center gap-2">
+        <Link to={`/characters/${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-forest">
+          <CharacterAvatar character={c} size={26} />
+          <span className="truncate font-book text-[15px] font-medium">{c.name.split(" ")[0]}</span>
+        </Link>
+        {live ? (
+          <span className="shrink-0 font-sans text-[13px] tabular-nums" aria-label={`${hp ?? "unknown"} of ${max ?? "unknown"} hit points${live.temp ? `, ${live.temp} temporary` : ""}`}>
+            <b className={cn("text-[15px]", down && "text-rust")}>{hp ?? "—"}</b>
+            <span className="text-ink-soft">/{max ?? "—"}</span>
+            {live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1 text-[11.5px] font-semibold text-sky">+{live.temp}</span>}
+          </span>
+        ) : (
+          s && (
+            <span className="shrink-0 font-sans text-[12px] text-ink-soft" title="Armor class · passive Perception">
+              AC {s.ac ?? "—"} · PP {s.passivePerception ?? "—"}
+            </span>
+          )
+        )}
+      </div>
+      {live && (
+        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-parchment" aria-hidden>
+          <div className={cn("h-full rounded-full", hpTone(pct))} style={{ width: `${pct ?? 0}%` }} />
+        </div>
+      )}
+      {down && live && (
+        <p className="mt-1 flex items-center gap-1 text-[12.5px] text-rust">
+          <Skull className="size-3.5" aria-hidden />
+          {live.deathSaves.stable ? "Stable" : `Down · saves ${live.deathSaves.successes} ✓ ${live.deathSaves.failures} ✗`}
+        </p>
+      )}
+      {live && <ConditionChips conditions={live.conditions} className="mt-1.5" />}
+    </li>
   );
 }
 

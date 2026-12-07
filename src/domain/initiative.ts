@@ -1,6 +1,7 @@
-// The DM's initiative tracker: pure state and moves. Kept on the DM's device (see the DM screen),
-// never shared, so monster HP and AC stay his. Party HP comes live from D&D Beyond; the DM can
-// set it by hand, and that holds until the sheet changes again.
+// The DM's initiative tracker: pure state and moves. Kept on the DM's device (see the DM screen);
+// players get only names, the order and conditions (domain/tableTurns), so monster HP and AC stay
+// his. Party HP comes live from D&D Beyond; the DM can set it by hand, and that holds until the
+// sheet changes again.
 
 export type TrackedCondition = {
   name: string;

@@ -6,6 +6,8 @@ import {
   addParty,
   changeHp,
   EMPTY_ENCOUNTER,
+  moveTo,
+  sortByInitiative,
   endCombat,
   nextTurn,
   parseEncounter,
@@ -49,6 +51,29 @@ describe("initiative tracker", () => {
   it("orders by roll, then bonus; unrolled last", () => {
     const e = addMonsters(fight(), { name: "Wolf", count: 1, initBonus: 2, hp: 11, ac: 13 });
     expect(names(e)).toEqual(["Luna", "Goblin 1", "Ash", "Goblin 2", "Wolf"]);
+  });
+
+  it("takes the DM's dragged order, keeps it through new rolls, and can go back to sorting", () => {
+    let e = start(fight());
+    e = moveTo(e, "pc-ash", 0);
+    expect(names(e)).toEqual(["Ash", "Luna", "Goblin 1", "Goblin 2"]);
+    e = setInit(e, "pc-luna", 1);
+    expect(names(e)).toEqual(["Ash", "Luna", "Goblin 1", "Goblin 2"]);
+    e = addMonsters(e, { name: "Wolf", count: 1, initBonus: 2, hp: 11, ac: 13 });
+    e = moveTo(e, turnOrder(e).at(-1)!.id, 2);
+    expect(names(e)).toEqual(["Ash", "Luna", "Wolf", "Goblin 1", "Goblin 2"]);
+    expect(e.turnId).toBe("pc-luna"); // dragging never changes whose turn it is
+    expect(names(sortByInitiative(e))).toEqual(["Goblin 1", "Ash", "Goblin 2", "Luna", "Wolf"]);
+  });
+
+  it("drags without any rolls at all", () => {
+    let e = addParty(EMPTY_ENCOUNTER, party);
+    e = addMonsters(e, { name: "Ogre", count: 1, initBonus: null, hp: 59, ac: 11 });
+    e = moveTo(e, turnOrder(e)[2]!.id, 1);
+    e = start(e);
+    expect(names(e)).toEqual(["Luna", "Ogre", "Ash"]);
+    expect(e.turnId).toBe("pc-luna");
+    expect(parseEncounter(JSON.stringify(e))).toEqual(e);
   });
 
   it("rolls for monsters only, d20 + bonus", () => {

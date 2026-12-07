@@ -1,7 +1,7 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device.
 import { useQueries } from "@tanstack/react-query";
-import { BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownWideNarrow, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Plus, RefreshCw, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign } from "@/app/data";
@@ -15,6 +15,7 @@ import {
   addParty,
   changeHp,
   endCombat,
+  moveTo,
   nextTurn,
   parseEncounter,
   pcHp,
@@ -23,6 +24,7 @@ import {
   removeCondition,
   rollInitiative,
   setInit,
+  sortByInitiative,
   start,
   turnOrder,
   type Combatant,
@@ -99,6 +101,7 @@ export function DmScreen() {
   const live = useLiveParty(party);
   const [encounter, setEncounter] = useEncounter(campaignId);
   const [rule, setRule] = useState<string | null>(null);
+  const byCharacter = useMemo(() => new Map(party.map((c) => [c.id, c])), [party]);
 
   const sheetOf = (c: Character) => live.byId.get(c.id)?.data?.stats ?? c.sheet?.stats ?? null;
   const liveHp = (characterId: string | undefined) => (characterId ? (live.byId.get(characterId)?.data?.live.hp ?? null) : null);
@@ -125,8 +128,8 @@ export function DmScreen() {
         </div>
       </section>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <Tracker e={encounter} set={setEncounter} members={members} liveHp={liveHp} onRule={setRule} />
+      <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-start">
+        <Tracker e={encounter} set={setEncounter} members={members} characters={byCharacter} liveHp={liveHp} onRule={setRule} />
         <RulesPanel open={rule} onOpen={setRule} />
       </div>
     </PageFrame>
@@ -244,12 +247,14 @@ function Tracker({
   e,
   set,
   members,
+  characters,
   liveHp,
   onRule,
 }: {
   e: Encounter;
   set: (f: (e: Encounter) => Encounter) => void;
   members: PartyMember[];
+  characters: Map<string, Character>;
   liveHp: (characterId: string | undefined) => number | null;
   onRule: (id: string) => void;
 }) {
@@ -257,6 +262,17 @@ function Tracker({
   const missing = members.filter((m) => !e.combatants.some((c) => c.characterId === m.characterId));
   const unrolledMonsters = e.combatants.some((c) => c.kind === "monster" && c.init === null);
   const fighting = e.round > 0;
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dropAt, setDropAt] = useState<number | null>(null);
+
+  const drop = () => {
+    if (dragId !== null && dropAt !== null) {
+      const from = order.findIndex((c) => c.id === dragId);
+      set((x) => moveTo(x, dragId, dropAt > from ? dropAt - 1 : dropAt));
+    }
+    setDragId(null);
+    setDropAt(null);
+  };
 
   return (
     <section className="min-w-0">
@@ -271,6 +287,11 @@ function Tracker({
         {unrolledMonsters && (
           <button type="button" className={btn} onClick={() => set((x) => rollInitiative(x, (c) => c.kind === "monster"))}>
             <Dices className="size-3.5" aria-hidden /> Roll for monsters
+          </button>
+        )}
+        {e.order && (
+          <button type="button" className={btn} onClick={() => set(sortByInitiative)} title="Drop the dragged order and sort by the rolls entered">
+            <ArrowDownWideNarrow className="size-3.5" aria-hidden /> Sort by roll
           </button>
         )}
         {fighting ? (
@@ -292,12 +313,42 @@ function Tracker({
 
       {order.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
-          Add the party and some monsters, enter everyone's roll, then start combat.
+          Add the party and some monsters. Drag them into turn order, or enter everyone's roll, then start combat.
         </p>
       ) : (
-        <ol className="space-y-1.5">
-          {order.map((c) => (
-            <Row key={c.id} c={c} active={c.id === e.turnId} set={set} sheetHp={c.kind === "pc" ? liveHp(c.characterId) : null} onRule={onRule} />
+        <ol
+          className="space-y-1.5"
+          onDragOver={(ev) => {
+            if (!dragId) return;
+            ev.preventDefault();
+            const rows = [...ev.currentTarget.children] as HTMLElement[];
+            const i = rows.findIndex((r) => ev.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
+            setDropAt(i < 0 ? rows.length : i);
+          }}
+          onDrop={(ev) => {
+            ev.preventDefault();
+            drop();
+          }}
+        >
+          {order.map((c, i) => (
+            <Row
+              key={c.id}
+              c={c}
+              character={c.characterId ? characters.get(c.characterId) : undefined}
+              active={c.id === e.turnId}
+              set={set}
+              sheetHp={c.kind === "pc" ? liveHp(c.characterId) : null}
+              onRule={onRule}
+              dragging={dragId === c.id}
+              dropBefore={dragId !== null && dropAt === i}
+              dropAfter={dragId !== null && dropAt === order.length && i === order.length - 1}
+              onDragStart={() => setDragId(c.id)}
+              onDragEnd={() => {
+                setDragId(null);
+                setDropAt(null);
+              }}
+              onMove={(by) => set((x) => moveTo(x, c.id, i + by))}
+            />
           ))}
         </ol>
       )}
@@ -306,10 +357,38 @@ function Tracker({
   );
 }
 
-function Row({ c, active, set, sheetHp, onRule }: { c: Combatant; active: boolean; set: (f: (e: Encounter) => Encounter) => void; sheetHp: number | null; onRule: (id: string) => void }) {
+function Row({
+  c,
+  character,
+  active,
+  set,
+  sheetHp,
+  onRule,
+  dragging,
+  dropBefore,
+  dropAfter,
+  onDragStart,
+  onDragEnd,
+  onMove,
+}: {
+  c: Combatant;
+  character: Character | undefined;
+  active: boolean;
+  set: (f: (e: Encounter) => Encounter) => void;
+  sheetHp: number | null;
+  onRule: (id: string) => void;
+  dragging: boolean;
+  dropBefore: boolean;
+  dropAfter: boolean;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onMove: (by: -1 | 1) => void;
+}) {
   const [amount, setAmount] = useState("");
   const [cond, setCond] = useState("");
   const [rounds, setRounds] = useState("");
+  // Only the handle starts a drag, so the inputs in the row keep working normally.
+  const [armed, setArmed] = useState(false);
   const hp = c.kind === "pc" ? pcHp(c, sheetHp) : c.hp;
   const fromSheet = c.kind === "pc" && hp === sheetHp && sheetHp !== null;
   const apply = (sign: 1 | -1) => {
@@ -329,12 +408,56 @@ function Row({ c, active, set, sheetHp, onRule }: { c: Combatant; active: boolea
   const down = hp === 0;
 
   return (
-    <li className={cn("rounded-xl border bg-card px-3 py-2", active ? "border-forest ring-2 ring-forest/25" : "border-line", down && "opacity-70")} aria-current={active ? "step" : undefined}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <li
+      draggable={armed}
+      onDragStart={(ev) => {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", c.name);
+        onDragStart();
+      }}
+      onDragEnd={() => {
+        setArmed(false);
+        onDragEnd();
+      }}
+      className={cn(
+        "relative rounded-xl border bg-card py-2 pr-2 pl-1",
+        active ? "border-forest ring-2 ring-forest/25" : "border-line",
+        down && "opacity-70",
+        dragging && "opacity-40",
+        dropBefore && "before:absolute before:inset-x-2 before:-top-1.25 before:h-0.5 before:rounded before:bg-forest",
+        dropAfter && "after:absolute after:inset-x-2 after:-bottom-1.25 after:h-0.5 after:rounded after:bg-forest",
+      )}
+      aria-current={active ? "step" : undefined}
+    >
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="cursor-grab touch-none rounded p-1 text-ink-faint hover:text-ink active:cursor-grabbing"
+          aria-label={`Move ${c.name} (arrow keys)`}
+          title="Drag to change the turn order"
+          onPointerDown={() => setArmed(true)}
+          onPointerUp={() => setArmed(false)}
+          onKeyDown={(ev) => {
+            if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+              ev.preventDefault();
+              onMove(ev.key === "ArrowUp" ? -1 : 1);
+            }
+          }}
+        >
+          <GripVertical className="size-4" aria-hidden />
+        </button>
+        {character ? (
+          <CharacterAvatar character={character} size={34} />
+        ) : (
+          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden>
+            <Skull className="size-4" />
+          </span>
+        )}
         <input
-          className={cn(field, "w-14 text-center font-bold")}
+          className={cn(field, "w-12 text-center font-bold")}
           inputMode="numeric"
           aria-label={`${c.name} initiative`}
+          title="Initiative roll"
           placeholder={signed(c.initBonus)}
           value={c.init ?? ""}
           onChange={(ev) => {
@@ -343,40 +466,41 @@ function Row({ c, active, set, sheetHp, onRule }: { c: Combatant; active: boolea
             set((x) => setInit(x, c.id, v === "" || !Number.isFinite(n) ? null : n));
           }}
         />
-        <div className="min-w-[8rem] flex-1">
-          <p className={cn("font-book text-[16px] font-semibold", c.kind === "monster" && "text-rust")}>
+        <div className="min-w-0 flex-1">
+          <p className={cn("truncate font-book text-[16px] leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
             {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
             {c.name}
           </p>
           <p className="text-[12px] text-ink-soft">AC {c.ac ?? "—"}</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className={cn("min-w-[4.5rem] text-right font-sans text-[15px] font-semibold tabular-nums", down && "text-rust")} title={fromSheet ? "From D&D Beyond" : c.kind === "pc" ? "Set here; the sheet takes over when it changes" : undefined}>
-            {hp ?? "—"}
-            <span className="font-normal text-ink-faint"> / {c.maxHp ?? "—"}</span>
-          </span>
-          <input
-            className={cn(field, "w-16")}
-            inputMode="numeric"
-            aria-label={`Damage or healing for ${c.name}`}
-            placeholder="±"
-            value={amount}
-            onChange={(ev) => setAmount(ev.target.value.replace(/[^\d]/g, ""))}
-            onKeyDown={(ev) => ev.key === "Enter" && apply(1)}
-          />
-          <button type="button" className={cn(btn, "px-2 text-rust")} onClick={() => apply(1)} disabled={hp === null}>Dmg</button>
-          <button type="button" className={cn(btn, "px-2 text-forest")} onClick={() => apply(-1)} disabled={hp === null}>Heal</button>
-        </div>
+        <span
+          className={cn("text-right font-sans text-[15px] font-semibold whitespace-nowrap tabular-nums", down && "text-rust")}
+          title={fromSheet ? "From D&D Beyond" : c.kind === "pc" ? "Set here; the sheet takes over when it changes" : undefined}
+        >
+          {hp ?? "—"}
+          <span className="font-normal text-ink-faint">/{c.maxHp ?? "—"}</span>
+        </span>
+        <input
+          className={cn(field, "w-12 text-center")}
+          inputMode="numeric"
+          aria-label={`Damage or healing for ${c.name}`}
+          placeholder="±"
+          value={amount}
+          onChange={(ev) => setAmount(ev.target.value.replace(/[^\d]/g, ""))}
+          onKeyDown={(ev) => ev.key === "Enter" && apply(1)}
+        />
+        <button type="button" className={cn(btn, "px-2 text-rust")} onClick={() => apply(1)} disabled={hp === null}>Dmg</button>
+        <button type="button" className={cn(btn, "px-2 text-forest")} onClick={() => apply(-1)} disabled={hp === null}>Heal</button>
         <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
           <Trash2 className="size-4" />
         </button>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[84px]">
         {c.conditions.map((k) => (
           <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
         ))}
         <form onSubmit={addCond} className="flex items-center gap-1">
-          <select className={cn(field, "py-0.5 text-[12.5px]")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Add a condition to ${c.name}`}>
+          <select className={cn(field, "py-0.5 text-[12.5px] text-ink-soft")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Add a condition to ${c.name}`}>
             <option value="">+ Condition</option>
             {CONDITIONS.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
           </select>

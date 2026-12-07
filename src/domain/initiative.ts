@@ -33,13 +33,25 @@ export type Encounter = {
   round: number;
   /** Whose turn it is. */
   turnId: string | null;
+  /** Set once the DM drags someone: the turn order as he arranged it. Absent: sorted by roll. */
+  order?: string[];
 };
 
 export const EMPTY_ENCOUNTER: Encounter = { combatants: [], round: 0, turnId: null };
 
-/** Turn order: highest initiative first; ties by bonus, then name. Not yet rolled go last. */
+/** Turn order: as the DM dragged it, else by roll. Anyone not yet placed follows, by roll. */
 export function turnOrder(e: Encounter): Combatant[] {
-  return [...e.combatants].sort(
+  const byRoll = sortByRoll(e.combatants);
+  if (!e.order) return byRoll;
+  const byId = new Map(e.combatants.map((c) => [c.id, c]));
+  const placed = e.order.flatMap((id) => byId.get(id) ?? []);
+  const placedIds = new Set(placed.map((c) => c.id));
+  return [...placed, ...byRoll.filter((c) => !placedIds.has(c.id))];
+}
+
+/** Highest initiative first; ties by bonus, then name. Not yet rolled go last. */
+function sortByRoll(list: Combatant[]): Combatant[] {
+  return [...list].sort(
     (a, b) =>
       (a.init === null ? 1 : 0) - (b.init === null ? 1 : 0) ||
       (b.init ?? 0) - (a.init ?? 0) ||
@@ -90,6 +102,22 @@ export function addMonsters(e: Encounter, m: MonsterInput): Encounter {
 
 export const setInit = (e: Encounter, id: string, init: number | null) => update(e, id, (c) => ({ ...c, init }));
 
+/** Drag and drop: puts `id` at position `to` of the turn order, which from then on is the DM's. */
+export function moveTo(e: Encounter, id: string, to: number): Encounter {
+  const ids = turnOrder(e).map((c) => c.id);
+  const from = ids.indexOf(id);
+  if (from < 0) return e;
+  ids.splice(from, 1);
+  ids.splice(Math.max(0, Math.min(ids.length, to)), 0, id);
+  return { ...e, order: ids };
+}
+
+/** Back to sorting by roll, dropping the dragged order. */
+export function sortByInitiative(e: Encounter): Encounter {
+  const { order: _, ...rest } = e;
+  return rest;
+}
+
 /** d20 + bonus for everyone not yet rolled who matches `who` (the DM rolls for monsters). */
 export function rollInitiative(e: Encounter, who: (c: Combatant) => boolean, d20: () => number = () => 1 + Math.floor(Math.random() * 20)): Encounter {
   return { ...e, combatants: e.combatants.map((c) => (c.init === null && who(c) ? { ...c, init: d20() + (c.initBonus ?? 0) } : c)) };
@@ -103,7 +131,7 @@ export function remove(e: Encounter, id: string): Encounter {
     const rest = order.filter((c) => c.id !== id);
     turnId = rest.length ? rest[i % rest.length]!.id : null;
   }
-  return { ...e, combatants: e.combatants.filter((c) => c.id !== id), turnId };
+  return { ...e, combatants: e.combatants.filter((c) => c.id !== id), turnId, ...(e.order ? { order: e.order.filter((x) => x !== id) } : {}) };
 }
 
 export function start(e: Encounter): Encounter {
@@ -160,6 +188,7 @@ export const removeCondition = (e: Encounter, id: string, name: string) =>
 /** Ends the fight: monsters leave, the party stays for the next one with fresh rolls. */
 export function endCombat(e: Encounter): Encounter {
   return {
+    ...(e.order ? { order: e.order.filter((id) => e.combatants.some((c) => c.id === id && c.kind === "pc")) } : {}),
     combatants: e.combatants.filter((c) => c.kind === "pc").map((c) => ({ ...c, init: null, conditions: [], hp: null, hpFromSheet: undefined })),
     round: 0,
     turnId: null,
@@ -172,7 +201,12 @@ export function parseEncounter(raw: string | null): Encounter {
   try {
     const e = JSON.parse(raw) as Encounter;
     if (!Array.isArray(e.combatants) || typeof e.round !== "number") return EMPTY_ENCOUNTER;
-    return { combatants: e.combatants.filter((c) => c && typeof c.id === "string" && typeof c.name === "string"), round: e.round, turnId: e.turnId ?? null };
+    return {
+      combatants: e.combatants.filter((c) => c && typeof c.id === "string" && typeof c.name === "string"),
+      round: e.round,
+      turnId: e.turnId ?? null,
+      ...(Array.isArray(e.order) ? { order: e.order.filter((id) => typeof id === "string") } : {}),
+    };
   } catch {
     return EMPTY_ENCOUNTER;
   }

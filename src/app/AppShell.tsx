@@ -12,23 +12,16 @@ import { GlobalSearch } from "./GlobalSearch";
 import { UndoToast } from "./UndoToast";
 import { useHideOnScroll } from "./useHideOnScroll";
 
-const NAV = [
+/** The main sections: the phone top bar and the desktop side nav list the same ones. */
+const NAV: { to: string; label: string; icon: typeof MapIcon; end?: boolean }[] = [
   { to: "/", label: "Map", icon: MapIcon, end: true },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/characters", label: "Characters", icon: Users },
   { to: "/lore", label: "Lore", icon: Layers },
-];
-/** On phones the top bar carries these too, beside the four sections (same as the desktop side nav). */
-const PHONE_NAV: { to: string; label: string; icon: typeof MapIcon; end?: boolean }[] = [
-  ...NAV,
   { to: "/session", label: "Session mode", icon: ScrollText },
   { to: "/me", label: "My character", icon: UserRound },
 ];
-const SECONDARY = [
-  { to: "/me", label: "My character", icon: UserRound },
-  { to: "/session", label: "Session mode", icon: ScrollText },
-  { to: "/settings", label: "Settings", icon: Settings },
-];
+const SECONDARY = [{ to: "/settings", label: "Settings", icon: Settings }];
 
 export function AppShell() {
   const data = useCampaign();
@@ -57,7 +50,7 @@ export function AppShell() {
       >
         {/* Phones: the sections live here, so the bottom stays free for content and Safari's own bar. */}
         <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 md:hidden">
-          {PHONE_NAV.map((n) => (
+          {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={keepSearch(n.to)}
@@ -139,7 +132,7 @@ export function AppShell() {
           aria-label="Main"
           className={cn(
             "parchment hidden shrink-0 flex-col gap-1 overflow-hidden border-r border-line bg-panel p-2.5 transition-[width] duration-200 motion-reduce:transition-none md:flex",
-            collapsed ? "w-16" : "w-[168px]",
+            collapsed ? "w-16" : "w-[196px]",
           )}
         >
           {NAV.map((n) => (

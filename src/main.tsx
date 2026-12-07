@@ -27,7 +27,7 @@ applySavedTheme();
 
 // The map is the home page (and the fallback route): download its code now, while sign-in and
 // the campaign data load, instead of waiting for them and only then starting.
-if (!/^\/(journal|party|me|session|characters|lore|settings)(\/|$)/.test(window.location.pathname)) void map();
+if (!/^\/(journal|party|me|dm|session|characters|lore|settings)(\/|$)/.test(window.location.pathname)) void map();
 
 // Installable & usable offline (production builds only; dev keeps hot reload predictable).
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
@@ -53,6 +53,7 @@ const router = createBrowserRouter([
       // The Party page folded into Characters.
       { path: "/party", element: <Navigate to="/characters?tier=kin" replace /> },
       { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
+      { path: "/dm", element: page(() => import("./features/dm/DmDeskPage"), "DmDeskPage") },
       { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
       { path: "/session/notes/:notesId?", element: page(() => import("./features/session/SessionNotesPage"), "SessionNotesPage") },
       { path: "/characters", element: page(characters, "CharactersPage") },

@@ -733,7 +733,7 @@ const dayLabel = (iso: string) => {
 };
 
 /** The DM's own quick notes: always private (the database lets only him read them), newest first. */
-function DmNotes() {
+export function DmNotes() {
   const data = useCampaign();
   const { viewer, user } = useSession();
   const m = useCampaignMutations();

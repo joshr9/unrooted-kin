@@ -1,4 +1,4 @@
-import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Link2 } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Link2, NotebookTabs } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -13,7 +13,8 @@ import { UndoToast } from "./UndoToast";
 import { useHideOnScroll } from "./useHideOnScroll";
 
 /** The main sections: the phone top bar and the desktop side nav list the same ones. */
-const NAV: { to: string; label: string; icon: typeof MapIcon; end?: boolean }[] = [
+type NavItem = { to: string; label: string; icon: typeof MapIcon; end?: boolean };
+const NAV: NavItem[] = [
   { to: "/", label: "Map", icon: MapIcon, end: true },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/characters", label: "Characters", icon: Users },
@@ -21,11 +22,18 @@ const NAV: { to: string; label: string; icon: typeof MapIcon; end?: boolean }[] 
   { to: "/session", label: "At the table", icon: ScrollText },
   { to: "/me", label: "My character", icon: UserRound },
 ];
+const DM_DESK: NavItem = { to: "/dm", label: "DM desk", icon: NotebookTabs };
+/** The DM (owner of a signed-in campaign) has no character of their own: the DM desk takes that slot. Demo mode keeps its demo character. */
+function useNav() {
+  const { mode, role } = useSession();
+  return mode === "supabase" && role === "owner" ? NAV.map((n) => (n.to === "/me" ? DM_DESK : n)) : NAV;
+}
 const SECONDARY = [{ to: "/settings", label: "Settings", icon: Settings }];
 
 export function AppShell() {
   const data = useCampaign();
   const { mode } = useSession();
+  const nav = useNav();
   const loc = useLocation();
   const seed = useAutoSeed();
   const keepSearch = (to: string) => (to === "/" ? { pathname: "/", search: loc.pathname === "/" ? loc.search : "" } : to);
@@ -50,7 +58,7 @@ export function AppShell() {
       >
         {/* Phones: the sections live here, so the bottom stays free for content and Safari's own bar. */}
         <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 md:hidden">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink
               key={n.to}
               to={keepSearch(n.to)}
@@ -135,7 +143,7 @@ export function AppShell() {
             collapsed ? "w-16" : "w-[196px]",
           )}
         >
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink
               key={n.to}
               to={keepSearch(n.to)}
@@ -220,6 +228,8 @@ function crumbs(path: string, data: ReturnType<typeof useCampaign>): { label: st
       return [{ label: "At the table" }];
     case "me":
       return [{ label: "My character" }];
+    case "dm":
+      return [{ label: "DM desk" }];
     case "settings":
       return [{ label: "Settings" }];
     default:
@@ -282,11 +292,13 @@ function UserMenu() {
               </Popover.Close>
             ))}
           </div>
-          <Popover.Close asChild>
-            <NavLink to="/me" className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
-              <UserRound className="size-4" /> {me ? `My character · ${me.name.split(" ")[0]}` : "Pick my character"}
-            </NavLink>
-          </Popover.Close>
+          {!(mode === "supabase" && role === "owner") && (
+            <Popover.Close asChild>
+              <NavLink to="/me" className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
+                <UserRound className="size-4" /> {me ? `My character · ${me.name.split(" ")[0]}` : "Pick my character"}
+              </NavLink>
+            </Popover.Close>
+          )}
           {mode === "supabase" && (
             <>
               <Popover.Close asChild>

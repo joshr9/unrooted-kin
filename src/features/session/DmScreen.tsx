@@ -160,7 +160,7 @@ export function DmScreen() {
         )}
       </section>
 
-      <div className={cn("grid gap-8 lg:grid-cols-2 lg:items-start", compact ? "mt-5" : "mt-8")}>
+      <div className={cn("grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-start", compact ? "mt-5" : "mt-8")}>
         <Tracker e={encounter} set={setEncounter} members={members} characters={byCharacter} liveHp={liveHp} onRule={setRule} />
         <aside className="min-w-0 lg:sticky lg:top-0 lg:max-h-[calc(var(--dvh)*100-7rem)] lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]">
           <div role="tablist" aria-label="DM panel" className="mb-3 flex gap-1 rounded-lg bg-parchment/70 p-0.5">
@@ -573,6 +573,14 @@ function Row({
           </p>
           <p className="text-[12px] text-ink-soft">AC {c.ac ?? "—"}</p>
         </div>
+        {c.conditions.length > 0 && (
+          // In line with the name, so a condition never adds a line to the row.
+          <div className="flex max-w-[45%] flex-wrap justify-end gap-1">
+            {c.conditions.map((k) => (
+              <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
+            ))}
+          </div>
+        )}
         <span
           className={cn("text-right font-sans text-[15px] font-semibold whitespace-nowrap tabular-nums", down && "text-rust")}
           title={fromSheet ? "From D&D Beyond" : c.kind === "pc" ? "Set here; the sheet takes over when it changes" : undefined}
@@ -607,12 +615,9 @@ function Row({
         </>
         )}
       </div>
-      {c.kind !== "lair" && (c.conditions.length > 0 || picking) && (
+      {c.kind !== "lair" && picking && (
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[96px]">
-        {c.conditions.map((k) => (
-          <ConditionChip key={k.name} name={k.name} level={k.level} rounds={k.rounds} onOpen={onRule} onRemove={() => set((x) => removeCondition(x, c.id, k.name))} />
-        ))}
-        {picking && (
+        {(
         <form onSubmit={addCond} className="flex items-center gap-1">
           <select autoFocus className={cn(field, "py-0.5 text-[12.5px] text-ink-soft")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Condition for ${c.name}`}>
             <option value="">Condition…</option>

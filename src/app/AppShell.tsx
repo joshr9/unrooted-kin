@@ -67,7 +67,7 @@ export function AppShell() {
               className={({ isActive }) =>
                 cn(
                   "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors",
-                  isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-black/[0.04]",
+                  isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-ink/5",
                 )
               }
             >
@@ -153,7 +153,7 @@ export function AppShell() {
                 cn(
                   "flex items-center gap-3 rounded-xl py-2.5 font-book text-[18px] whitespace-nowrap transition-colors",
                   collapsed ? "justify-center px-0" : "px-3",
-                  isActive ? "bg-forest text-on-accent shadow-soft" : "text-ink hover:bg-black/[0.04]",
+                  isActive ? "bg-forest text-on-accent shadow-soft" : "text-ink hover:bg-ink/5",
                 )
               }
             >
@@ -171,7 +171,7 @@ export function AppShell() {
                   cn(
                     "flex items-center gap-3 rounded-lg py-2 text-[13.5px] whitespace-nowrap",
                     collapsed ? "justify-center px-0" : "px-3",
-                    isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-black/[0.04]",
+                    isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-ink/5",
                   )
                 }
               >
@@ -186,7 +186,7 @@ export function AppShell() {
               aria-expanded={!collapsed}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg border-t border-line py-2 text-[13.5px] whitespace-nowrap text-ink-faint hover:bg-black/[0.04] hover:text-ink",
+                "flex w-full items-center gap-3 rounded-lg border-t border-line py-2 text-[13.5px] whitespace-nowrap text-ink-faint hover:bg-ink/5 hover:text-ink",
                 collapsed ? "justify-center px-0" : "px-3",
               )}
             >
@@ -280,13 +280,13 @@ function UserMenu() {
           {/* Phones: the top bar holds the section tabs (Session and Me included), so theme and Settings move in here. */}
           <div className="md:hidden">
             <Popover.Close asChild>
-              <button type="button" onClick={toggleTheme} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]">
+              <button type="button" onClick={toggleTheme} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-ink/5">
                 {candle ? <Sun className="size-4" /> : <Flame className="size-4" />} {candle ? "Daylight theme" : "Candlelight theme"}
               </button>
             </Popover.Close>
             {SECONDARY.filter((n) => n.to === "/settings").map((n) => (
               <Popover.Close asChild key={n.to}>
-                <NavLink to={n.to} className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
+                <NavLink to={n.to} className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-ink/5">
                   <n.icon className="size-4" /> {n.label}
                 </NavLink>
               </Popover.Close>
@@ -294,7 +294,7 @@ function UserMenu() {
           </div>
           {!(mode === "supabase" && role === "owner") && (
             <Popover.Close asChild>
-              <NavLink to="/me" className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-black/[0.04]">
+              <NavLink to="/me" className="flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-ink/5">
                 <UserRound className="size-4" /> {me ? `My character · ${me.name.split(" ")[0]}` : "Pick my character"}
               </NavLink>
             </Popover.Close>
@@ -302,7 +302,7 @@ function UserMenu() {
           {mode === "supabase" && (
             <>
               <Popover.Close asChild>
-                <button onClick={() => setCampaign(null)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]">
+                <button onClick={() => setCampaign(null)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-ink/5">
                   <Layers className="size-4" /> Switch campaign
                 </button>
               </Popover.Close>
@@ -330,7 +330,7 @@ function CopyJoinLink() {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
-      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-black/[0.04]"
+      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-ink/5"
     >
       {copied ? <Check className="size-4 text-forest" /> : <Link2 className="size-4" />} {copied ? "Join link copied" : "Copy the party's join link"}
     </button>
@@ -442,7 +442,7 @@ function ThemeToggle() {
       aria-pressed={candle}
       aria-label={candle ? "Switch to daylight theme" : "Switch to candlelight theme"}
       title={candle ? "Daylight" : "Candlelight"}
-      className="shrink-0 rounded-lg p-1.5 text-ink-soft hover:bg-black/5 hover:text-ink"
+      className="shrink-0 rounded-lg p-1.5 text-ink-soft hover:bg-ink/6 hover:text-ink"
     >
       {candle ? <Sun className="size-5" /> : <Flame className="size-5" />}
     </button>

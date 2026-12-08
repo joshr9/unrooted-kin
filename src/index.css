@@ -90,7 +90,8 @@ html {
 }
 
 /* Candlelight: a warm dark theme for evening sessions. Same tokens, darker values. */
-:root[data-theme="candle"] {
+:root[data-theme="candle"],
+.journal-present {
   color-scheme: dark;
   --color-ivory: #17140f;
   --color-panel: #201c16;

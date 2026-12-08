@@ -23,7 +23,7 @@
   transition: background-color 0.15s;
 }
 .lore-lab:hover {
-  background: rgb(127 110 80 / 0.09);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
 }
 .lore-name {
   transition: color 0.2s;

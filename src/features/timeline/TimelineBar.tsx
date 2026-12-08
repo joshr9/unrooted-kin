@@ -147,7 +147,7 @@ export function TimelineBar({
             aria-label="Previous episode"
             onClick={() => go(idx - 1)}
             disabled={idx <= 0 && filter.mode !== "all"}
-            className="rounded-md p-1.5 text-ink-soft hover:bg-black/5 disabled:opacity-30"
+            className="rounded-md p-1.5 text-ink-soft hover:bg-ink/6 disabled:opacity-30"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -165,7 +165,7 @@ export function TimelineBar({
             aria-label="Next episode"
             onClick={() => go(idx + 1)}
             disabled={idx >= episodes.length - 1 && filter.mode !== "all"}
-            className="rounded-md p-1.5 text-ink-soft hover:bg-black/5 disabled:opacity-30"
+            className="rounded-md p-1.5 text-ink-soft hover:bg-ink/6 disabled:opacity-30"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -179,7 +179,7 @@ export function TimelineBar({
             aria-label={expanded ? "Hide episode summary" : "Show episode summary"}
             aria-expanded={expanded}
             onClick={() => setExpanded((x) => !x)}
-            className="rounded-md p-1.5 text-ink-soft hover:bg-black/5"
+            className="rounded-md p-1.5 text-ink-soft hover:bg-ink/6"
           >
             {expanded ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
           </button>

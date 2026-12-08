@@ -35,7 +35,7 @@ export function UnplacedPanel({
             The notes don't establish where these are{canEdit ? ". Place them by hand." : "."}
           </p>
         </div>
-        <button onClick={onClose} aria-label="Close" className="rounded p-1 text-ink-faint hover:bg-black/5"><X className="size-4" /></button>
+        <button onClick={onClose} aria-label="Close" className="rounded p-1 text-ink-faint hover:bg-ink/6"><X className="size-4" /></button>
       </div>
       <div className="px-3 pt-3">
         <Input placeholder="Filter…" value={q} onChange={(e) => setQ(e.target.value)} className="h-8" />
@@ -43,7 +43,7 @@ export function UnplacedPanel({
       <ul className="max-h-[calc(var(--dvh)*46)] space-y-0.5 overflow-y-auto p-2">
         {shown.length === 0 && <li className="p-3 text-[13px] text-ink-faint">Everything in view is placed.</li>}
         {shown.map((l) => (
-          <li key={l.location.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-black/[0.03]">
+          <li key={l.location.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-ink/4">
             <button className="min-w-0 flex-1 text-left" onClick={() => onSelect(l.location.id)}>
               <span className="flex items-center gap-1.5">
                 <span className="truncate font-book text-[16px] font-semibold">{l.name}</span>

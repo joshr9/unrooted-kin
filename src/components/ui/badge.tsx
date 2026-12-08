@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  neutral: "bg-black/[0.045] text-ink-soft",
+  neutral: "bg-ink/5 text-ink-soft",
   forest: "bg-forest-wash text-forest-deep",
   gold: "bg-gold-wash text-gold-ink",
   rust: "bg-rust-wash text-rust",

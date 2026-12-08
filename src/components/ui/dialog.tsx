@@ -42,7 +42,7 @@ function Sheet({ title, description, children, className, style, ...props }: Pro
             <D.Title className="font-serif text-2xl font-semibold max-md:truncate max-md:text-xl">{title}</D.Title>
             {description && <D.Description className="mt-1 text-sm text-ink-soft max-md:text-[13px]">{description}</D.Description>}
           </div>
-          <D.Close className="-mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-ink-faint hover:bg-black/5 hover:text-ink md:-mt-2 md:size-8" aria-label="Close">
+          <D.Close className="-mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-ink-faint hover:bg-ink/6 hover:text-ink md:-mt-2 md:size-8" aria-label="Close">
             <X className="size-5 md:size-4" />
           </D.Close>
         </div>

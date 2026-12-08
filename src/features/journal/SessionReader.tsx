@@ -83,7 +83,7 @@ function TopBar({ m }: { m: JournalModel }) {
   const party = m.location(m.partyAt)?.name;
   return (
     <div
-      className="j-topbar sticky top-0 z-10 flex min-h-12 items-center gap-2.5 border-b border-(--j-line) bg-[rgb(var(--j-fade)/0.92)] px-4 py-2 backdrop-blur-md sm:px-6"
+      className="j-topbar sticky top-0 z-10 flex min-h-12 items-center gap-2.5 border-b border-(--j-line) bg-ivory/92 px-4 py-2 backdrop-blur-md sm:px-6"
       data-hidden={hidden || undefined}
       onFocus={() => setHidden(false)}
     >
@@ -151,7 +151,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
   return (
     <>
       <div className="j-atlas j-banner relative -mt-12 h-[210px]" style={{ backgroundSize: "300% auto", backgroundPosition: cropPosition(bannerPos, 3, 5) }} role="img" aria-label={`Detail of the Dirge atlas around ${bannerAt ? name(bannerAt) : "Dirge"}`}>
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgb(var(--j-fade) / 0.15) 0%, rgb(var(--j-fade) / 0.4) 55%, rgb(var(--j-fade)) 100%)" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--color-ivory) 15%, transparent) 0%, color-mix(in srgb, var(--color-ivory) 40%, transparent) 55%, var(--color-ivory) 100%)" }} />
         <div className="absolute inset-x-0 bottom-3.5 flex flex-wrap items-center gap-2.5 px-5 sm:px-12">
           <span className={`j-eyebrow ${isLatest ? "text-(--j-sage-light)!" : "text-(--j-text)!"}`}>{isLatest ? "Previously on…" : `Session ${s.n} of ${journal.sessions.length}`}</span>
           {chapter && <span className="font-ledger text-[15px] text-(--j-body)">· {chapter.title}</span>}

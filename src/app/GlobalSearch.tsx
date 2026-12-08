@@ -63,7 +63,7 @@ export function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-black/5 md:h-9 md:w-full md:max-w-[300px] md:min-w-0 md:shrink md:justify-start md:gap-2 md:border md:border-line md:bg-card md:px-2.5 md:text-left md:text-sm md:text-ink-faint md:hover:border-line-strong md:hover:bg-card"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-ink/6 md:h-9 md:w-full md:max-w-[300px] md:min-w-0 md:shrink md:justify-start md:gap-2 md:border md:border-line md:bg-card md:px-2.5 md:text-left md:text-sm md:text-ink-faint md:hover:border-line-strong md:hover:bg-card"
         aria-label="Search or run a command"
       >
         <Search className="size-5 shrink-0 md:size-4" />

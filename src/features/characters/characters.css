@@ -18,9 +18,9 @@
   color: #fbf9f4;
   text-shadow: 0 2px 14px rgb(0 0 0 / 0.55);
 }
-/* On the fixed pastel tones, ink stays dark in both themes. */
+/* On the avatar tones (theme washes). */
 .ch-ini-plain {
-  color: #57544c;
+  color: var(--color-ink-soft);
 }
 
 /* Tiles: the whole tile is a link. Hover lifts the image; focus rings the image. */
@@ -54,7 +54,7 @@
   transition: background-color 0.15s;
 }
 .ch-row:hover {
-  background: rgb(127 110 80 / 0.09);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
 }
 
 /* The party: three large portraits across, two rows. */

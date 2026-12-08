@@ -446,7 +446,7 @@ function ToolButton({ label, pressed, onClick, children }: { label: string; pres
       onClick={onClick}
       className={cn(
         "group relative inline-flex size-9 items-center justify-center rounded-lg transition-colors [&_svg]:size-[18px]",
-        pressed ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-black/5 hover:text-ink",
+        pressed ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-ink/6 hover:text-ink",
       )}
     >
       {children}
@@ -463,7 +463,7 @@ function ToolButton({ label, pressed, onClick, children }: { label: string; pres
 
 function CamButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button aria-label={label} title={label} onClick={onClick} className="flex size-9 items-center justify-center border-b border-line text-ink-soft last:border-0 hover:bg-black/5 hover:text-ink">
+    <button aria-label={label} title={label} onClick={onClick} className="flex size-9 items-center justify-center border-b border-line text-ink-soft last:border-0 hover:bg-ink/6 hover:text-ink">
       {children}
     </button>
   );
@@ -474,11 +474,11 @@ function ZoomButtons() {
   const zoom = (d: number) => window.dispatchEvent(new CustomEvent("atlas-zoom", { detail: d }));
   return (
     <>
-      <button aria-label="Zoom in" className="p-2.5 text-ink-soft hover:bg-black/5 hover:text-ink" onClick={() => zoom(1)}>
+      <button aria-label="Zoom in" className="p-2.5 text-ink-soft hover:bg-ink/6 hover:text-ink" onClick={() => zoom(1)}>
         <Plus className="size-4" />
       </button>
       <span className="h-px bg-line" />
-      <button aria-label="Zoom out" className="p-2.5 text-ink-soft hover:bg-black/5 hover:text-ink" onClick={() => zoom(-1)}>
+      <button aria-label="Zoom out" className="p-2.5 text-ink-soft hover:bg-ink/6 hover:text-ink" onClick={() => zoom(-1)}>
         <Minus className="size-4" />
       </button>
     </>

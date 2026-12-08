@@ -1,36 +1,35 @@
 /*
- * Journal look. Scoped to `.journal` and the Present overlay; the rest of the app is untouched.
- * Day theme: light equivalents built from the app's day tokens. Candle theme: the redesign's
- * dark palette. All text colours pass 4.5:1 on their ground.
+ * Journal look. Every colour comes from the app's theme tokens (index.css), so the Journal
+ * matches the rest of the atlas in daylight and candlelight. The Present overlay is always
+ * candlelight: index.css gives `.journal-present` the candle token values.
  */
 .journal,
 .journal-present {
   --j-ground: var(--color-ivory);
   --j-panel: var(--color-panel);
-  --j-rail: #f1ece0;
-  --j-raised: #ffffff;
-  --j-raised-2: #f3efe6;
-  --j-line: rgb(42 41 37 / 0.09);
-  --j-line-strong: rgb(42 41 37 / 0.16);
+  --j-rail: var(--color-parchment);
+  --j-raised: var(--color-card);
+  --j-raised-2: var(--color-parchment);
+  --j-line: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  --j-line-strong: color-mix(in srgb, var(--color-ink) 16%, transparent);
   --j-text: var(--color-ink);
-  --j-body: #3a3832;
+  --j-body: var(--color-ink);
   --j-soft: var(--color-ink-soft);
-  --j-faint: #6b665b;
+  --j-faint: var(--color-ink-faint);
   --j-sage: var(--color-forest);
   --j-sage-light: var(--color-forest-deep);
-  --j-sage-wash: rgb(62 90 71 / 0.11);
-  --j-sage-line: rgb(62 90 71 / 0.4);
-  --j-on-sage: #ffffff;
-  --j-seg-on: #ffffff;
-  --j-hover: rgb(42 41 37 / 0.045);
-  --j-gold: #c39a43;
+  --j-sage-wash: color-mix(in srgb, var(--color-forest) 12%, transparent);
+  --j-sage-line: color-mix(in srgb, var(--color-forest) 42%, transparent);
+  --j-on-sage: var(--color-on-accent);
+  --j-seg-on: var(--color-card);
+  --j-hover: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+  --j-gold: var(--color-gold);
   --j-gold-text: var(--color-gold-ink);
-  --j-gold-wash: rgb(195 154 67 / 0.1);
-  --j-gold-line: rgb(195 154 67 / 0.45);
-  --j-tick: rgb(42 41 37 / 0.2);
-  --j-tick-dim: rgb(42 41 37 / 0.07);
-  --j-mark: rgb(62 90 71 / 0.18);
-  --j-fade: 246 242 233;
+  --j-gold-wash: color-mix(in srgb, var(--color-gold) 10%, transparent);
+  --j-gold-line: color-mix(in srgb, var(--color-gold) 40%, transparent);
+  --j-tick: color-mix(in srgb, var(--color-ink) 20%, transparent);
+  --j-tick-dim: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --j-mark: color-mix(in srgb, var(--color-forest) 22%, transparent);
   --j-k-battle: var(--color-rust);
   --j-k-discovery: var(--color-gold-ink);
   --j-k-encounter: var(--color-sky);
@@ -40,66 +39,18 @@
   --j-c-theory: var(--color-sky);
   --j-c-vision: var(--color-plum);
   --j-mystery: var(--color-plum);
-  --j-shadow: 0 16px 48px rgb(42 41 37 / 0.22);
-  /* Character colours: strong versions of the six avatar tones, for the timeline and chips. */
-  --j-tone-0: #4f7a5c;
-  --j-tone-1: #b8892f;
-  --j-tone-2: #4f7396;
-  --j-tone-3: #85649a;
-  --j-tone-4: #b0603f;
-  --j-tone-5: #857a66;
+  --j-shadow: var(--shadow-float);
+  /* Character colours: the app's accents, for the timeline and chips. */
+  --j-tone-0: var(--color-forest);
+  --j-tone-1: var(--color-gold-ink);
+  --j-tone-2: var(--color-sky);
+  --j-tone-3: var(--color-plum);
+  --j-tone-4: var(--color-rust);
+  --j-tone-5: var(--color-ink-faint);
   --j-hl: var(--j-sage);
 }
 
-:root[data-theme="candle"] .journal,
-.journal-present {
-  --j-ground: #111312;
-  --j-panel: #121514;
-  --j-rail: #0f1110;
-  --j-raised: #171a19;
-  --j-raised-2: #191d1b;
-  --j-line: rgb(236 232 225 / 0.08);
-  --j-line-strong: rgb(236 232 225 / 0.14);
-  --j-text: #ece8e1;
-  --j-body: #e4e0d8;
-  --j-soft: #a9a59c;
-  --j-faint: #8c887f;
-  --j-sage: #9db8a0;
-  --j-sage-light: #c4d8c6;
-  --j-sage-wash: rgb(157 184 160 / 0.13);
-  --j-sage-line: rgb(157 184 160 / 0.45);
-  --j-on-sage: #0f1311;
-  --j-seg-on: #2a302c;
-  --j-hover: rgb(236 232 225 / 0.045);
-  --j-gold: #e0b97a;
-  --j-gold-text: #e0b97a;
-  --j-gold-wash: rgb(224 185 122 / 0.06);
-  --j-gold-line: rgb(224 185 122 / 0.3);
-  --j-tick: rgb(236 232 225 / 0.22);
-  --j-tick-dim: rgb(236 232 225 / 0.07);
-  --j-mark: rgb(157 184 160 / 0.3);
-  --j-fade: 17 19 18;
-  --j-k-battle: #e3a08a;
-  --j-k-discovery: #e0b97a;
-  --j-k-encounter: #9fc0da;
-  --j-k-event: #a9a59c;
-  --j-c-fact: #a9a59c;
-  --j-c-rumor: #e0b97a;
-  --j-c-theory: #9fc0da;
-  --j-c-vision: #c5a8d6;
-  --j-mystery: #c5a8d6;
-  --j-shadow: 0 -16px 48px rgb(0 0 0 / 0.6);
-  --j-tone-0: #9db8a0;
-  --j-tone-1: #e0b97a;
-  --j-tone-2: #9fc0da;
-  --j-tone-3: #c5a8d6;
-  --j-tone-4: #e3a08a;
-  --j-tone-5: #c2b8a3;
-}
-
 .journal {
-  background: var(--j-ground);
-  background-image: none;
   color: var(--j-text);
   font-family: var(--font-sans);
   font-size: 15px;

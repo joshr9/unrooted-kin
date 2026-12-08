@@ -21,7 +21,7 @@ export function MapLegend({ onClose }: { onClose: () => void }) {
     <div className="w-[min(320px,calc(var(--vw)*100-24px))] rounded-2xl border border-line bg-panel p-4 shadow-float" role="dialog" aria-label="Map legend">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-serif text-[18px] font-semibold">Reading the map</h2>
-        <button onClick={onClose} aria-label="Close legend" className="rounded p-1 text-ink-faint hover:bg-black/5"><X className="size-4" /></button>
+        <button onClick={onClose} aria-label="Close legend" className="rounded p-1 text-ink-faint hover:bg-ink/6"><X className="size-4" /></button>
       </div>
       <ul className="space-y-2 text-[13.5px]">
         <li className="flex items-center gap-2.5"><Mark tone="visited"><Castle /></Mark> Somewhere the Kin have been</li>

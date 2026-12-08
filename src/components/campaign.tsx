@@ -8,7 +8,14 @@ import { Badge } from "./ui/badge";
 import { epName } from "@/domain/labels";
 import { initials } from "@/domain/characters";
 
-export const AVATAR_TONES = ["#e6ede4", "#f5ecd6", "#e3eaf0", "#ece4ef", "#f6e5dc", "#ece7dc"];
+export const AVATAR_TONES = [
+  "var(--color-forest-wash)",
+  "var(--color-gold-wash)",
+  "var(--color-sky-wash)",
+  "var(--color-plum-wash)",
+  "var(--color-rust-wash)",
+  "var(--color-parchment)",
+];
 
 /** Which of the six avatar tones (green, gold, sky, plum, rust, stone) a character wears. Stable per id. */
 export function characterTone(id: string): number {

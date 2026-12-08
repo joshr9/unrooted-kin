@@ -30,8 +30,8 @@ export function UnplacedPanel({
     <div className="w-[min(340px,calc(var(--vw)*100-24px))] rounded-2xl border border-line bg-panel shadow-float">
       <div className="flex items-start justify-between gap-2 border-b border-line px-4 py-3">
         <div>
-          <h2 className="font-book text-[20px] font-semibold">Unplaced locations</h2>
-          <p className="text-[12px] text-ink-soft">
+          <h2 className="font-book text-xl font-semibold">Unplaced locations</h2>
+          <p className="text-xs text-ink-soft">
             The notes don't establish where these are{canEdit ? ". Place them by hand." : "."}
           </p>
         </div>
@@ -41,15 +41,15 @@ export function UnplacedPanel({
         <Input placeholder="Filter…" value={q} onChange={(e) => setQ(e.target.value)} className="h-8" />
       </div>
       <ul className="max-h-[calc(var(--dvh)*46)] space-y-0.5 overflow-y-auto p-2">
-        {shown.length === 0 && <li className="p-3 text-[13px] text-ink-faint">Everything in view is placed.</li>}
+        {shown.length === 0 && <li className="p-3 text-sm text-ink-faint">Everything in view is placed.</li>}
         {shown.map((l) => (
           <li key={l.location.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-ink/4">
             <button className="min-w-0 flex-1 text-left" onClick={() => onSelect(l.location.id)}>
               <span className="flex items-center gap-1.5">
-                <span className="truncate font-book text-[16px] font-semibold">{l.name}</span>
+                <span className="truncate font-book text-lg font-semibold">{l.name}</span>
                 {l.positionNeeded && <AlertTriangle className="size-3.5 shrink-0 text-rust" aria-label="Updated position needed" />}
               </span>
-              <span className="block truncate text-[11.5px] text-ink-faint">
+              <span className="block truncate text-xs text-ink-faint">
                 {l.positionNeeded ? "Updated position needed · " : ""}
                 {l.status.visited ? `${l.status.visitCount} visit${l.status.visitCount === 1 ? "" : "s"}` : "named only"}
                 {l.location.positionNote ? ` · ${l.location.positionNote}` : ""}
@@ -61,7 +61,7 @@ export function UnplacedPanel({
               canEdit && (
                 <button
                   onClick={() => onPlace(l.location.id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-2 py-1 text-[12px] font-medium text-forest hover:border-forest"
+                  className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-2 py-1 text-xs font-medium text-forest hover:border-forest"
                 >
                   <Compass className="size-3.5" /> Place
                 </button>
@@ -70,7 +70,7 @@ export function UnplacedPanel({
           </li>
         ))}
       </ul>
-      <p className="border-t border-line px-4 py-2 text-[11.5px] text-ink-faint">{atlas.data.locations.length} places in the atlas</p>
+      <p className="border-t border-line px-4 py-2 text-xs text-ink-faint">{atlas.data.locations.length} places in the atlas</p>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export function CampaignTimeline({ m }: { m: JournalModel }) {
       {/* On compact screens this line only appears while the timeline is lighting something. */}
       <div className="j-tl-head mb-1.5 flex items-baseline gap-2.5" data-active={highlight.mode !== "none" || undefined}>
         <p className="j-eyebrow j-tl-eyebrow">Campaign · {journal.sessions.length} sessions</p>
-        <span className={`flex min-w-0 items-center gap-1.5 text-[13px] ${hintTone}`} aria-live="polite">
+        <span className={`flex min-w-0 items-center gap-1.5 text-sm ${hintTone}`} aria-live="polite">
           {toned && <span className="size-2.5 flex-none rounded-full bg-(--j-hl)" aria-hidden />}
           <span className="truncate">{highlight.hint}</span>
         </span>

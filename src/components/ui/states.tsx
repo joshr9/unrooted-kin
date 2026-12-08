@@ -8,7 +8,7 @@ export function Spinner({ className }: { className?: string }) {
 
 export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 p-10 text-sm text-ink-soft">
+    <div role="status" className="flex items-center justify-center gap-2 p-10 text-ui text-ink-soft">
       <Spinner /> {label}
     </div>
   );
@@ -18,15 +18,15 @@ export function EmptyState({ icon, title, children, className }: { icon?: ReactN
   return (
     <div className={cn("flex flex-col items-center rounded-xl border border-dashed border-line px-6 py-10 text-center", className)}>
       {icon && <div className="mb-3 text-ink-faint [&_svg]:size-6">{icon}</div>}
-      <p className="font-book text-lg font-medium text-ink">{title}</p>
-      {children && <div className="mt-1 max-w-sm text-sm text-ink-soft">{children}</div>}
+      <p className="font-book text-xl font-medium text-ink">{title}</p>
+      {children && <div className="mt-1 max-w-sm text-ui text-ink-soft">{children}</div>}
     </div>
   );
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
-    <div role="alert" className="m-4 rounded-xl border border-rust/30 bg-rust-wash p-4 text-sm text-rust">
+    <div role="alert" className="m-4 rounded-xl border border-rust/30 bg-rust-wash p-4 text-ui text-rust">
       <div className="flex items-center gap-2 font-medium">
         <AlertTriangle className="size-4" /> Something went wrong
       </div>

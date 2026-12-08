@@ -7,6 +7,18 @@ import { SaveStatusProvider } from "./app/data";
 import { SessionProvider } from "./app/session";
 import { CampaignGate } from "./features/auth/AuthGate";
 import { LoadingBlock } from "./components/ui/states";
+// Fonts are bundled with the app (no third-party request). Variable fonts cover every weight in one file.
+import "@fontsource/alegreya-sans/400.css";
+import "@fontsource/alegreya-sans/400-italic.css";
+import "@fontsource/alegreya-sans/500.css";
+import "@fontsource/alegreya-sans/700.css";
+import "@fontsource/alegreya-sc/400.css";
+import "@fontsource/alegreya-sc/700.css";
+import "@fontsource-variable/libre-baskerville/wght.css";
+import "@fontsource-variable/libre-baskerville/wght-italic.css";
+import "@fontsource-variable/cinzel/wght.css";
+import "@fontsource-variable/grenze-gotisch/wght.css";
+import "@fontsource-variable/caveat/wght.css";
 import "./index.css";
 
 /** Each screen loads on first visit (the map engine alone is ~1 MB), keeping first load light. */

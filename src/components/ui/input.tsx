@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement, useId, type ComponentProps, typ
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full rounded-lg border border-line-field bg-card px-3 text-sm text-ink max-md:text-base placeholder:text-ink-faint focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 disabled:opacity-60";
+  "w-full rounded-lg border border-line-field bg-card px-3 text-ui text-ink max-md:text-lg placeholder:text-ink-faint focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 disabled:opacity-60";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(field, "h-9 max-md:h-11", className)} {...props} />;
@@ -17,7 +17,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 }
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
-  return <label className={cn("mb-1.5 block text-[12.5px] font-medium text-ink-soft", className)} {...props} />;
+  return <label className={cn("mb-1.5 block text-sm font-medium text-ink-soft", className)} {...props} />;
 }
 
 const CONTROLS: unknown[] = [Input, Textarea, Select, "input", "textarea", "select"];
@@ -62,7 +62,7 @@ export function PickMany({
   const on = new Set(value);
   return (
     <div role="group" aria-label={label} className={cn("flex max-h-40 flex-wrap content-start gap-1.5 overflow-y-auto overscroll-contain rounded-lg border border-line-field bg-card p-1.5", className)}>
-      {options.length === 0 && <p className="px-1.5 py-1 text-[13px] text-ink-faint">Nothing to pick yet.</p>}
+      {options.length === 0 && <p className="px-1.5 py-1 text-sm text-ink-faint">Nothing to pick yet.</p>}
       {options.map((o) => {
         const picked = on.has(o.id);
         return (
@@ -72,7 +72,7 @@ export function PickMany({
             aria-pressed={picked}
             onClick={() => onChange(picked ? value.filter((v) => v !== o.id) : [...value, o.id])}
             className={cn(
-              "rounded-full border px-2.5 py-1 text-[13px] leading-tight max-md:min-h-9 max-md:px-3 max-md:text-[14px]",
+              "rounded-full border px-2.5 py-1 text-sm leading-tight max-md:min-h-9 max-md:px-3 max-md:text-ui",
               picked ? "border-forest bg-forest-wash font-medium text-forest" : "border-line text-ink-soft hover:border-ink-faint hover:text-ink",
             )}
           >

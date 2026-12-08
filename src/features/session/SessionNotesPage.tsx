@@ -211,7 +211,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
         <TableTop stage={stage} />
       ) : (
         <>
-          <Link to="/session" className="inline-flex items-center gap-1 text-[13px] text-ink-faint hover:text-forest"><ArrowLeft className="size-3.5" /> At the table</Link>
+          <Link to="/session" className="inline-flex items-center gap-1 text-sm text-ink-faint hover:text-forest"><ArrowLeft className="size-3.5" /> At the table</Link>
           <div className="mt-2">
             <EditorialHeader title={done ? "Tonight's notes" : "Session notes"} />
           </div>
@@ -221,7 +221,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
       <div className="sticky top-0 z-10 -mx-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-ivory/95 px-1 py-2 backdrop-blur">
         {!done && <TurnStrip className="basis-full" />}
         <SaveBadge save={save} demo={mode === "demo"} />
-        <span className="text-[12.5px] text-ink-faint">{words.toLocaleString()} words</span>
+        <span className="text-sm text-ink-faint">{words.toLocaleString()} words</span>
         <span className="ml-auto flex gap-2">
           {done ? (
             !sorted && (
@@ -239,7 +239,7 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
 
       {done ? (
         <div className="mt-4">
-          <p className="rounded-xl border border-forest/30 bg-forest-wash/40 px-4 py-3 text-[14px] text-forest-deep">
+          <p className="rounded-xl border border-forest/30 bg-forest-wash/40 px-4 py-3 text-ui text-forest-deep">
             {save.state === "saved"
               ? sorted
                 ? "These notes have been sorted into an episode."
@@ -255,15 +255,15 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           <div className="min-w-0">
             <details className="mt-3 rounded-xl border border-line bg-panel lg:hidden">
-              <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">From the party tonight ({tonight.filter((n) => !n.private).length})</summary>
+              <summary className="cursor-pointer px-4 py-2 text-ui text-ink-soft">From the party tonight ({tonight.filter((n) => !n.private).length})</summary>
               <MemoryRail text={text} onAdd={add} className="px-4 pb-4" />
             </details>
             <details className="mt-2 rounded-xl border border-line bg-panel lg:hidden">
-              <summary className="cursor-pointer px-4 py-2 text-[13.5px] text-ink-soft">The party</summary>
+              <summary className="cursor-pointer px-4 py-2 text-ui text-ink-soft">The party</summary>
               <Reference className="px-4 pb-4" />
             </details>
-            <p className="mt-3 text-[13px] text-ink-soft">
-              Write the way you always do; a blank line starts a new beat. Type <kbd className="rounded border border-line px-1 font-mono text-[12px]">@</kbd> to pick a person or place, or to mark a new name. Saved as you type.
+            <p className="mt-3 text-sm text-ink-soft">
+              Write the way you always do; a blank line starts a new beat. Type <kbd className="rounded border border-line px-1 font-mono text-xs">@</kbd> to pick a person or place, or to mark a new name. Saved as you type.
             </p>
             <TaggingEditor value={text} onChange={setText} data={data} />
           </div>
@@ -281,18 +281,18 @@ function NotesEditor({ initial, atTable }: { initial: Note | null; atTable?: boo
 function SaveBadge({ save, demo }: { save: SaveState; demo: boolean }) {
   if (save.state === "offline")
     return (
-      <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-gold-wash px-2.5 py-0.5 text-[12.5px] font-medium text-gold-ink">
+      <span role="status" className="inline-flex items-center gap-1.5 rounded-full bg-gold-wash px-2.5 py-0.5 text-sm font-medium text-gold-ink">
         <CloudOff className="size-3.5" /> No connection: kept on this device, will save when back online
       </span>
     );
   if (save.state === "saving" || save.state === "pending")
     return (
-      <span role="status" className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-soft">
+      <span role="status" className="inline-flex items-center gap-1.5 text-sm text-ink-soft">
         <Loader2 className="size-3.5 animate-spin" /> Saving…
       </span>
     );
   return (
-    <span role="status" className="inline-flex items-center gap-1.5 text-[12.5px] text-forest">
+    <span role="status" className="inline-flex items-center gap-1.5 text-sm text-forest">
       <Check className="size-3.5" /> {save.at ? `Saved${demo ? " in this browser" : ""} · ${time(save.at)}` : "Nothing written yet"}
     </span>
   );
@@ -336,7 +336,7 @@ const underline: Record<EntityKind, string> = {
 };
 
 // Shared by the textarea and the layer behind it, so the underlines sit under the words.
-const TEXT = "w-full font-book text-[18px] leading-[1.7] px-4 py-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere]";
+const TEXT = "w-full font-book text-xl leading-[1.7] px-4 py-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere]";
 
 function TaggingEditor({ value, onChange, data }: { value: string; onChange: (v: string) => void; data: CampaignData }) {
   const area = useRef<HTMLTextAreaElement>(null);
@@ -462,15 +462,15 @@ function TaggingEditor({ value, onChange, data }: { value: string; onChange: (v:
                   e.preventDefault();
                   pick(c);
                 }}
-                className={cn("flex w-full items-center gap-2 px-3 py-2 text-left text-[14px]", i === active ? "bg-forest-wash text-forest-deep" : "hover:bg-panel")}
+                className={cn("flex w-full items-center gap-2 px-3 py-2 text-left text-ui", i === active ? "bg-forest-wash text-forest-deep" : "hover:bg-panel")}
               >
                 <Icon className="size-3.5 shrink-0 opacity-70" />
                 <span className="truncate">{c.name}</span>
-                {c.hint && <span className="ml-auto text-[11px] text-ink-faint">{c.hint}</span>}
+                {c.hint && <span className="ml-auto text-xs text-ink-faint">{c.hint}</span>}
               </button>
             );
           })}
-          <p className="border-t border-line px-3 py-1.5 text-[12px] text-ink-faint">
+          <p className="border-t border-line px-3 py-1.5 text-xs text-ink-faint">
             {tag!.query
               ? results.length
                 ? "Enter to pick · keep typing for a new name"
@@ -480,7 +480,7 @@ function TaggingEditor({ value, onChange, data }: { value: string; onChange: (v:
         </div>
       )}
       {tagged.size > 0 && (
-        <p className="border-t border-line px-4 py-2 text-[12px] text-ink-faint">
+        <p className="border-t border-line px-4 py-2 text-xs text-ink-faint">
           New names so far: {[...tagged].join(", ")}
         </p>
       )}
@@ -492,7 +492,7 @@ function TaggingEditor({ value, onChange, data }: { value: string; onChange: (v:
 function NotesProse({ text }: { text: string }) {
   const paras = stripTags(text).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   return (
-    <div className="notes-prose mt-4 space-y-4 font-book text-[18px] leading-relaxed">
+    <div className="notes-prose mt-4 space-y-4 font-book text-xl leading-relaxed">
       {paras.map((p, i) => <p key={i} className="whitespace-pre-wrap">{p}</p>)}
     </div>
   );
@@ -506,15 +506,15 @@ function ReadNotes({ note }: { note: Note }) {
   const who = (note.authorCharacterId && data.characters.find((c) => c.id === note.authorCharacterId)?.name) || note.authorName || "The note taker";
   return (
     <PageFrame>
-      <Link to="/session" className="inline-flex items-center gap-1 text-[13px] text-ink-faint hover:text-forest"><ArrowLeft className="size-3.5" /> At the table</Link>
+      <Link to="/session" className="inline-flex items-center gap-1 text-sm text-ink-faint hover:text-forest"><ArrowLeft className="size-3.5" /> At the table</Link>
       <div className="mt-2"><EditorialHeader title="Session notes" /></div>
-      <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-soft">
+      <p className="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-ink-soft">
         {who}'s notes from {day(note.createdAt)} · {wordCount(note.body).toLocaleString()} words · last saved {time(lastWritten(note))} ·{" "}
         {sorted ? "sorted" : note.status === "done" ? "finished" : "still writing"}
       </p>
-      <p className="mt-1 text-[12px] text-ink-faint">Only {who} can edit these. Refresh to see what's been added since you opened them.</p>
+      <p className="mt-1 text-xs text-ink-faint">Only {who} can edit these. Refresh to see what's been added since you opened them.</p>
       {episode ? (
-        <p className="mt-3 text-[14px]">Sorted into <Link to={`/journal/${episode.id}`} className="font-medium text-forest underline">{episode.title}</Link>.</p>
+        <p className="mt-3 text-ui">Sorted into <Link to={`/journal/${episode.id}`} className="font-medium text-forest underline">{episode.title}</Link>.</p>
       ) : (
         canEdit && isFinished(note) && (
           <Button className="mt-3" variant="primary" size="sm" asChild><Link to={`/journal/new?notes=${note.id}`}>Sort into an episode</Link></Button>

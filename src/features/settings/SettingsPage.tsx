@@ -22,8 +22,8 @@ import { PageFrame } from "../journal/JournalPage";
 function Section({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
-      <h2 className="font-serif text-[24px] font-semibold">{title}</h2>
-      {description && <div className="mt-0.5 mb-4 text-[13.5px] text-ink-soft">{description}</div>}
+      <h2 className="font-serif text-3xl font-semibold">{title}</h2>
+      {description && <div className="mt-0.5 mb-4 text-ui text-ink-soft">{description}</div>}
       {children}
     </section>
   );
@@ -36,7 +36,7 @@ export function SettingsPage() {
       <EditorialHeader title="Campaign settings" />
       <div className="mt-4 space-y-5">
         {mode === "demo" && (
-          <div className="flex gap-3 rounded-2xl border border-gold/50 bg-gold-wash/60 p-4 text-[13.5px] text-gold-ink">
+          <div className="flex gap-3 rounded-2xl border border-gold/50 bg-gold-wash/60 p-4 text-ui text-gold-ink">
             <AlertTriangle className="size-5 shrink-0" />
             <div>
               <strong>Demo mode.</strong> Everything you change is saved in this browser only — it isn't shared with the party and won't appear on other devices.
@@ -44,7 +44,7 @@ export function SettingsPage() {
             </div>
           </div>
         )}
-        {!canEdit && <p className="text-sm text-ink-soft">You're a <strong>player</strong> here: you can read and export everything, and add, edit and delete your own memories.</p>}
+        {!canEdit && <p className="text-ui text-ink-soft">You're a <strong>player</strong> here: you can read and export everything, and add, edit and delete your own memories.</p>}
         <Section title="My character" description="Who you play. Your memories carry their name and portrait.">
           <CharacterChoices />
         </Section>
@@ -73,13 +73,13 @@ function HistorySection() {
       description="Every change, newest first. Restoring puts the records back the way they were before that change (and is itself recorded, so it can be undone too)."
     >
       {history.isLoading && <LoadingBlock />}
-      {items.length === 0 && !history.isLoading && <p className="text-[13.5px] text-ink-faint">No changes yet.</p>}
+      {items.length === 0 && !history.isLoading && <p className="text-ui text-ink-faint">No changes yet.</p>}
       <ul className="divide-y divide-line">
         {shown.map((a) => (
           <li key={a.id} className="flex items-center gap-3 py-2">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] text-ink">{a.label}</p>
-              <p className="text-[12px] text-ink-faint">
+              <p className="truncate text-ui text-ink">{a.label}</p>
+              <p className="text-xs text-ink-faint">
                 {a.actor} · {new Date(a.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · {a.changes.length} record{a.changes.length === 1 ? "" : "s"}
               </p>
             </div>
@@ -104,7 +104,7 @@ function HistorySection() {
         ))}
       </ul>
       {items.length > 8 && (
-        <button className="mt-2 text-[13px] font-medium text-forest" onClick={() => setShowAll((x) => !x)}>
+        <button className="mt-2 text-sm font-medium text-forest" onClick={() => setShowAll((x) => !x)}>
           {showAll ? "Show fewer" : `Show all ${items.length}`}
         </button>
       )}
@@ -156,21 +156,21 @@ function MapRow({ map, canEdit }: { map: CampaignData["maps"][number]; canEdit: 
   return (
     <li className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card/60 p-3">
       <div className="flex h-20 w-28 items-center justify-center overflow-hidden rounded-lg border border-line bg-parchment">
-        {img.data ? <img src={img.data} alt="" className="h-full w-full object-cover" /> : <span className="text-[11px] text-ink-faint">No image</span>}
+        {img.data ? <img src={img.data} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-ink-faint">No image</span>}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-book text-[19px] font-semibold">{map.name} <span className="text-[13px] font-normal text-ink-faint">· {map.kind === "world" ? "world map" : `local map of ${parent?.name}`}</span></p>
-        <p className="text-[12.5px] text-ink-faint">{map.width}×{map.height}px · {placed} pins placed</p>
+        <p className="font-book text-xl font-semibold">{map.name} <span className="text-sm font-normal text-ink-faint">· {map.kind === "world" ? "world map" : `local map of ${parent?.name}`}</span></p>
+        <p className="text-sm text-ink-faint">{map.width}×{map.height}px · {placed} pins placed</p>
         {map.hasBakedInPins && (
-          <p className="mt-1 text-[12.5px] text-gold-ink">Screenshot with printed pins. They can't be removed from the picture — upload a clean export to replace it.</p>
+          <p className="mt-1 text-sm text-gold-ink">Screenshot with printed pins. They can't be removed from the picture — upload a clean export to replace it.</p>
         )}
-        {error && <p className="text-[12.5px] text-rust">{error}</p>}
+        {error && <p className="text-sm text-rust">{error}</p>}
       </div>
       {canEdit && (
         <div className="flex flex-col gap-1.5">
           <Button size="sm" onClick={() => ref.current?.click()} disabled={upload.isPending}><ImageUp /> {map.imagePath ? "Replace image" : "Upload image"}</Button>
           {map.imagePath && map.hasBakedInPins && (
-            <button className="text-[12px] text-ink-faint hover:text-ink" onClick={() => m.upsert("maps", [MapDef.parse({ ...map, hasBakedInPins: false, editedByUser: true })])}>
+            <button className="text-xs text-ink-faint hover:text-ink" onClick={() => m.upsert("maps", [MapDef.parse({ ...map, hasBakedInPins: false, editedByUser: true })])}>
               This one is clean (no printed pins)
             </button>
           )}
@@ -228,21 +228,21 @@ function TransferSection() {
         {canEdit && <Button onClick={() => ref.current?.click()}><FileUp /> Import JSON…</Button>}
         <input ref={ref} type="file" accept="application/json,.json" hidden onChange={(e) => { if (e.target.files?.[0]) pick(e.target.files[0]); e.target.value = ""; }} />
       </div>
-      {done && <p className="mt-3 text-[13px] text-forest">{done}</p>}
+      {done && <p className="mt-3 text-sm text-forest">{done}</p>}
       {preview && (
         <Dialog open onOpenChange={(o) => !o && setPreview(null)}>
           <DialogContent title="Preview import" description="Nothing has changed yet.">
             {!preview.ok ? (
               <div className="space-y-2">
-                <p className="text-sm font-medium text-rust">This file can't be imported:</p>
-                <ul className="list-disc space-y-1 pl-5 text-[13px] text-ink-soft">{preview.errors.map((e) => <li key={e}>{e}</li>)}</ul>
+                <p className="text-ui font-medium text-rust">This file can't be imported:</p>
+                <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">{preview.errors.map((e) => <li key={e}>{e}</li>)}</ul>
               </div>
             ) : (
               <div className="space-y-4">
-                <p className="text-[13px] text-ink-soft">
+                <p className="text-sm text-ink-soft">
                   “{preview.bundle.data.campaign.name}”, exported {new Date(preview.bundle.exportedAt).toLocaleString()}. Images included: <strong>no</strong>.
                 </p>
-                <table className="w-full text-[13px]">
+                <table className="w-full text-sm">
                   <thead><tr className="text-left text-ink-faint"><th className="font-normal">Collection</th><th className="font-normal">New</th><th className="font-normal">Changed</th><th className="font-normal">Removed</th></tr></thead>
                   <tbody>
                     {(Object.entries(preview.diff) as [CollectionKey, { added: number; changed: number; removed: number }][]).map(([k, d]) => (
@@ -253,12 +253,12 @@ function TransferSection() {
                   </tbody>
                 </table>
                 {preview.integrity.length > 0 && (
-                  <div className="rounded-lg bg-rust-wash p-3 text-[12.5px] text-rust">
+                  <div className="rounded-lg bg-rust-wash p-3 text-sm text-rust">
                     {preview.integrity.length} broken reference{preview.integrity.length === 1 ? "" : "s"}, e.g. {preview.integrity.slice(0, 3).map((i) => `${i.collection}/${i.id}.${i.field} → ${i.missing}`).join("; ")}. Fix the file before importing.
                   </div>
                 )}
                 <div className="rounded-lg border border-rust/30 p-3">
-                  <p className="text-[13px]">Importing <strong>replaces all campaign data</strong>{" "}with this file. Export first if you might want the current state back.</p>
+                  <p className="text-sm">Importing <strong>replaces all campaign data</strong>{" "}with this file. Export first if you might want the current state back.</p>
                   <Field label='Type "replace" to confirm'>
                     <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
                   </Field>
@@ -289,7 +289,7 @@ function SourceSection() {
       title="Source notes"
       description="The atlas was built from campaign-notes-part1.txt (Episodes 1–49) and campaign-notes-part2.md (Episodes 50–54). Re-importing adds anything missing and refreshes untouched records; anything a player edited or deleted is left alone, and nothing is duplicated."
     >
-      <p className="mb-3 text-[13px] text-ink-soft">{source} source episodes · {data.events.filter((e) => e.origin === "source").length} imported events</p>
+      <p className="mb-3 text-sm text-ink-soft">{source} source episodes · {data.events.filter((e) => e.origin === "source").length} imported events</p>
       {canEdit && (
         <Button
           disabled={busy}
@@ -309,11 +309,11 @@ function SourceSection() {
         </Button>
       )}
       {plan && (
-        <p className="mt-3 text-[13px] text-ink-soft">
+        <p className="mt-3 text-sm text-ink-soft">
           Done: {plan.inserted} added, {plan.updated} refreshed, {plan.unchanged} unchanged, {plan.removed} withdrawn, {plan.skippedUserEdited} kept because players changed them.
         </p>
       )}
-      {error && <p className="mt-2 text-[13px] text-rust">{error}</p>}
+      {error && <p className="mt-2 text-sm text-rust">{error}</p>}
     </Section>
   );
 }
@@ -372,7 +372,7 @@ function MembersSection() {
           const canLink = isOwner || mbr.user_id === user?.id;
           return (
             <li key={mbr.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
-              <span className="flex min-w-[180px] flex-1 items-center gap-2 truncate text-[14px]">
+              <span className="flex min-w-[180px] flex-1 items-center gap-2 truncate text-ui">
                 {ch ? <CharacterAvatar character={ch} size={28} /> : <span className="inline-block size-7 rounded-full border border-dashed border-line" />}
                 <span className="min-w-0 truncate">
                   {mbr.email ?? mbr.user_id}
@@ -384,7 +384,7 @@ function MembersSection() {
                   aria-label={`Character for ${mbr.email ?? "member"}`}
                   value={mbr.character_id ?? ""}
                   onChange={(e) => act(() => supabaseRepo!.setMemberCharacter(campaignId!, mbr.user_id, e.target.value || null))}
-                  className="h-8 w-auto max-w-[180px] text-[13px]"
+                  className="h-8 w-auto max-w-[180px] text-sm"
                 >
                   <option value="">No character</option>
                   {party.map((c) => {
@@ -393,10 +393,10 @@ function MembersSection() {
                   })}
                 </Select>
               ) : (
-                <span className="text-[13px] text-ink-soft">{ch?.name ?? "—"}</span>
+                <span className="text-sm text-ink-soft">{ch?.name ?? "—"}</span>
               )}
               {canSetRoles ? (
-                <Select aria-label={`Role for ${mbr.email ?? "member"}`} value={mbr.role} onChange={(e) => act(() => supabaseRepo!.setMemberRole(campaignId!, mbr.user_id, e.target.value as Role))} className="h-8 w-auto text-[13px]">
+                <Select aria-label={`Role for ${mbr.email ?? "member"}`} value={mbr.role} onChange={(e) => act(() => supabaseRepo!.setMemberRole(campaignId!, mbr.user_id, e.target.value as Role))} className="h-8 w-auto text-sm">
                   {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </Select>
               ) : <Badge>{ROLE_OPTIONS.find((r) => r.value === mbr.role)?.label ?? mbr.role}</Badge>}
@@ -432,8 +432,8 @@ function MembersSection() {
           <Button type="submit" variant="primary" className="mb-5"><UserPlus /> Add</Button>
         </form>
       )}
-      {notice && <p role="status" className="text-[13px] text-forest-deep">{notice}</p>}
-      {error && <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-[13px] text-rust">{error}</p>}
+      {notice && <p role="status" className="text-sm text-forest-deep">{notice}</p>}
+      {error && <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-sm text-rust">{error}</p>}
     </Section>
   );
 }

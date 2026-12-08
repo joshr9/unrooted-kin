@@ -84,7 +84,7 @@ export function TableHeader({ className }: { className?: string }) {
         title="At the table"
         action={
           here && (
-            <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest">
+            <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-forest">
               <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
             </Link>
           )
@@ -145,16 +145,16 @@ export function TonightsGoal({ className }: { className?: string }) {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && setDraft(null)}
           placeholder="What the party is after tonight"
-          className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-1.5 text-[14px] focus:border-forest focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-1.5 text-ui focus:border-forest focus:outline-none"
         />
-        <button type="submit" disabled={busy || !draft.trim()} className="text-[13px] font-medium text-forest hover:underline disabled:opacity-50">Save</button>
-        <button type="button" onClick={() => setDraft(null)} className="text-[13px] text-ink-soft hover:text-ink">Cancel</button>
+        <button type="submit" disabled={busy || !draft.trim()} className="text-sm font-medium text-forest hover:underline disabled:opacity-50">Save</button>
+        <button type="button" onClick={() => setDraft(null)} className="text-sm text-ink-soft hover:text-ink">Cancel</button>
       </form>
     );
 
   if (!goal)
     return (
-      <button type="button" onClick={() => setDraft("")} className={cn("inline-flex items-center gap-1.5 text-[13px] text-ink-soft hover:text-forest", className)}>
+      <button type="button" onClick={() => setDraft("")} className={cn("inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-forest", className)}>
         <Flag className="size-3.5" aria-hidden /> Set tonight's goal
       </button>
     );
@@ -162,14 +162,14 @@ export function TonightsGoal({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2 rounded-xl border border-forest/30 bg-forest-wash/40 px-4 py-2", className)}>
       <Flag className="size-4 shrink-0 text-forest" aria-hidden />
-      <p className="min-w-0 flex-1 text-[14px]">
-        <span className="font-ledger text-[12.5px] tracking-[0.04em] text-forest-deep">Tonight · </span>
+      <p className="min-w-0 flex-1 text-ui">
+        <span className="font-ledger text-sm tracking-[0.04em] text-forest-deep">Tonight · </span>
         <span className="font-book font-semibold">{goal.body}</span>
       </p>
       {dm && (
         <>
-          <button type="button" onClick={() => setDraft(goal.body)} className="shrink-0 text-[12.5px] text-ink-soft hover:text-forest">Edit</button>
-          <button type="button" onClick={clear} disabled={busy} className="shrink-0 text-[12.5px] text-ink-soft hover:text-rust">Clear</button>
+          <button type="button" onClick={() => setDraft(goal.body)} className="shrink-0 text-sm text-ink-soft hover:text-forest">Edit</button>
+          <button type="button" onClick={clear} disabled={busy} className="shrink-0 text-sm text-ink-soft hover:text-rust">Clear</button>
         </>
       )}
     </div>
@@ -193,13 +193,13 @@ export function TableRecap({ stage, className }: { stage: TableStage; className?
       <SortNotesBanner className="mt-3" />
       {last && (
         <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group mt-3 rounded-xl border border-gold/40 bg-gold-wash/40">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-[13.5px] text-ink-soft [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-ui text-ink-soft [&::-webkit-details-marker]:hidden">
             <ScrollText className="size-4 shrink-0 text-gold-ink" />
             <span className="min-w-0 flex-1 truncate">
               Previously on · <span className="font-book font-semibold text-ink">{last.title}</span>
               {here && !last.title.includes(here.name) && <span className="lg:hidden"> · {here.name}</span>}
             </span>
-            <span className="text-[12.5px] max-lg:hidden">{open ? "Hide" : "Show"}</span>
+            <span className="text-sm max-lg:hidden">{open ? "Hide" : "Show"}</span>
             <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" />
           </summary>
           <div className="px-2 pb-2"><PreviouslyOn compact /></div>
@@ -235,7 +235,7 @@ export function VitalsBar({ onOpen, className }: { onOpen: () => void; className
     >
       {items.map(([k, v]) => (
         <span key={k} className="shrink-0">
-          <span className="font-ledger text-[11.5px] text-ink-soft">{k}</span><b className="ml-[3px] font-book text-[15px]">{v}</b>
+          <span className="font-ledger text-xs text-ink-soft">{k}</span><b className="ml-[3px] font-book text-base">{v}</b>
         </span>
       ))}
     </button>
@@ -270,12 +270,12 @@ export function MySheet({
       {sheet?.stats ? (
         <>
           <SheetTabs sheet={{ ...sheet, stats: sheet.stats }} compact tab={tab} onTab={onTab} tabsClassName={tabsClassName} />
-          <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-forest hover:underline">
+          <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-forest hover:underline">
             Open in D&amp;D Beyond <ExternalLink className="size-3.5" aria-hidden />
           </a>
         </>
       ) : (
-        <Link to={`/characters/${me.id}`} className="text-[13.5px] text-forest hover:underline">
+        <Link to={`/characters/${me.id}`} className="text-ui text-forest hover:underline">
           {sheet ? "Your D&D Beyond stats haven’t come through yet: check your profile" : "Link your D&D Beyond sheet on your profile"}
         </Link>
       )}
@@ -308,9 +308,9 @@ export function Reference({ className }: { className?: string }) {
           <ul className="space-y-2.5">
             {threads.map(({ l }) => (
               <li key={l.id} className="rounded-xl border border-line bg-panel p-3">
-                <Link to={`/lore/${l.id}`} className="font-book text-[16px] font-semibold hover:text-forest">{l.title}</Link>
+                <Link to={`/lore/${l.id}`} className="font-book text-lg font-semibold hover:text-forest">{l.title}</Link>
                 <ThreadStrip beats={l.facts} episodes={data.episodes} compact className="mt-1.5" />
-                <p className="mt-1 line-clamp-2 text-[13px] text-ink-soft">
+                <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
                   {[...l.facts].sort((a, b) => (index.get(b.episodeId ?? "") ?? 0) - (index.get(a.episodeId ?? "") ?? 0))[0]?.text}
                 </p>
               </li>
@@ -341,17 +341,17 @@ function PartyMemberCard({ c, q }: { c: Character; q: LiveQuery | undefined }) {
       <div className="flex items-center gap-2">
         <Link to={`/characters/${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-forest">
           <CharacterAvatar character={c} size={26} />
-          <span className="truncate font-book text-[15px] font-medium">{c.name.split(" ")[0]}</span>
+          <span className="truncate font-book text-base font-medium">{c.name.split(" ")[0]}</span>
         </Link>
         {live ? (
-          <span className="shrink-0 font-sans text-[13px] tabular-nums" aria-label={`${hp ?? "unknown"} of ${max ?? "unknown"} hit points${live.temp ? `, ${live.temp} temporary` : ""}`}>
-            <b className={cn("text-[15px]", down && "text-rust")}>{hp ?? "—"}</b>
+          <span className="shrink-0 font-sans text-sm tabular-nums" aria-label={`${hp ?? "unknown"} of ${max ?? "unknown"} hit points${live.temp ? `, ${live.temp} temporary` : ""}`}>
+            <b className={cn("text-base", down && "text-rust")}>{hp ?? "—"}</b>
             <span className="text-ink-soft">/{max ?? "—"}</span>
-            {live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1 text-[11.5px] font-semibold text-sky">+{live.temp}</span>}
+            {live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1 text-xs font-semibold text-sky">+{live.temp}</span>}
           </span>
         ) : (
           s && (
-            <span className="shrink-0 font-sans text-[12px] text-ink-soft" title="Armor class · passive Perception">
+            <span className="shrink-0 font-sans text-xs text-ink-soft" title="Armor class · passive Perception">
               AC {s.ac ?? "—"} · PP {s.passivePerception ?? "—"}
             </span>
           )
@@ -363,7 +363,7 @@ function PartyMemberCard({ c, q }: { c: Character; q: LiveQuery | undefined }) {
         </div>
       )}
       {down && live && (
-        <p className="mt-1 flex items-center gap-1 text-[12.5px] text-rust">
+        <p className="mt-1 flex items-center gap-1 text-sm text-rust">
           <Skull className="size-3.5" aria-hidden />
           {live.deathSaves.stable ? "Stable" : `Down · saves ${live.deathSaves.successes} ✓ ${live.deathSaves.failures} ✗`}
         </p>
@@ -393,7 +393,7 @@ export function MemoryRail({ text, onAdd, className }: { text: string; onAdd: (l
     <section className={className}>
       <h2 className="eyebrow mb-1">From the party tonight</h2>
       {list.length === 0 ? (
-        <p className="text-[13px] text-ink-soft">What players jot at the table shows up here. Tap one to add it to your notes.</p>
+        <p className="text-sm text-ink-soft">What players jot at the table shows up here. Tap one to add it to your notes.</p>
       ) : (
         <ul className="space-y-2">
           {list.map((n) => {
@@ -401,17 +401,17 @@ export function MemoryRail({ text, onAdd, className }: { text: string; onAdd: (l
             const added = text.includes(n.body.trim().replace(/\s*\n\s*/g, " "));
             return (
               <li key={n.id} className="rounded-xl border border-line bg-card p-3">
-                <div className="flex items-center gap-2 text-[12.5px] text-ink-faint">
+                <div className="flex items-center gap-2 text-sm text-ink-faint">
                   {author && <CharacterAvatar character={author} size={20} />}
                   <span className="font-semibold text-ink-soft">{author?.name.split(" ")[0] ?? n.authorName ?? "A player"}</span>
                   <span>· {time(n.createdAt)}</span>
                 </div>
-                <p className="mt-1 font-hand text-[19px] leading-snug">{n.body}</p>
+                <p className="mt-1 font-hand text-xl leading-snug">{n.body}</p>
                 <button
                   type="button"
                   disabled={added}
                   onClick={() => onAdd(memoryLine(data, n))}
-                  className={cn("mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-medium", added ? "text-ink-faint" : "text-forest hover:underline")}
+                  className={cn("mt-1.5 inline-flex items-center gap-1 text-sm font-medium", added ? "text-ink-faint" : "text-forest hover:underline")}
                 >
                   {added ? <><Check className="size-3.5" /> In your notes</> : <><Plus className="size-3.5" /> Add to my notes</>}
                 </button>

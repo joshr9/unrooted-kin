@@ -68,7 +68,7 @@ export function ThreadStrip({
         ))}
       </div>
       {!compact && (
-        <div className="relative mt-1 h-4 text-[11px] text-ink-faint">
+        <div className="relative mt-1 h-4 text-xs text-ink-faint">
           {ticks.map((e) => (
             <span key={e.id} className="absolute -translate-x-1/2 tabular-nums" style={{ left: `${(((pos.get(e.id) ?? 0) + 0.5) / total) * 100}%` }}>
               {e.number}

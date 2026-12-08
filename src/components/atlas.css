@@ -177,7 +177,7 @@
   border-radius: 8px;
   background: var(--color-ink);
   color: var(--color-ivory);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   text-align: left;
   pointer-events: none;

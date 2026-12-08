@@ -64,7 +64,7 @@ export function CharacterPortrait({
       {flag && c.identityFlag && (
         <span
           title="Uncertain identity"
-          className="absolute top-2 right-2 flex h-5 items-center rounded-[10px] bg-[#fbf9f4]/90 px-[7px] font-sans text-[11px] text-[#7a5d1f]"
+          className="absolute top-2 right-2 flex h-5 items-center rounded-[10px] bg-[#fbf9f4]/90 px-[7px] font-sans text-xs text-[#7a5d1f]"
         >
           ?<span className="sr-only">Uncertain identity</span>
         </span>

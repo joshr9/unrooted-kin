@@ -44,8 +44,8 @@ export function TurnStrip({ className }: { className?: string }) {
     <section aria-label="Turn order" className={cn("rounded-xl border", mineNow ? "border-forest bg-forest-wash" : mineNext ? "border-gold bg-gold-wash/60" : "border-line bg-card", className)}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-left">
         <Swords className={cn("size-4 shrink-0", mineNow ? "text-forest" : "text-rust")} aria-hidden />
-        <span className="shrink-0 font-ledger text-[12.5px] text-ink-soft">Round {turns.round}</span>
-        <span className="min-w-0 flex-1 truncate text-[14.5px]">
+        <span className="shrink-0 font-ledger text-sm text-ink-soft">Round {turns.round}</span>
+        <span className="min-w-0 flex-1 truncate text-base">
           <b className={cn("font-semibold", mineNow && "text-forest-deep")}>{headline}</b>
           {after && <span className={cn(mineNext ? "font-semibold text-gold-ink" : "text-ink-soft")}> · {after}</span>}
         </span>
@@ -79,18 +79,18 @@ function TurnRow({ c, current, mine, q }: { c: SharedCombatant; current: boolean
     <li className={cn("rounded-lg px-2 py-1.5", current ? "bg-parchment" : "", c.kind === "lair" && "text-plum")} aria-current={current ? "step" : undefined}>
       <div className="flex items-center gap-2">
         <span className={cn("size-1.5 shrink-0 rounded-full", current ? "bg-rust" : "bg-transparent")} aria-hidden />
-        <span className={cn("min-w-0 flex-1 truncate text-[14px]", c.kind === "pc" ? "font-book font-semibold" : "", mine && "text-forest-deep")}>
+        <span className={cn("min-w-0 flex-1 truncate text-ui", c.kind === "pc" ? "font-book font-semibold" : "", mine && "text-forest-deep")}>
           {c.name}
-          {mine && <span className="ml-1 font-sans text-[12px] font-normal text-ink-soft">(you)</span>}
+          {mine && <span className="ml-1 font-sans text-xs font-normal text-ink-soft">(you)</span>}
         </span>
         {c.kind === "pc" && live && (
-          <span className="flex shrink-0 items-center gap-1.5 font-sans text-[12.5px] tabular-nums">
+          <span className="flex shrink-0 items-center gap-1.5 font-sans text-sm tabular-nums">
             <span className="h-1 w-10 overflow-hidden rounded-full bg-parchment" aria-hidden>
               <span className={cn("block h-full rounded-full", hpTone(hpPercent(hp, max)))} style={{ width: `${hpPercent(hp, max) ?? 0}%` }} />
             </span>
             <b className={cn(hp === 0 && "text-rust")}>{hp ?? "—"}</b>
             <span className="text-ink-soft">/{max ?? "—"}</span>
-            {live.temp > 0 && <span className="rounded bg-sky-wash px-1 text-[11px] font-semibold text-sky">+{live.temp}</span>}
+            {live.temp > 0 && <span className="rounded bg-sky-wash px-1 text-xs font-semibold text-sky">+{live.temp}</span>}
           </span>
         )}
       </div>

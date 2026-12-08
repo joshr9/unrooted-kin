@@ -302,14 +302,14 @@ export function MapPage() {
           <nav aria-label="Maps" className="pointer-events-auto flex items-center rounded-xl border border-line bg-panel/95 p-1 shadow-soft">
             <button
               onClick={() => openMap(worldMap!.id)}
-              className={cn("rounded-lg px-3 py-1.5 font-book text-[16px] font-semibold", mapDef.kind === "world" ? "bg-forest text-on-accent" : "text-ink-soft hover:text-ink")}
+              className={cn("rounded-lg px-3 py-1.5 font-book text-lg font-semibold", mapDef.kind === "world" ? "bg-forest text-on-accent" : "text-ink-soft hover:text-ink")}
             >
               {worldMap?.name ?? "World"}
             </button>
             {parentOfMap && (
               <>
                 <ChevronRight className="mx-0.5 size-4 text-ink-faint" />
-                <span className="rounded-lg bg-forest px-3 py-1.5 font-book text-[16px] font-semibold text-on-accent">{parentOfMap.name}</span>
+                <span className="rounded-lg bg-forest px-3 py-1.5 font-book text-lg font-semibold text-on-accent">{parentOfMap.name}</span>
               </>
             )}
           </nav>
@@ -320,7 +320,7 @@ export function MapPage() {
               aria-label="About the map artwork"
             >
               <Info className="size-4" />
-              <span className="invisible absolute top-10 left-0 w-64 rounded-lg border border-line bg-panel p-2.5 text-[12px] leading-snug text-ink-soft opacity-0 shadow-float transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100">
+              <span className="invisible absolute top-10 left-0 w-64 rounded-lg border border-line bg-panel p-2.5 text-xs leading-snug text-ink-soft opacity-0 shadow-float transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100">
                 The icons printed on this screenshot aren't interactive. Green pins are. A clean export (pins hidden in LegendKeeper) can replace it in Settings → Maps.
               </span>
             </span>
@@ -358,7 +358,7 @@ export function MapPage() {
             </div>
           )}
           {!editMode && unplaced.length > 0 && (
-            <button className="rounded-full bg-panel/85 px-2.5 py-1 text-[11.5px] text-ink-soft shadow-soft hover:text-ink" onClick={() => setUnplacedOpen((x) => !x)} aria-expanded={unplacedOpen}>
+            <button className="rounded-full bg-panel/85 px-2.5 py-1 text-xs text-ink-soft shadow-soft hover:text-ink" onClick={() => setUnplacedOpen((x) => !x)} aria-expanded={unplacedOpen}>
               {unplaced.length} places not on the map
             </button>
           )}
@@ -376,7 +376,7 @@ export function MapPage() {
         </div>
 
         {placing && (
-          <div className="absolute top-16 left-1/2 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-[13px] text-ivory shadow-float">
+          <div className="absolute top-16 left-1/2 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-sm text-ivory shadow-float">
             <MousePointerClick className="size-4" />
             {placing === "new" ? "Click the map where the new location is" : `Click the map to place ${atlas.locations.get(placing)?.name}`}
             <button className="ml-1 rounded p-0.5 hover:bg-card/15" onClick={() => setPlacing(null)} aria-label="Cancel placing">
@@ -385,7 +385,7 @@ export function MapPage() {
           </div>
         )}
         {selectedOnOtherMap && !placing && (
-          <div className="absolute top-16 left-1/2 z-[500] -translate-x-1/2 rounded-lg border border-line bg-panel/95 px-3 py-1.5 text-[12.5px] text-ink-soft shadow-soft">
+          <div className="absolute top-16 left-1/2 z-[500] -translate-x-1/2 rounded-lg border border-line bg-panel/95 px-3 py-1.5 text-sm text-ink-soft shadow-soft">
             {atlas.locations.get(selectedId!)!.name} isn't placed on this map yet
           </div>
         )}
@@ -453,7 +453,7 @@ function ToolButton({ label, pressed, onClick, children }: { label: string; pres
       {/* A real label on hover/focus, not just the browser's slow tooltip. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute top-full right-0 z-10 mt-1.5 rounded-md bg-ink px-2 py-1 text-[12px] whitespace-nowrap text-panel opacity-0 shadow-soft transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute top-full right-0 z-10 mt-1.5 rounded-md bg-ink px-2 py-1 text-xs whitespace-nowrap text-panel opacity-0 shadow-soft transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         {label}
       </span>

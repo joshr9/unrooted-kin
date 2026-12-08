@@ -51,9 +51,9 @@ export function PreviouslyOn({ compact }: { compact?: boolean }) {
   return (
     <section className={cn("mt-6 overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-gold-wash/80 to-panel", compact && "mt-0")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold/30 px-5 pt-4 pb-2">
-        <h2 className="flex items-center gap-2 font-serif text-[20px] font-semibold"><ScrollText className="size-5 text-gold-ink" /> Previously on…</h2>
+        <h2 className="flex items-center gap-2 font-serif text-xl font-semibold"><ScrollText className="size-5 text-gold-ink" /> Previously on…</h2>
         {where && (
-          <Link to={`/?loc=${where.id}`} className="text-[13px] text-ink-soft hover:text-forest">
+          <Link to={`/?loc=${where.id}`} className="text-sm text-ink-soft hover:text-forest">
             The Kin are in <span className="font-book font-semibold text-ink">{where.name}</span>
           </Link>
         )}
@@ -63,8 +63,8 @@ export function PreviouslyOn({ compact }: { compact?: boolean }) {
           <li key={e.id}>
             <Link to={`/journal/${e.id}`} className="group block">
               <EpisodeTag episode={e} />
-              <p className="font-book text-[18px] leading-snug font-semibold group-hover:text-forest">{e.title}</p>
-              <p className="mt-0.5 line-clamp-3 text-[14px] text-ink-soft">{e.summary}</p>
+              <p className="font-book text-xl leading-snug font-semibold group-hover:text-forest">{e.title}</p>
+              <p className="mt-0.5 line-clamp-3 text-ui text-ink-soft">{e.summary}</p>
             </Link>
           </li>
         ))}

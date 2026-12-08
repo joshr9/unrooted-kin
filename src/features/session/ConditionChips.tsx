@@ -18,7 +18,7 @@ export function ConditionChips({ conditions, className }: { conditions: Conditio
         {conditions.map((k) => {
           const entry = CONDITIONS.find((c) => c.name === k.name);
           const label = `${k.name}${k.level ? ` ${k.level}` : ""}${k.rounds ? ` · ${k.rounds}r` : ""}`;
-          const cls = "rounded-full border px-2 py-0.5 text-[11.5px]";
+          const cls = "rounded-full border px-2 py-0.5 text-xs";
           if (!entry) return <span key={k.name} className={cn(cls, "border-gold/50 bg-gold-wash text-gold-ink")}>{label}</span>;
           const on = open === k.name;
           return (
@@ -38,18 +38,18 @@ export function ConditionChips({ conditions, className }: { conditions: Conditio
       {rule && (
         <div className="mt-1.5 rounded-lg border border-gold/50 bg-gold-wash/40 p-2.5">
           <div className="flex items-start gap-2">
-            <p className="min-w-0 flex-1 font-book text-[14px] font-semibold">
+            <p className="min-w-0 flex-1 font-book text-ui font-semibold">
               {rule.name}
-              {shown?.level ? <span className="font-sans text-[12.5px] font-normal text-ink-soft"> · level {shown.level}</span> : null}
+              {shown?.level ? <span className="font-sans text-sm font-normal text-ink-soft"> · level {shown.level}</span> : null}
             </p>
             <button type="button" aria-label={`Close ${rule.name}`} onClick={() => setOpen(null)} className="-m-1 rounded p-1 text-ink-soft hover:text-ink">
               <X className="size-3.5" />
             </button>
           </div>
-          <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-snug">
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-snug">
             {rule.points.map((p) => <li key={p}>{p}</li>)}
           </ul>
-          <p className="mt-1.5 text-[10.5px] text-ink-faint">{RULES_SOURCE}</p>
+          <p className="mt-1.5 text-xs text-ink-faint">{RULES_SOURCE}</p>
         </div>
       )}
     </div>

@@ -123,9 +123,9 @@ export function MePage() {
         <div className="flex flex-wrap items-start gap-4 sm:gap-5">
           <CharacterAvatar character={me} size={72} />
           <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-[24px] leading-tight font-semibold sm:text-[28px]">{me.name}</h1>
-            {me.aliases.length > 0 && <p className="text-[14px] text-ink-soft italic">Also: {me.aliases.join(" · ")}</p>}
-            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{me.description}</p>
+            <h1 className="font-serif text-3xl leading-tight font-semibold sm:text-4xl">{me.name}</h1>
+            {me.aliases.length > 0 && <p className="text-ui text-ink-soft italic">Also: {me.aliases.join(" · ")}</p>}
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-ink-soft">{me.description}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" asChild><Link to={`/characters/${me.id}`}>Full character page</Link></Button>
               <Button size="sm" variant="ghost" onClick={() => setChanging(true)}><UserRound /> Not you?</Button>
@@ -144,7 +144,7 @@ export function MePage() {
               role="tab"
               aria-selected={shownView === v}
               onClick={() => setView(v)}
-              className={cn("min-h-8 flex-1 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.03em]", shownView === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+              className={cn("min-h-8 flex-1 rounded-md px-2 py-1 font-ledger text-ui tracking-[0.03em]", shownView === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
             >
               {label}
             </button>
@@ -155,7 +155,7 @@ export function MePage() {
       <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-2 lg:items-start">
         <div className={cn("min-w-0 space-y-8", me && phone(shownView === "memories"))}>
           <section className="rounded-2xl border border-line bg-panel p-5">
-            <h2 className="font-serif text-[22px] font-semibold">Quick note</h2>
+            <h2 className="font-serif text-2xl font-semibold">Quick note</h2>
             <form onSubmit={save} className="mt-2 space-y-2">
               <Textarea
                 value={body}
@@ -166,10 +166,10 @@ export function MePage() {
                 placeholder="A theory, a secret, something to ask the DM…"
                 rows={3}
                 aria-label="Quick note"
-                className="font-hand text-[21px] leading-snug"
+                className="font-hand text-2xl leading-snug"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-[13px] text-ink-soft">
+                <label className="flex items-center gap-2 text-sm text-ink-soft">
                   <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="accent-[var(--color-forest)]" />
                   <Lock className="size-3.5" /> Only me
                 </label>
@@ -180,8 +180,8 @@ export function MePage() {
 
           <section>
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-serif text-[26px] font-semibold">My memories <span className="text-[16px] font-normal text-ink-faint">{mine.length}</span></h2>
-              <div role="tablist" aria-label="Show" className="flex rounded-full border border-line bg-card p-0.5 text-[12.5px]">
+              <h2 className="font-serif text-3xl font-semibold">My memories <span className="text-lg font-normal text-ink-faint">{mine.length}</span></h2>
+              <div role="tablist" aria-label="Show" className="flex rounded-full border border-line bg-card p-0.5 text-sm">
                 {(["all", "shared", "private"] as const).map((f) => (
                   <button
                     key={f}
@@ -196,7 +196,7 @@ export function MePage() {
               </div>
             </div>
             {shown.length === 0 ? (
-              <p className="text-[13.5px] text-ink-faint">
+              <p className="text-ui text-ink-faint">
                 {mine.length === 0 ? "Nothing yet. Add a memory from any place, person or lore page, or jot one down at the table." : "None of these."}
               </p>
             ) : (
@@ -216,7 +216,7 @@ export function MePage() {
                     role="tab"
                     aria-selected={t.selected}
                     onClick={t.pick}
-                    className={cn("flex-1 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.04em]", t.selected ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+                    className={cn("flex-1 rounded-md px-2 py-1 font-ledger text-ui tracking-[0.04em]", t.selected ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
                   >
                     {t.label}
                   </button>
@@ -247,7 +247,7 @@ export function MePage() {
                     <li key={f.id} className="relative">
                       <span className="absolute top-2 -left-[21px] size-2.5 rounded-full bg-forest" />
                       <EpisodeTag episode={episode(f.episodeId)} />
-                      <p className="text-[13.5px]">{f.text} {f.certainty !== "fact" && <CertaintyBadge certainty={f.certainty} />}</p>
+                      <p className="text-ui">{f.text} {f.certainty !== "fact" && <CertaintyBadge certainty={f.certainty} />}</p>
                     </li>
                   ))}
                 </ol>
@@ -256,12 +256,12 @@ export function MePage() {
                   {encounters.slice(0, 6).map((e) => (
                     <li key={e.id}>
                       <EpisodeTag episode={episode(e.episodeId)} />
-                      <p className="text-[13.5px] font-medium">{e.title}</p>
+                      <p className="text-ui font-medium">{e.title}</p>
                     </li>
                   ))}
                 </ol>
               ) : (
-                <p className="text-[13px] text-ink-faint">Nothing recorded yet.</p>
+                <p className="text-sm text-ink-faint">Nothing recorded yet.</p>
               )}
             </section>
             {me.relationships.length > 0 && (
@@ -272,7 +272,7 @@ export function MePage() {
                     const other = char(r.characterId);
                     return other ? (
                       <li key={r.characterId}>
-                        <Link to={`/characters/${other.id}`} className="flex items-center gap-2 text-[13.5px] hover:text-forest">
+                        <Link to={`/characters/${other.id}`} className="flex items-center gap-2 text-ui hover:text-forest">
                           <CharacterAvatar character={other} size={26} />
                           <span><span className="font-medium">{other.name}</span> <span className="text-ink-faint">— {r.label}</span></span>
                         </Link>
@@ -288,7 +288,7 @@ export function MePage() {
                 <ul className="space-y-3">
                   {threads.map((l) => (
                     <li key={l.id} className="rounded-xl border border-line bg-panel p-3">
-                      <Link to={`/lore/${l.id}`} className="font-book text-[16px] font-semibold hover:text-forest">{l.title}</Link>
+                      <Link to={`/lore/${l.id}`} className="font-book text-lg font-semibold hover:text-forest">{l.title}</Link>
                       <ThreadStrip beats={l.facts} episodes={data.episodes} compact className="mt-2" />
                     </li>
                   ))}

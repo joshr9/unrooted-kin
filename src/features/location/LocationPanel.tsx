@@ -111,16 +111,16 @@ export function LocationPanel({
               )}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h2 className={cn("font-serif leading-tight font-semibold", compact ? "text-[26px]" : "text-[30px]")}>{loc.name}</h2>
+              <h2 className={cn("font-serif leading-tight font-semibold", compact ? "text-3xl" : "text-4xl")}>{loc.name}</h2>
               {status.visited ? (
-                <Badge tone="forest" className="text-[12.5px]"><Check /> Visited</Badge>
+                <Badge tone="forest" className="text-sm"><Check /> Visited</Badge>
               ) : (
-                <Badge tone="outline" className="text-[12.5px]">Not visited</Badge>
+                <Badge tone="outline" className="text-sm">Not visited</Badge>
               )}
             </div>
-            {loc.formerNames.length > 0 && <p className="text-[13px] text-ink-soft italic">formerly {loc.formerNames.join(", ")}</p>}
+            {loc.formerNames.length > 0 && <p className="text-sm text-ink-soft italic">formerly {loc.formerNames.join(", ")}</p>}
             {content.visitsInView.length > 0 ? (
-              <p className="mt-0.5 font-book text-[17px] text-ink-soft italic">
+              <p className="mt-0.5 font-book text-lg text-ink-soft italic">
                 {visitSpan(content.visitsInView.map((v) => atlas.episodesById.get(v.episodeId)))}
               </p>
             ) : null}
@@ -148,7 +148,7 @@ export function LocationPanel({
             {img.data ? (
               <img src={img.data} alt={location.name} className="aspect-[16/7] w-full rounded-xl border border-line object-cover" />
             ) : (
-              <button onClick={() => fileRef.current?.click()} className="flex aspect-[16/5] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-[13px] text-ink-faint hover:border-forest hover:text-forest">
+              <button onClick={() => fileRef.current?.click()} className="flex aspect-[16/5] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-sm text-ink-faint hover:border-forest hover:text-forest">
                 <ImagePlus className="size-5" /> Add an image of {location.name}
               </button>
             )}
@@ -156,9 +156,9 @@ export function LocationPanel({
           </div>
         )}
 
-        {location.description && <p className="mb-3 text-[13.5px] leading-relaxed text-ink-soft">{location.description}</p>}
+        {location.description && <p className="mb-3 text-ui leading-relaxed text-ink-soft">{location.description}</p>}
         {(unplaced || loc.positionNeeded) && location.positionNote && (
-          <p className="mb-3 rounded-lg bg-parchment/70 px-3 py-2 text-[12.5px] text-ink-soft"><Compass className="mr-1 inline size-3.5" />{location.positionNote}</p>
+          <p className="mb-3 rounded-lg bg-parchment/70 px-3 py-2 text-sm text-ink-soft"><Compass className="mr-1 inline size-3.5" />{location.positionNote}</p>
         )}
 
         <div className="mb-4 flex flex-wrap gap-2">
@@ -190,7 +190,7 @@ export function LocationPanel({
               <button
                 onClick={() => setVisitsOpen((x) => !x)}
                 aria-expanded={visitsOpen}
-                className="flex min-w-0 items-center gap-1.5 text-left text-[13px] text-ink-soft hover:text-ink"
+                className="flex min-w-0 items-center gap-1.5 text-left text-sm text-ink-soft hover:text-ink"
               >
                 <span className="eyebrow shrink-0">Visits</span>
                 <span className="truncate">{visitSpan(content.allVisits.map((v) => atlas.episodesById.get(v.episodeId)))}</span>
@@ -200,10 +200,10 @@ export function LocationPanel({
               <h3 className="eyebrow">Visits</h3>
             )}
             {canEdit && !addingVisit && (
-              <button className="shrink-0 text-[12px] font-medium text-forest" onClick={() => { setAddingVisit(true); setVisitsOpen(true); }}>+ Add visit</button>
+              <button className="shrink-0 text-xs font-medium text-forest" onClick={() => { setAddingVisit(true); setVisitsOpen(true); }}>+ Add visit</button>
             )}
           </div>
-          {content.allVisits.length === 0 && !addingVisit && <p className="text-[13px] text-ink-faint">No visits recorded — named in the notes only.</p>}
+          {content.allVisits.length === 0 && !addingVisit && <p className="text-sm text-ink-faint">No visits recorded — named in the notes only.</p>}
           <div className={cn("flex flex-wrap gap-1.5", !visitsOpen && "hidden")}>
             {content.allVisits.map((v) => {
               const ep = atlas.episodesById.get(v.episodeId);
@@ -214,7 +214,7 @@ export function LocationPanel({
                     onClick={() => onFocusEpisode(v.episodeId)}
                     title={[ep?.title, v.note].filter(Boolean).join(" — ")}
                     className={cn(
-                      "rounded-full border px-2.5 py-0.5 text-[12px] transition-colors",
+                      "rounded-full border px-2.5 py-0.5 text-xs transition-colors",
                       inView ? "border-forest/30 bg-forest-wash text-forest-deep" : "border-line text-ink-faint",
                     )}
                   >
@@ -244,7 +244,7 @@ export function LocationPanel({
             <h3 className="eyebrow mb-1.5">History</h3>
             <ol className="space-y-1.5 border-l border-line pl-3">
               {loc.appliedChanges.map((c) => (
-                <li key={c.id} className="text-[13px]">
+                <li key={c.id} className="text-sm">
                   <span className="font-medium text-ink">{epName(atlas.episodesById.get(c.episodeId))}:</span>{" "}
                   <span className="text-ink-soft">{[c.name && `renamed ${c.name}`, c.state].filter(Boolean).join(" — ")}</span>
                   {c.positionUnknown && !c.position && <span className="text-rust"> (position not recorded)</span>}
@@ -265,10 +265,10 @@ export function LocationPanel({
 
           <TabsContent value="events" className="pt-4">
             <div className="mb-3 flex items-baseline justify-between">
-              <h3 className="font-serif text-[24px] font-semibold">What happened here</h3>
-              {canEdit && <button className="text-[12px] font-medium text-forest" onClick={() => setEventOpen(true)}>+ Event</button>}
+              <h3 className="font-serif text-3xl font-semibold">What happened here</h3>
+              {canEdit && <button className="text-xs font-medium text-forest" onClick={() => setEventOpen(true)}>+ Event</button>}
             </div>
-            <p className="mb-3 text-[12px] text-ink-faint">{describeFilter(atlas.filter, atlas.data.episodes)}</p>
+            <p className="mb-3 text-xs text-ink-faint">{describeFilter(atlas.filter, atlas.data.episodes)}</p>
             {content.events.length === 0 && content.notes.dated.length === 0 ? (
               <EmptyState title="Nothing recorded here in this view" className="py-6">
                 Try “All history” on the timeline.
@@ -286,20 +286,20 @@ export function LocationPanel({
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <EpisodeTag episode={ep} />
-                            <h4 className="mt-0.5 font-book text-[19px] leading-snug font-semibold">{e.title}</h4>
-                            {sub && <p className="text-[12px] text-ink-faint">at {sub.name}</p>}
+                            <h4 className="mt-0.5 font-book text-xl leading-snug font-semibold">{e.title}</h4>
+                            {sub && <p className="text-xs text-ink-faint">at {sub.name}</p>}
                           </div>
                           {chars.length > 0 && <AvatarStack characters={chars} max={3} />}
                         </div>
-                        <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">{e.summary}</p>
+                        <p className="mt-1 text-ui leading-relaxed text-ink-soft">{e.summary}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                           {e.loreIds.map((id) => atlas.loreById.get(id)).filter(Boolean).map((l) => (
-                            <Link key={l!.id} to={`/lore/${l!.id}`} className="text-[12px] text-ink-faint hover:text-forest">#{l!.title}</Link>
+                            <Link key={l!.id} to={`/lore/${l!.id}`} className="text-xs text-ink-faint hover:text-forest">#{l!.title}</Link>
                           ))}
                           <span className="flex-1" />
                           <SourceLink source={e.sourceRefs[0]} />
                           {e.origin === "user" && <UserNoteMark />}
-                          {canEdit && <button className="text-[12px] text-ink-faint hover:text-ink" onClick={() => setEditEvent(e.id)}>Edit</button>}
+                          {canEdit && <button className="text-xs text-ink-faint hover:text-ink" onClick={() => setEditEvent(e.id)}>Edit</button>}
                         </div>
                       </article>
                     </li>
@@ -313,7 +313,7 @@ export function LocationPanel({
                 <ul className="space-y-2">{content.notes.dated.map(memory)}</ul>
                 {content.notes.undated.length > 0 && (
                   <>
-                    <p className="mt-3 mb-1.5 text-[12px] text-ink-faint">Not tied to an episode</p>
+                    <p className="mt-3 mb-1.5 text-xs text-ink-faint">Not tied to an episode</p>
                     <ul className="space-y-2">{content.notes.undated.map(memory)}</ul>
                   </>
                 )}
@@ -332,12 +332,12 @@ export function LocationPanel({
                       <CharacterAvatar character={character} size={40} />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="font-book text-[18px] leading-tight font-semibold">{character.name}</p>
+                          <p className="font-book text-xl leading-tight font-semibold">{character.name}</p>
                           {character.kind === "party" && <Badge tone="forest">Kin</Badge>}
                           {character.identityFlag && <Badge tone="gold" title={character.identityFlag}>?</Badge>}
                         </div>
-                        <p className="line-clamp-2 text-[13px] text-ink-soft">{character.description}</p>
-                        <p className="mt-1 text-[12px] text-ink-faint">
+                        <p className="line-clamp-2 text-sm text-ink-soft">{character.description}</p>
+                        <p className="mt-1 text-xs text-ink-faint">
                           Last here: {epName(atlas.episodesById.get(last.episodeId))} — {last.title}
                           {count > 1 && ` · ${count} appearances`}
                         </p>
@@ -358,13 +358,13 @@ export function LocationPanel({
                   <li key={lore.id} className="rounded-xl border border-line bg-card/60 p-3.5">
                     <Link to={`/lore/${lore.id}`} className="group">
                       <p className="eyebrow">{lore.kind === "thread" ? "story thread" : lore.kind}</p>
-                      <p className="font-book text-[18px] font-semibold group-hover:text-forest">{lore.title}</p>
+                      <p className="font-book text-xl font-semibold group-hover:text-forest">{lore.title}</p>
                     </Link>
-                    <p className="text-[13px] text-ink-soft">{lore.summary}</p>
+                    <p className="text-sm text-ink-soft">{lore.summary}</p>
                     {beats.length > 0 && (
                       <ul className="mt-2 space-y-1.5">
                         {beats.map((b) => (
-                          <li key={b.id} className="flex items-start gap-2 text-[13px]">
+                          <li key={b.id} className="flex items-start gap-2 text-sm">
                             <CertaintyBadge certainty={b.certainty} />
                             <span className="text-ink-soft">{b.text}</span>
                           </li>

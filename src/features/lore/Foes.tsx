@@ -19,9 +19,9 @@ export function FoesSection({ query }: { query: string }) {
   return (
     <section aria-labelledby="lore-foes">
       <div className="mt-[34px] mb-3 flex flex-wrap items-baseline gap-x-3">
-        <h2 id="lore-foes" className="font-serif text-[22px] font-semibold">Foes we've fought</h2>
-        <span className="font-sans text-[14px] text-ink-faint">{shown.length}</span>
-        <span className="font-book text-[16px] text-ink-faint italic">from the fights the DM saved, latest first</span>
+        <h2 id="lore-foes" className="font-serif text-2xl font-semibold">Foes we've fought</h2>
+        <span className="font-sans text-ui text-ink-faint">{shown.length}</span>
+        <span className="font-book text-lg text-ink-faint italic">from the fights the DM saved, latest first</span>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {shown.map((f) => (
@@ -30,14 +30,14 @@ export function FoesSection({ query }: { query: string }) {
               <Skull className="size-4" />
             </span>
             <div className="min-w-0 flex-1 font-sans">
-              <p className="truncate font-book text-[17px] font-semibold text-rust">{f.name}</p>
-              <p className="text-[13px] text-ink-soft">
+              <p className="truncate font-book text-lg font-semibold text-rust">{f.name}</p>
+              <p className="text-sm text-ink-soft">
                 Fought {times(f.fights)}
                 {f.count > f.fights && ` · ${f.count} in all`}
                 {f.defeated > 0 && ` · ${f.defeated === f.count ? "all" : f.defeated} defeated`}
               </p>
               {f.episodeIds.length > 0 && (
-                <p className="mt-1 flex flex-wrap gap-x-2 text-[13px]">
+                <p className="mt-1 flex flex-wrap gap-x-2 text-sm">
                   {f.episodeIds.map((id) => (
                     <Link key={id} to={`/journal/${id}`} className="text-forest underline underline-offset-[3px] hover:text-forest-deep">
                       Session {order.get(id) ?? "?"}

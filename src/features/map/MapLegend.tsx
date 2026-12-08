@@ -20,15 +20,15 @@ export function MapLegend({ onClose }: { onClose: () => void }) {
   return (
     <div className="w-[min(320px,calc(var(--vw)*100-24px))] rounded-2xl border border-line bg-panel p-4 shadow-float" role="dialog" aria-label="Map legend">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-serif text-[18px] font-semibold">Reading the map</h2>
+        <h2 className="font-serif text-xl font-semibold">Reading the map</h2>
         <button onClick={onClose} aria-label="Close legend" className="rounded p-1 text-ink-faint hover:bg-ink/6"><X className="size-4" /></button>
       </div>
-      <ul className="space-y-2 text-[13.5px]">
+      <ul className="space-y-2 text-ui">
         <li className="flex items-center gap-2.5"><Mark tone="visited"><Castle /></Mark> Somewhere the Kin have been</li>
         <li className="flex items-center gap-2.5"><Mark tone="named"><Castle /></Mark> Named in the notes, not visited yet</li>
         <li className="flex items-center gap-2.5"><Mark tone="map" small><Home /></Mark> On the map only (not in the notes yet)</li>
         <li className="flex items-center gap-2.5">
-          <span className="inline-grid size-[22px] shrink-0 place-items-center rounded-full bg-[#2f8a5a] text-[10px] font-semibold text-white shadow-[0_0_0_3px_#eac76c]">2</span>
+          <span className="inline-grid size-[22px] shrink-0 place-items-center rounded-full bg-[#2f8a5a] text-xs font-semibold text-white shadow-[0_0_0_3px_#eac76c]">2</span>
           A stop in the selected episode (gold numbers = order)
         </li>
         <li className="flex items-center gap-2.5">
@@ -36,12 +36,12 @@ export function MapLegend({ onClose }: { onClose: () => void }) {
           Journey: the next recorded stop, not a road or sea route
         </li>
         <li className="flex items-center gap-2.5">
-          <span className="shrink-0 rounded-full bg-[#2a2925] px-2 py-0.5 font-serif text-[10px] font-semibold tracking-wider text-[#f6e7bf] shadow-[0_0_0_2px_#eac76c]">THE KIN</span>
+          <span className="shrink-0 rounded-full bg-[#2a2925] px-2 py-0.5 font-serif text-xs font-semibold tracking-wider text-[#f6e7bf] shadow-[0_0_0_2px_#eac76c]">THE KIN</span>
           Where the party is in the selected episode
         </li>
       </ul>
       <p className="eyebrow mt-4 mb-1.5">Icons</p>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px] text-ink-soft">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-ink-soft">
         {[
           [Castle, "City"],
           [Home, "Town or village"],
@@ -60,13 +60,13 @@ export function MapLegend({ onClose }: { onClose: () => void }) {
         })}
       </div>
       <p className="eyebrow mt-4 mb-1.5">Tools</p>
-      <ul className="space-y-1 text-[13px] text-ink-soft">
+      <ul className="space-y-1 text-sm text-ink-soft">
         <li className="flex items-center gap-2"><MapPin className="size-3.5" /> Show or hide all place icons</li>
         <li className="flex items-center gap-2"><Layers className="size-3.5" /> Every place, or only where the Kin have been</li>
         <li className="flex items-center gap-2"><Pencil className="size-3.5" /> Edit: drag pins, add or place locations</li>
         <li className="flex items-center gap-2"><Maximize className="size-3.5" /> Show the whole map</li>
       </ul>
-      <p className="mt-3 text-[12px] text-ink-faint">Hover a place for its name and story; click it for everything that happened there.</p>
+      <p className="mt-3 text-xs text-ink-faint">Hover a place for its name and story; click it for everything that happened there.</p>
     </div>
   );
 }

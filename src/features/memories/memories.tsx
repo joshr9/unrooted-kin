@@ -53,12 +53,12 @@ export function WritingAs({ className }: { className?: string }) {
   const { user, mode } = useSession();
   if (me)
     return (
-      <span className={cn("inline-flex items-center gap-1.5 text-[13px] text-ink-soft", className)}>
+      <span className={cn("inline-flex items-center gap-1.5 text-sm text-ink-soft", className)}>
         <CharacterAvatar character={me} size={22} /> as <strong className="font-semibold text-ink">{me.name}</strong>
       </span>
     );
   return (
-    <span className={cn("text-[12.5px] text-ink-faint", className)}>
+    <span className={cn("text-sm text-ink-faint", className)}>
       {mode === "supabase" ? <>as {user?.email} · </> : null}
       <Link to="/me" className="font-medium text-forest hover:underline">Pick your character</Link>
     </span>
@@ -130,7 +130,7 @@ export function MemoryDialog({
         <form onSubmit={submit} className="space-y-4">
           {!askName && <WritingAs />}
           <Field label="What do you remember?">
-            <Textarea value={body} onChange={(e) => setBody(e.target.value)} required autoFocus rows={5} className="font-hand text-[20px] leading-snug" />
+            <Textarea value={body} onChange={(e) => setBody(e.target.value)} required autoFocus rows={5} className="font-hand text-xl leading-snug" />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Where">
@@ -156,12 +156,12 @@ export function MemoryDialog({
           </div>
           <label className="flex items-start gap-2.5 rounded-lg border border-line bg-card px-3 py-2.5">
             <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="mt-0.5 accent-[var(--color-forest)]" />
-            <span className="text-[13.5px]">
+            <span className="text-ui">
               <span className="font-medium">Only me</span>
-              <span className="block text-[12.5px] text-ink-faint">A private note: secrets and theories no one else sees, not even the DM.</span>
+              <span className="block text-sm text-ink-faint">A private note: secrets and theories no one else sees, not even the DM.</span>
             </span>
           </label>
-          {error && <p role="alert" className="text-[13px] text-rust">{error}</p>}
+          {error && <p role="alert" className="text-sm text-rust">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button variant="primary" type="submit" disabled={busy || !body.trim()}>
@@ -245,17 +245,17 @@ export function MemoryCard({
         {author ? (
           <Link to={`/characters/${author.id}`} className="flex min-w-0 items-center gap-1.5 hover:text-forest">
             <CharacterAvatar character={author} size={size === "sm" ? 22 : 26} />
-            <span className="truncate text-[13px] font-semibold">{author.name}</span>
+            <span className="truncate text-sm font-semibold">{author.name}</span>
           </Link>
         ) : showAuthor ? (
-          <span className="truncate text-[12.5px] text-ink-soft">{note.authorName || "A player"}</span>
+          <span className="truncate text-sm text-ink-soft">{note.authorName || "A player"}</span>
         ) : null}
-        <span className="shrink-0 text-[11.5px] text-ink-faint">{showAuthor || author ? "· " : ""}{whenText}</span>
+        <span className="shrink-0 text-xs text-ink-faint">{showAuthor || author ? "· " : ""}{whenText}</span>
         <span className="ml-auto shrink-0"><UserNoteMark private={note.private} /></span>
       </div>
-      <p className={cn("mt-1 font-hand leading-snug whitespace-pre-wrap text-ink", size === "sm" ? "text-[19px]" : "text-[20px]")}><LinkedNames text={note.body} /></p>
+      <p className={cn("mt-1 font-hand leading-snug whitespace-pre-wrap text-ink", size === "sm" ? "text-xl" : "text-xl")}><LinkedNames text={note.body} /></p>
       {(place || about || canEdit || canDelete) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           {place && (
             <Link to={`/?loc=${place.id}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-forest">
               <MapPin className="size-3.5" /> {place.name}

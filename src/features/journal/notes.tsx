@@ -81,7 +81,7 @@ export function OriginalNotes({ episodeId, line }: { episodeId: string; line: nu
 
   if (!paragraphs.length) return <p className="text-(--j-faint)">No text recorded.</p>;
   return (
-    <div className="j-notes max-w-[66ch] font-book text-[18px] leading-[1.75] text-(--j-body)">
+    <div className="j-notes max-w-[66ch] font-book text-xl leading-[1.75] text-(--j-body)">
       {paragraphs.map((p, i) => (
         <div
           key={p.line}

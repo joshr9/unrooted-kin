@@ -77,7 +77,7 @@ export function CharactersPage() {
           title="Who we’ve met"
           action={
             canEdit && (
-              <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
+              <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-ui text-forest hover:bg-forest-wash">
                 <Plus className="size-4" aria-hidden /> <span className="max-sm:sr-only">New character</span>
               </button>
             )
@@ -102,14 +102,14 @@ export function CharactersPage() {
               placeholder="Search everyone"
               value={q}
               onChange={(e) => setParam("q", e.target.value)}
-              className="h-[34px] w-full rounded-[17px] border border-line bg-panel pr-3 pl-[34px] text-[14px] text-ink placeholder:text-ink-faint focus:border-forest focus:outline-none"
+              className="h-[34px] w-full rounded-[17px] border border-line bg-panel pr-3 pl-[34px] text-ui text-ink placeholder:text-ink-faint focus:border-forest focus:outline-none"
             />
           </label>
           <select
             aria-label="Sort"
             value={prefs.sort}
             onChange={(e) => setPrefs({ sort: e.target.value as CastSort })}
-            className="h-[34px] rounded-lg bg-transparent px-1 text-[14px] text-ink-soft"
+            className="h-[34px] rounded-lg bg-transparent px-1 text-ui text-ink-soft"
           >
             <option value="recent">Seen lately</option>
             <option value="az">A–Z</option>
@@ -137,7 +137,7 @@ export function CharactersPage() {
         </div>
 
         {searching && (
-          <p className="mt-3.5 font-sans text-[15px] text-ink-soft" role="status">
+          <p className="mt-3.5 font-sans text-base text-ink-soft" role="status">
             {v.shown} {v.shown === 1 ? "match" : "matches"} for “{q.trim()}”.{" "}
             <button type="button" onClick={() => setParam("q", "")} className="text-forest underline underline-offset-[3px]">
               Clear
@@ -148,9 +148,9 @@ export function CharactersPage() {
         {v.kin.length > 0 && (
           <section className="mt-12" aria-labelledby="ch-kin">
             <div className="mb-[22px] flex flex-wrap items-baseline gap-x-3.5">
-              <h2 id="ch-kin" className="font-serif text-[28px] font-semibold">The Kin</h2>
+              <h2 id="ch-kin" className="font-serif text-4xl font-semibold">The Kin</h2>
               {v.companionLine.length > 0 && (
-                <span className="font-book text-[17px] text-ink-faint italic">
+                <span className="font-book text-lg text-ink-faint italic">
                   with{" "}
                   {v.companionLine.map((e, i) => (
                     <Fragment key={e.character.id}>
@@ -176,11 +176,11 @@ export function CharactersPage() {
         {v.sections.map((s) => (
           <section key={s.tier} className={v.kin.length || s !== v.sections[0] ? "mt-[72px]" : "mt-12"} aria-labelledby={`ch-${s.tier}`}>
             <div className="mb-[22px] flex flex-wrap items-baseline gap-x-3.5">
-              <h2 id={`ch-${s.tier}`} className="font-serif text-[28px] font-semibold">
+              <h2 id={`ch-${s.tier}`} className="font-serif text-4xl font-semibold">
                 {SECTION[s.tier].title}
-                <span className="ml-2.5 font-sans text-[15px] font-normal text-ink-faint">{s.items.length}</span>
+                <span className="ml-2.5 font-sans text-base font-normal text-ink-faint">{s.items.length}</span>
               </h2>
-              {SECTION[s.tier].note && <span className="font-book text-[17px] text-ink-faint italic">{SECTION[s.tier].note}</span>}
+              {SECTION[s.tier].note && <span className="font-book text-lg text-ink-faint italic">{SECTION[s.tier].note}</span>}
             </div>
             {s.list ? (
               <ul className="border-t border-line">
@@ -203,7 +203,7 @@ export function CharactersPage() {
         ))}
 
         {v.shown === 0 && (
-          <p className="mt-16 font-book text-[24px] text-ink-soft italic">
+          <p className="mt-16 font-book text-3xl text-ink-soft italic">
             {searching ? "No one by that name, alias or description." : "No one here yet."}
           </p>
         )}
@@ -238,7 +238,7 @@ function SheetLine({ entry }: { entry: CastEntry }) {
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
-    <span className="mt-1 block font-sans text-[14px] text-ink-soft">
+    <span className="mt-1 block font-sans text-ui text-ink-soft">
       {parts.map((p, i) => (
         <Fragment key={i}>
           {i > 0 && <span className="text-ink-faint"> · </span>}
@@ -258,24 +258,24 @@ function KinTile({ entry, me }: { entry: CastEntry; me: boolean }) {
     <Link to={`/characters/${c.id}`} className="ch-tile gap-4">
       <CharacterPortrait entry={entry} size="kin" flag />
       <span>
-        <span className="ch-name block font-book text-[21px] leading-[1.15] font-bold sm:text-[27px]">
+        <span className="ch-name block font-book text-2xl leading-[1.15] font-bold sm:text-3xl">
           {c.name}
           {me && <YouMark />}
         </span>
         <SheetLine entry={entry} />
         {desc && (
-          <span className="mt-1.5 hidden font-book text-[16px] leading-snug text-ink-soft sm:block">
+          <span className="mt-1.5 hidden font-book text-lg leading-snug text-ink-soft sm:block">
             <span className="line-clamp-2">{desc}</span>
           </span>
         )}
-        <span className="mt-1.5 block font-sans text-[13px] text-ink-faint">{seen}</span>
+        <span className="mt-1.5 block font-sans text-sm text-ink-faint">{seen}</span>
       </span>
     </Link>
   );
 }
 
 function YouMark() {
-  return <span className="ml-2 font-sans text-[12px] font-medium tracking-[0.06em] text-forest">YOU</span>;
+  return <span className="ml-2 font-sans text-xs font-medium tracking-[0.06em] text-forest">YOU</span>;
 }
 
 function Tile({ entry, meta, me }: { entry: CastEntry; meta: string; me: boolean }) {
@@ -284,11 +284,11 @@ function Tile({ entry, meta, me }: { entry: CastEntry; meta: string; me: boolean
     <Link to={`/characters/${c.id}`} className="ch-tile gap-2.5">
       <CharacterPortrait entry={entry} size="tile" flag />
       <span>
-        <span className="ch-name block font-book text-[17px] leading-[1.2] font-bold">
+        <span className="ch-name block font-book text-lg leading-[1.2] font-bold">
           {c.name}
           {me && <YouMark />}
         </span>
-        <span className="block font-sans text-[12.5px] text-ink-faint">{meta}</span>
+        <span className="block font-sans text-sm text-ink-faint">{meta}</span>
       </span>
     </Link>
   );
@@ -299,12 +299,12 @@ function Row({ entry, me }: { entry: CastEntry; me: boolean }) {
   return (
     <Link to={`/characters/${c.id}`} className="ch-row flex items-center gap-4 rounded-[4px] px-2 py-2.5">
       <CharacterPortrait entry={entry} size="thumb" />
-      <span className="ch-name min-w-0 flex-1 font-book text-[17px] font-bold sm:w-[220px] sm:flex-none">
+      <span className="ch-name min-w-0 flex-1 font-book text-lg font-bold sm:w-[220px] sm:flex-none">
         {c.name}
         {me && <YouMark />}
       </span>
-      <span className="hidden min-w-0 flex-1 truncate font-sans text-[15px] text-ink-soft sm:block">{shortDescription(c.description)}</span>
-      <span className="hidden w-[190px] shrink-0 text-right font-sans text-[13px] text-ink-faint md:block">{metAt(entry)}</span>
+      <span className="hidden min-w-0 flex-1 truncate font-sans text-base text-ink-soft sm:block">{shortDescription(c.description)}</span>
+      <span className="hidden w-[190px] shrink-0 text-right font-sans text-sm text-ink-faint md:block">{metAt(entry)}</span>
     </Link>
   );
 }

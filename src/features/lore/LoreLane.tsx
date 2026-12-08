@@ -8,11 +8,11 @@ import { CharacterPortrait } from "../characters/CharacterPortrait";
 import type { LaneData } from "./model";
 
 const SIZE = {
-  thread: { track: 64, dot: 13, title: "text-[19px]", clamp: "line-clamp-2", pad: "py-2.5" },
-  mystery: { track: 64, dot: 13, title: "text-[19px] italic", clamp: "line-clamp-1", pad: "py-2.5" },
-  faction: { track: 46, dot: 11, title: "text-[16.5px]", clamp: "", pad: "py-[5px]" },
-  item: { track: 34, dot: 11, title: "text-[15.5px]", clamp: "", pad: "py-[5px]" },
-  other: { track: 34, dot: 11, title: "text-[15.5px]", clamp: "", pad: "py-[5px]" },
+  thread: { track: 64, dot: 13, title: "text-xl", clamp: "line-clamp-2", pad: "py-2.5" },
+  mystery: { track: 64, dot: 13, title: "text-xl italic", clamp: "line-clamp-1", pad: "py-2.5" },
+  faction: { track: 46, dot: 11, title: "text-lg", clamp: "", pad: "py-[5px]" },
+  item: { track: 34, dot: 11, title: "text-base", clamp: "", pad: "py-[5px]" },
+  other: { track: 34, dot: 11, title: "text-base", clamp: "", pad: "py-[5px]" },
 } as const;
 
 /** One lore entry as a lane: its title block, then its beats and mentions on the shared axis. */
@@ -58,8 +58,8 @@ export const LoreLane = memo(function LoreLane({
         className="lore-lab flex w-[290px] flex-none flex-col justify-center self-stretch rounded-md py-1 pr-4 pl-2"
       >
         <span className={cn("lore-name block font-book leading-[1.2] font-bold", s.title)}>{l.title}</span>
-        {big && l.summary && <span className={cn("mt-0.5 block font-sans text-[13px] leading-[1.35] text-ink-soft", s.clamp)}>{l.summary}</span>}
-        <span className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-[12px] text-ink-faint">
+        {big && l.summary && <span className={cn("mt-0.5 block font-sans text-sm leading-[1.35] text-ink-soft", s.clamp)}>{l.summary}</span>}
+        <span className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-xs text-ink-faint">
           {faces.length > 0 && (
             <span className="mr-1 flex" aria-hidden>
               {faces.map((e) => (
@@ -69,7 +69,7 @@ export const LoreLane = memo(function LoreLane({
           )}
           <span>{laneMeta(group, t, members.length)}</span>
           {big && lane.lately && (
-            <span className="lore-lately flex-none rounded-[8px] border px-1.5 text-[10px] tracking-[0.08em]">ACTIVE LATELY</span>
+            <span className="lore-lately flex-none rounded-[8px] border px-1.5 text-xs tracking-[0.08em]">ACTIVE LATELY</span>
           )}
         </span>
       </Link>

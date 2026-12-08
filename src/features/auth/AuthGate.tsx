@@ -20,7 +20,7 @@ function Frame({ children }: { children: ReactNode }) {
       <div className="w-full max-w-[420px] rounded-2xl border border-line bg-panel p-7 shadow-float">
         <div className="mb-5 flex items-center gap-2.5">
           <img src="/compass.svg" alt="" className="size-8" />
-          <span className="font-wordmark text-[24px] font-bold">Unrooted Kin</span>
+          <span className="font-gothic text-4xl leading-none font-bold">Unrooted Kin</span>
         </div>
         {children}
       </div>
@@ -64,19 +64,19 @@ function SignIn({ joining }: { joining: string | null }) {
   return (
     <Frame>
       {sent ? (
-        <div className="space-y-3 text-sm text-ink-soft">
+        <div className="space-y-3 text-ui text-ink-soft">
           <p>
             Check <strong>{email}</strong> for a sign-in link from Unrooted Kin. Open it on this device or any other; it works once,
             within an hour.
           </p>
-          <p className="text-[12.5px] text-ink-faint">Nothing after a couple of minutes? Look in spam, or send another.</p>
-          <button type="button" className="text-[13px] font-medium text-forest hover:underline" onClick={() => setSent(false)}>
+          <p className="text-sm text-ink-faint">Nothing after a couple of minutes? Look in spam, or send another.</p>
+          <button type="button" className="text-sm font-medium text-forest hover:underline" onClick={() => setSent(false)}>
             Use a different email or send again
           </button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
-          <p className="text-sm text-ink-soft">
+          <p className="text-ui text-ink-soft">
             {joining
               ? "You've been invited to join the Kin. Sign in with your email, then claim your character. We'll email you a link: no password."
               : "Sign in to open your party's shared campaign atlas. We'll email you a link: no password."}
@@ -84,7 +84,7 @@ function SignIn({ joining }: { joining: string | null }) {
           <Field label="Email">
             <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus autoComplete="email" />
           </Field>
-          {error && <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-sm text-rust">{error}</p>}
+          {error && <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-ui text-rust">{error}</p>}
           <Button type="submit" variant="primary" className="w-full" disabled={busy}>
             <Mail /> Email me a sign-in link
           </Button>
@@ -108,7 +108,7 @@ function DevPasswordSignIn() {
   const [busy, setBusy] = useState(false);
   if (!open)
     return (
-      <button type="button" className="mt-4 text-[12px] text-ink-faint hover:text-ink" onClick={() => setOpen(true)}>
+      <button type="button" className="mt-4 text-xs text-ink-faint hover:text-ink" onClick={() => setOpen(true)}>
         Local testing: sign in a test account with a password
       </button>
     );
@@ -124,10 +124,10 @@ function DevPasswordSignIn() {
         if (error) setError(friendlyAuthError({ code: error.code, message: error.message, status: error.status }));
       }}
     >
-      <p className="text-[12px] text-ink-faint">Only on localhost. For test accounts created in the Supabase dashboard.</p>
+      <p className="text-xs text-ink-faint">Only on localhost. For test accounts created in the Supabase dashboard.</p>
       <Input type="email" placeholder="Test account email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="off" />
       <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="off" />
-      {error && <p role="alert" className="text-[12.5px] text-rust">{error}</p>}
+      {error && <p role="alert" className="text-sm text-rust">{error}</p>}
       <Button type="submit" size="sm" disabled={busy}>Sign in test account</Button>
     </form>
   );
@@ -161,8 +161,8 @@ function CampaignPicker() {
 
   return (
     <Frame>
-      <h1 className="font-serif text-2xl font-semibold">Your campaigns</h1>
-      <p className="mb-3 text-[12.5px] text-ink-faint">Signed in as {user?.email}</p>
+      <h1 className="font-serif text-3xl font-semibold">Your campaigns</h1>
+      <p className="mb-3 text-sm text-ink-faint">Signed in as {user?.email}</p>
       {list.isLoading && <LoadingBlock />}
       {list.error && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
       <ul className="mb-5 space-y-2">
@@ -173,7 +173,7 @@ function CampaignPicker() {
               className="flex w-full items-center justify-between rounded-xl border border-line bg-card px-4 py-3 text-left hover:border-forest"
             >
               <span>
-                <span className="block font-book text-lg font-semibold">{c.name}</span>
+                <span className="block font-book text-xl font-semibold">{c.name}</span>
                 <span className="text-xs text-ink-faint">{c.worldName}</span>
               </span>
               <span className="rounded-full bg-forest-wash px-2 py-0.5 text-xs text-forest-deep capitalize">{c.role}</span>
@@ -181,10 +181,10 @@ function CampaignPicker() {
           </li>
         ))}
         {list.data?.length === 0 && (
-          <li className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink-soft">
+          <li className="rounded-xl border border-line bg-card px-4 py-3 text-ui text-ink-soft">
             <strong className="text-ink">Playing in a campaign?</strong> Paste the join link your DM shared, then claim your character.
             <PasteJoinLink />
-            <p className="mt-3 text-[12.5px] text-ink-faint">
+            <p className="mt-3 text-sm text-ink-faint">
               No link? Ask the DM to add <strong className="text-ink-soft">{user?.email}</strong> under Settings → Party members, then{" "}
               <button type="button" className="font-medium text-forest hover:underline" onClick={() => list.refetch()}>check again</button>.
             </p>
@@ -192,7 +192,7 @@ function CampaignPicker() {
         )}
       </ul>
       {!starting ? (
-        <div className="flex items-center justify-between border-t border-line pt-3 text-[13px]">
+        <div className="flex items-center justify-between border-t border-line pt-3 text-sm">
           <button type="button" className="text-ink-faint hover:text-ink" onClick={signOut}>Sign out</button>
           <button type="button" className="text-ink-faint hover:text-forest" onClick={() => setStarting(true)}>Start a new campaign</button>
         </div>
@@ -203,9 +203,9 @@ function CampaignPicker() {
           <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} required /></Field>
           <Field label="World"><Input value={world} onChange={(e) => setWorld(e.target.value)} /></Field>
         </div>
-        {error && <p className="text-sm text-rust">{error}</p>}
+        {error && <p className="text-ui text-rust">{error}</p>}
         <div className="flex items-center justify-between">
-          <button type="button" className="text-[13px] text-ink-faint hover:text-ink" onClick={() => setStarting(false)}>Cancel</button>
+          <button type="button" className="text-sm text-ink-faint hover:text-ink" onClick={() => setStarting(false)}>Cancel</button>
           <Button type="submit" variant="primary" disabled={busy}><Plus /> Create</Button>
         </div>
         <p className="text-xs text-ink-faint">You become its DM. Episodes 1–54 and the atlas load on their own.</p>
@@ -241,7 +241,7 @@ function PasteJoinLink() {
         />
         <Button type="submit" variant="primary" disabled={!text.trim()}>Join</Button>
       </div>
-      {error && <p role="alert" className="mt-2 text-[12.5px] text-rust">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-rust">{error}</p>}
     </form>
   );
 }
@@ -309,7 +309,7 @@ function JoinCampaign({ code, onDone }: { code: string; onDone: () => void }) {
   if (preview.error || !p)
     return (
       <Frame>
-        <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-sm text-rust">
+        <p role="alert" className="rounded-lg bg-rust-wash px-3 py-2 text-ui text-rust">
           {(preview.error as Error | null)?.message.replace(/^[^:]+: /, "") ?? "That join link didn't work."}
         </p>
         <Button variant="ghost" className="mt-3" onClick={onDone}>Go to my campaigns</Button>
@@ -320,10 +320,10 @@ function JoinCampaign({ code, onDone }: { code: string; onDone: () => void }) {
   return (
     <Frame>
       <p className="eyebrow">Join {p.name}</p>
-      <h1 className="mt-1 font-serif text-2xl font-semibold">Who do you play?</h1>
-      <p className="mt-1 mb-4 text-[13px] text-ink-soft">Claim your character. Your memories will carry their name and portrait.</p>
+      <h1 className="mt-1 font-serif text-3xl font-semibold">Who do you play?</h1>
+      <p className="mt-1 mb-4 text-sm text-ink-soft">Claim your character. Your memories will carry their name and portrait.</p>
       {kin.length === 0 ? (
-        <p className="text-sm text-ink-soft">The DM's atlas is still loading the Kin. Try again in a minute.</p>
+        <p className="text-ui text-ink-soft">The DM's atlas is still loading the Kin. Try again in a minute.</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {kin.map((c) => (
@@ -339,16 +339,16 @@ function JoinCampaign({ code, onDone }: { code: string; onDone: () => void }) {
               >
                 <CharacterAvatar character={{ id: c.id, name: c.name, portraitPath: null }} size={36} />
                 <span className="min-w-0">
-                  <span className="block truncate font-book text-[17px] font-semibold">{c.name}</span>
-                  <span className="block text-[12px] text-ink-faint">{c.claimed ? "Already claimed" : busy === c.id ? "Claiming…" : "Claim"}</span>
+                  <span className="block truncate font-book text-lg font-semibold">{c.name}</span>
+                  <span className="block text-xs text-ink-faint">{c.claimed ? "Already claimed" : busy === c.id ? "Claiming…" : "Claim"}</span>
                 </span>
               </button>
             </li>
           ))}
         </ul>
       )}
-      {error && <p role="alert" className="mt-3 text-[13px] text-rust">{error}</p>}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[13px]">
+      {error && <p role="alert" className="mt-3 text-sm text-rust">{error}</p>}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
         <button type="button" className="text-ink-faint hover:text-ink" onClick={signOut}>Not {user?.email}? Sign out</button>
         <button type="button" className="font-medium text-forest hover:underline" disabled={!!busy} onClick={() => claim(null)}>
           I don't play one of the Kin (note taker)

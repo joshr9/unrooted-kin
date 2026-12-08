@@ -109,7 +109,7 @@ export function Hint({ text, children, className }: { text: ReactNode; children:
           onPointerEnter={(e) => mouse(e) && later(true, 0)}
           onPointerLeave={(e) => mouse(e) && later(false, 150)}
           onOpenAutoFocus={(e) => e.preventDefault()}
-          className="z-50 max-w-[260px] rounded-lg border border-line bg-card px-3 py-2 font-sans text-[13px] leading-snug text-ink shadow-lg"
+          className="z-50 max-w-[260px] rounded-lg border border-line bg-card px-3 py-2 font-sans text-sm leading-snug text-ink shadow-lg"
         >
           {text}
           <Popover.Arrow className="fill-card" />
@@ -158,9 +158,9 @@ export function Expandable({
           {text ? (
             <Prose text={text} />
           ) : state.loading ? (
-            <p className="font-sans text-[13px] text-ink-faint">Loading the description…</p>
+            <p className="font-sans text-sm text-ink-faint">Loading the description…</p>
           ) : (
-            <p className="font-sans text-[13px] text-ink-faint">
+            <p className="font-sans text-sm text-ink-faint">
               {state.failed ? "The description needs a connection the first time. " : "D&D Beyond has no description for this. "}
               {state.url && (
                 <a href={state.url} target="_blank" rel="noopener noreferrer" className="text-forest hover:underline">
@@ -177,7 +177,7 @@ export function Expandable({
 
 function Prose({ text }: { text: string }) {
   return (
-    <div className="space-y-1.5 font-book text-[14px] leading-relaxed text-ink">
+    <div className="space-y-1.5 font-book text-ui leading-relaxed text-ink">
       {text.split("\n\n").map((p, i) => (
         <p key={i} className={p.startsWith("• ") ? "pl-3 -indent-3" : undefined}>
           {p}

@@ -27,8 +27,8 @@ export function EditorialHeader({
   return (
     <header className="page-head flex items-start gap-3">
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <Tag className="font-serif text-[24px] leading-tight font-semibold sm:text-[28px]">{title}</Tag>
-        {intro && <p className="min-w-0 font-book text-[15px] leading-snug text-ink-soft italic max-sm:line-clamp-1 sm:text-[16px]">{intro}</p>}
+        <Tag className="font-serif text-3xl leading-tight font-semibold sm:text-4xl">{title}</Tag>
+        {intro && <p className="min-w-0 font-book text-base leading-snug text-ink-soft italic max-sm:line-clamp-1 sm:text-lg">{intro}</p>}
       </div>
       {action && <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>}
     </header>
@@ -74,10 +74,10 @@ export function FilterPills<K extends string>({
           type="button"
           aria-pressed={value === p.key}
           onClick={() => onChange(p.key)}
-          className="fp-pill h-[34px] shrink-0 rounded-[17px] px-3.5 font-sans text-[14px] whitespace-nowrap"
+          className="fp-pill h-[34px] shrink-0 rounded-[17px] px-3.5 font-sans text-ui whitespace-nowrap"
         >
           {p.label}
-          {p.count != null && <span className="fp-count ml-[5px] text-[12px]">{p.count}</span>}
+          {p.count != null && <span className="fp-count ml-[5px] text-xs">{p.count}</span>}
         </button>
       ))}
     </span>
@@ -112,7 +112,7 @@ export function MyCharacterLens({
       title={title ?? `Highlight ${what} ${name} is part of`}
       aria-label={compact ? `${name}’s lens` : undefined}
       className={cn(
-        "lens-toggle inline-flex h-[34px] items-center rounded-[17px] font-sans text-[14px]",
+        "lens-toggle inline-flex h-[34px] items-center rounded-[17px] font-sans text-ui",
         compact ? "min-w-[34px] justify-center px-1" : "gap-1.5 pr-3 pl-1",
       )}
     >

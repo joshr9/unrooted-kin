@@ -182,14 +182,14 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
           <X className="size-4" aria-hidden />
         </button>
       </div>
-      <label className="flex flex-col gap-1 text-[13px] text-(--j-soft)">
+      <label className="flex flex-col gap-1 text-sm text-(--j-soft)">
         Location
         <select className="j-input h-10! px-2" value={filters.placeId ?? ""} onChange={(e) => m.setFilters({ ...filters, placeId: e.target.value || null })}>
           <option value="">Any location</option>
           {placeOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-[13px] text-(--j-soft)">
+      <label className="flex flex-col gap-1 text-sm text-(--j-soft)">
         Character
         <select className="j-input h-10! px-2" value={filters.characterId ?? ""} onChange={(e) => m.setFilters({ ...filters, characterId: e.target.value || null })}>
           <option value="">Any character</option>
@@ -214,7 +214,7 @@ export function SessionBrowser({ m }: { m: JournalModel }) {
           {a.label} <X className="size-3" aria-hidden />
         </button>
       ))}
-      <button type="button" onClick={m.clearAll} className="px-1 py-1 text-[13px] text-(--j-soft) underline underline-offset-3 hover:text-(--j-text)">
+      <button type="button" onClick={m.clearAll} className="px-1 py-1 text-sm text-(--j-soft) underline underline-offset-3 hover:text-(--j-text)">
         Clear filters
       </button>
     </div>
@@ -281,8 +281,8 @@ function SessionRow({ s, m }: { s: Session; m: JournalModel }) {
       aria-current={current ? "true" : undefined}
       onClick={() => m.select(s.id, { fromList: true })}
     >
-      <span className={`pt-px text-[14px] tabular-nums ${current ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{s.n}</span>
-      <span className="font-book text-[16.5px] leading-snug font-semibold text-(--j-text)">
+      <span className={`pt-px text-ui tabular-nums ${current ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{s.n}</span>
+      <span className="font-book text-lg leading-snug font-semibold text-(--j-text)">
         {s.episode.title}
         {mine && (
           <span className="j-badge-me" title={`${m.me!.name} is in this session`} style={{ background: toneVar(m.me!.id), color: "var(--j-ground)" }}>
@@ -290,13 +290,13 @@ function SessionRow({ s, m }: { s: Session; m: JournalModel }) {
           </span>
         )}
         {(s.episode.flags.length > 0 || m.data.importQuestions.some((q) => q.status === "open" && q.relatedIds.includes(s.id))) && (
-          <span title="Has a data note" className="ml-1.5 rounded border border-(--j-gold-line) px-1 align-[2px] font-sans text-[11px] font-normal text-(--j-gold-text)">note</span>
+          <span title="Has a data note" className="ml-1.5 rounded border border-(--j-gold-line) px-1 align-[2px] font-sans text-xs font-normal text-(--j-gold-text)">note</span>
         )}
       </span>
       <span />
-      <span className="j-clamp2 text-[14px] leading-normal text-(--j-soft)">{s.episode.summary}</span>
+      <span className="j-clamp2 text-ui leading-normal text-(--j-soft)">{s.episode.summary}</span>
       <span />
-      <span className="flex items-center gap-1.5 text-[12.5px] text-(--j-faint)">
+      <span className="flex items-center gap-1.5 text-sm text-(--j-faint)">
         <MapPin className="size-3 shrink-0" aria-hidden />
         <span className="truncate">{places.length ? places.join(" → ") : "No place recorded"}</span>
       </span>
@@ -326,8 +326,8 @@ function GroupHeader({
     <button type="button" className="j-group-head" aria-expanded={open} onClick={onToggle}>
       <span className="j-atlas size-10 flex-none rounded-lg shadow-[inset_0_0_0_1px_var(--j-line-strong)]" style={{ backgroundSize: "700% auto", backgroundPosition: thumb }} aria-hidden />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={ledger ? "font-ledger text-[18px] leading-snug text-(--j-text)" : "font-book text-[16px] leading-snug font-semibold text-(--j-text)"}>{title}</span>
-        <span className="text-[13px] text-(--j-soft)">
+        <span className={ledger ? "font-gothic text-xl leading-snug font-semibold text-(--j-text)" : "font-book text-lg leading-snug font-semibold text-(--j-text)"}>{title}</span>
+        <span className="text-sm text-(--j-soft)">
           {meta}
           {current && <span className="font-semibold text-(--j-sage)"> · Current</span>}
         </span>
@@ -343,7 +343,7 @@ function ChapterList({ m }: { m: JournalModel }) {
   const pos = (id: string) => m.location(id)?.position;
   return (
     <>
-      <p className="mx-3 mt-2 mb-1.5 text-[12px] tracking-wide text-(--j-faint)">Editorial grouping · pending review</p>
+      <p className="mx-3 mt-2 mb-1.5 text-xs tracking-wide text-(--j-faint)">Editorial grouping · pending review</p>
       {groups.map((g) => {
         const open = filtering || m.isOpen(g.chapter.id);
         const count = `${filtering ? `${g.rows.length} of ` : ""}${g.all.length} session${g.all.length === 1 ? "" : "s"} · ${g.from === g.to ? g.from : `${g.from}–${g.to}`}`;
@@ -367,7 +367,7 @@ function LocationList({ m }: { m: JournalModel }) {
   const filtering = isFiltering(m.filters);
   return (
     <>
-      <p className="mx-3 mt-2 mb-1.5 text-[13px] leading-normal text-(--j-faint)">
+      <p className="mx-3 mt-2 mb-1.5 text-sm leading-normal text-(--j-faint)">
         Grouped by place. A session that visits several places appears under each: {sessions} sessions, {appearances} appearances.
       </p>
       {groups.map((g) => {
@@ -401,7 +401,7 @@ const CERT_COLOR = { fact: "var(--j-c-fact)", rumor: "var(--j-c-rumor)", theory:
 function ThreadList({ m }: { m: JournalModel }) {
   return (
     <>
-      <p className="mx-3 mt-2 mb-2.5 text-[13px] leading-normal text-(--j-faint)">
+      <p className="mx-3 mt-2 mb-2.5 text-sm leading-normal text-(--j-faint)">
         Threads and mysteries from the Lore records, latest activity first. Each beat is marked as fact, rumor, theory or vision. Whether a thread is resolved isn’t recorded.
       </p>
       {m.threads.map((t) => {
@@ -416,8 +416,8 @@ function ThreadList({ m }: { m: JournalModel }) {
                 aria-hidden
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-book text-[16px] leading-snug font-semibold text-(--j-text)">{t.lore.title}</span>
-                <span className="text-[13px] text-(--j-soft)">
+                <span className="font-book text-lg leading-snug font-semibold text-(--j-text)">{t.lore.title}</span>
+                <span className="text-sm text-(--j-soft)">
                   {kind} · {t.beats.length} beat{t.beats.length === 1 ? "" : "s"}
                   {t.beats.length > 0 && ` · latest in session ${t.last}`}
                 </span>
@@ -426,7 +426,7 @@ function ThreadList({ m }: { m: JournalModel }) {
             </button>
             {open && (
               <div className="j-fade">
-                {t.lore.summary && <p className="mx-3 mb-2.5 ml-8 text-[14px] leading-normal text-(--j-body)">{t.lore.summary}</p>}
+                {t.lore.summary && <p className="mx-3 mb-2.5 ml-8 text-ui leading-normal text-(--j-body)">{t.lore.summary}</p>}
                 <ol className="mb-3">
                   {t.beats.map((b) => (
                     <li key={b.id}>
@@ -437,10 +437,10 @@ function ThreadList({ m }: { m: JournalModel }) {
                         onClick={() => m.select(b.session.id, { fromList: true })}
                         title={`Open session ${b.session.n}`}
                       >
-                        <span className={`pt-px text-[13px] tabular-nums ${b.session.id === m.selected?.id ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{b.session.n}</span>
-                        <span className="text-[14px] leading-normal text-(--j-body)">
+                        <span className={`pt-px text-sm tabular-nums ${b.session.id === m.selected?.id ? "text-(--j-sage)" : "text-(--j-faint)"}`}>{b.session.n}</span>
+                        <span className="text-ui leading-normal text-(--j-body)">
                           {b.text}{" "}
-                          <span className="text-[11px] tracking-wider whitespace-nowrap uppercase" style={{ color: CERT_COLOR[b.certainty] }}>{b.certainty}</span>
+                          <span className="text-xs tracking-wider whitespace-nowrap uppercase" style={{ color: CERT_COLOR[b.certainty] }}>{b.certainty}</span>
                         </span>
                       </button>
                     </li>
@@ -464,7 +464,7 @@ function SearchResults({ m }: { m: JournalModel }) {
         <p className="font-semibold">
           Nothing in {m.journal.sessions.length} sessions mentions “{m.q.trim()}”{filtering ? " with these filters" : ""}
         </p>
-        <p className="text-[14px] text-(--j-soft)">
+        <p className="text-ui text-(--j-soft)">
           Search covers titles, summaries and the full original notes, and known spellings of names. Spellings vary in the notes — try a shorter word, or one of these:
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -473,13 +473,13 @@ function SearchResults({ m }: { m: JournalModel }) {
           ))}
         </div>
         {filtering && (
-          <button type="button" onClick={m.clearAll} className="j-link self-start text-[13px]">Clear filters and search again</button>
+          <button type="button" onClick={m.clearAll} className="j-link self-start text-sm">Clear filters and search again</button>
         )}
       </div>
     );
   return (
     <>
-      <p className="mx-3 mt-2 mb-2.5 text-[13px] text-(--j-soft)" aria-live="polite">
+      <p className="mx-3 mt-2 mb-2.5 text-sm text-(--j-soft)" aria-live="polite">
         {results.length} session{results.length === 1 ? " matches" : "s match"} · titles, summaries and full notes
       </p>
       {results.map(({ session: s, excerpt, mentions }) => {
@@ -494,16 +494,16 @@ function SearchResults({ m }: { m: JournalModel }) {
             aria-current={current ? "true" : undefined}
             onClick={() => m.select(s.id, { tab: excerpt.field === "notes" ? "notes" : "summary", fromList: true })}
           >
-            <span className="pt-px text-[14px] text-(--j-sage) tabular-nums">{s.n}</span>
-            <span className="font-book text-[16.5px] leading-snug font-semibold">{s.episode.title}</span>
+            <span className="pt-px text-ui text-(--j-sage) tabular-nums">{s.n}</span>
+            <span className="font-book text-lg leading-snug font-semibold">{s.episode.title}</span>
             <span />
-            <span className="text-[14px] leading-normal text-(--j-body)">
+            <span className="text-ui leading-normal text-(--j-body)">
               {excerpt.before}
               <mark>{excerpt.hit}</mark>
               {excerpt.after}
             </span>
             <span />
-            <span className="text-[12.5px] text-(--j-faint)">
+            <span className="text-sm text-(--j-faint)">
               {mentions ? `${mentions} mention${mentions === 1 ? "" : "s"} in the notes` : "In the title or summary"} · {places.length ? places.join(" → ") : "No place recorded"}
             </span>
           </button>
@@ -522,8 +522,8 @@ function NoFilterMatch({ m }: { m: JournalModel }) {
   return (
     <div className="mx-3 my-5 flex flex-col gap-2 rounded-xl border border-dashed border-(--j-line-strong) p-4">
       <p className="font-semibold">No sessions match these filters</p>
-      <p className="text-[14px] text-(--j-soft)">Try one filter at a time; a place and a character only match sessions where both were recorded.</p>
-      <button type="button" onClick={m.clearAll} className="j-link self-start text-[13px]">Clear filters</button>
+      <p className="text-ui text-(--j-soft)">Try one filter at a time; a place and a character only match sessions where both were recorded.</p>
+      <button type="button" onClick={m.clearAll} className="j-link self-start text-sm">Clear filters</button>
     </div>
   );
 }

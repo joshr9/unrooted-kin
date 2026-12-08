@@ -47,7 +47,7 @@ const ABILITY_LABEL = [
   ["cha", "Cha"],
 ] as const;
 
-const textAction = "font-sans text-[14px] text-forest underline-offset-4 hover:underline disabled:opacity-60";
+const textAction = "font-sans text-ui text-forest underline-offset-4 hover:underline disabled:opacity-60";
 
 export function SheetSection({
   name,
@@ -128,11 +128,11 @@ export function SheetSection({
             placeholder="dndbeyond.com/characters/…"
             aria-label={`D&D Beyond link for ${name}`}
             aria-invalid={!!linkError}
-            className="font-sans text-[15px]"
+            className="font-sans text-base"
           />
-          {linkError && <p role="alert" className="font-sans text-[13px] text-rust">{linkError}</p>}
+          {linkError && <p role="alert" className="font-sans text-sm text-rust">{linkError}</p>}
           <div className="flex items-start justify-between gap-3">
-            <p className="font-sans text-[13px] leading-snug text-ink-faint">
+            <p className="font-sans text-sm leading-snug text-ink-faint">
               Set the character to Public in D&D Beyond so its stats show here.
             </p>
             <Button type="submit" variant="primary" disabled={busy || !link.trim()} className="shrink-0">Link</Button>
@@ -149,12 +149,12 @@ export function SheetSection({
       {s ? (
         <SheetTabs sheet={{ ...sheet, stats: s }} tab={tab} onTab={onTab} tabsClassName={tabsClassName} />
       ) : (
-        !busy && !error && <p className="font-book text-[16px] text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
+        !busy && !error && <p className="font-book text-lg text-ink-faint italic">Linked. Stats show here once D&D Beyond shares them.</p>
       )}
-      {busy && <p role="status" className="mt-2 font-sans text-[13px] text-ink-faint">Reading D&D Beyond…</p>}
-      {error && <p role="alert" className="mt-2 font-sans text-[13px] leading-snug text-rust">{SHEET_ERROR_TEXT[error]}</p>}
+      {busy && <p role="status" className="mt-2 font-sans text-sm text-ink-faint">Reading D&D Beyond…</p>}
+      {error && <p role="alert" className="mt-2 font-sans text-sm leading-snug text-rust">{SHEET_ERROR_TEXT[error]}</p>}
       <div className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-sans text-[14px] font-medium text-forest hover:underline">
+        <a href={sheet.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-sans text-ui font-medium text-forest hover:underline">
           Open in D&D Beyond <ExternalLink className="size-3.5" aria-hidden />
         </a>
         {editable && (
@@ -164,7 +164,7 @@ export function SheetSection({
           <button type="button" className={textAction} disabled={busy} onClick={() => void onSave(null, { label: "Unlinking sheet…" })}>Unlink</button>
         )}
       </div>
-      {sheet.fetchedAt && <p className="mt-1 font-sans text-[12.5px] text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>}
+      {sheet.fetchedAt && <p className="mt-1 font-sans text-sm text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>}
     </section>
   );
 }
@@ -218,7 +218,7 @@ export function SheetTabs({
               aria-selected={current === t}
               onClick={() => setTab(t)}
               className={cn(
-                "flex-1 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.04em]",
+                "flex-1 rounded-md px-2 py-1 font-ledger text-ui tracking-[0.04em]",
                 current === t ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest",
               )}
             >
@@ -232,7 +232,7 @@ export function SheetTabs({
         {current === "actions" && <ActionsPanel stats={stats} />}
         {current === "spells" && <SpellsPanel stats={stats} />}
       </div>
-      {current !== "stats" && <p className="mt-1.5 font-sans text-[12px] text-ink-faint">Tap a line to see what it does.</p>}
+      {current !== "stats" && <p className="mt-1.5 font-sans text-xs text-ink-faint">Tap a line to see what it does.</p>}
     </DetailsProvider>
   );
 }
@@ -243,7 +243,7 @@ const KIND_TITLE = { action: "Actions", bonus: "Bonus actions", reaction: "React
 function Uses({ uses, reset }: { uses: number | null; reset: string }) {
   if (!uses) return null;
   return (
-    <span className="shrink-0 rounded-full bg-forest-wash px-2 py-px font-sans text-[12px] whitespace-nowrap text-forest">
+    <span className="shrink-0 rounded-full bg-forest-wash px-2 py-px font-sans text-xs whitespace-nowrap text-forest">
       {uses}
       {reset && <span className="text-ink-soft"> / {reset}</span>}
     </span>
@@ -255,7 +255,7 @@ function Notes({ items }: { items: [string, string | null][] }) {
   const shown = items.filter((x): x is [string, string] => !!x[1]);
   if (!shown.length) return null;
   return (
-    <ul className="mb-2 space-y-1 font-sans text-[12.5px] leading-snug text-ink-soft">
+    <ul className="mb-2 space-y-1 font-sans text-sm leading-snug text-ink-soft">
       {shown.map(([name, text]) => (
         <li key={name}>
           <b className="font-semibold text-ink">{name}.</b> {text.charAt(0).toUpperCase() + text.slice(1)}
@@ -270,9 +270,9 @@ function AttackRow({ a, spell }: { a: SheetStats["attacks"][number]; spell: bool
   const { details } = useDetails();
   const line = (
     <div className="flex flex-wrap items-baseline gap-x-2">
-      <span className="font-book text-[15px] font-bold">{a.name}</span>
-      <span className="font-book text-[15px] font-bold text-forest">{signed(a.toHit)}</span>
-      <span className="ml-auto font-sans text-[12.5px] text-ink-soft">
+      <span className="font-book text-base font-bold">{a.name}</span>
+      <span className="font-book text-base font-bold text-forest">{signed(a.toHit)}</span>
+      <span className="ml-auto font-sans text-sm text-ink-soft">
         <b className="font-medium text-ink">{a.damage}</b> · {a.range}
       </span>
     </div>
@@ -286,7 +286,7 @@ function AttackRow({ a, spell }: { a: SheetStats["attacks"][number]; spell: bool
       name={a.name}
       extra={
         <>
-          {bare.length > 0 && <p className="mb-2 font-sans text-[12.5px] text-ink-soft">{bare.join(", ")}</p>}
+          {bare.length > 0 && <p className="mb-2 font-sans text-sm text-ink-soft">{bare.join(", ")}</p>}
           <Notes items={props} />
         </>
       }
@@ -303,10 +303,10 @@ function ActionsPanel({ stats: s }: { stats: SheetStats }) {
     <div className={card}>
       {s.attacks.length > 0 && (
         <>
-          <h4 className="mb-1 flex items-baseline justify-between font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
+          <h4 className="mb-1 flex items-baseline justify-between font-ledger text-sm tracking-[0.06em] text-ink-soft">
             Attacks
             {s.attacksPerAction > 1 && (
-              <Hint text={TERM_HINTS.attacksPerAction} className="font-sans text-[12px] tracking-normal">
+              <Hint text={TERM_HINTS.attacksPerAction} className="font-sans text-xs tracking-normal">
                 {s.attacksPerAction} per Attack action
               </Hint>
             )}
@@ -326,7 +326,7 @@ function ActionsPanel({ stats: s }: { stats: SheetStats }) {
             {list.map((a, i) => (
               <li key={`${a.name}-${i}`} className="py-0.5">
                 <Expandable kind="actions" name={a.name}>
-                  <span className="flex items-baseline justify-between gap-2 font-sans text-[13.5px]">
+                  <span className="flex items-baseline justify-between gap-2 font-sans text-ui">
                     <span>{a.name}</span>
                     <Uses uses={a.uses} reset={a.reset} />
                   </span>
@@ -347,7 +347,7 @@ function SpellsPanel({ stats: s }: { stats: SheetStats }) {
   return (
     <div className={card}>
       {s.spellcasting.length > 0 && (
-        <p className="font-sans text-[13.5px] text-ink-soft">
+        <p className="font-sans text-ui text-ink-soft">
           {s.spellcasting.map((c, i) => (
             <Fragment key={c.className}>
               {i > 0 && " — "}
@@ -362,10 +362,10 @@ function SpellsPanel({ stats: s }: { stats: SheetStats }) {
         const slots = lvl > 0 ? (s.spellSlots[lvl - 1] ?? 0) : 0;
         return (
           <div key={lvl} className={cn(li > 0 || s.spellcasting.length ? "mt-3 border-t border-line pt-2" : "")}>
-            <h4 className="mb-1 flex items-baseline justify-between font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
+            <h4 className="mb-1 flex items-baseline justify-between font-ledger text-sm tracking-[0.06em] text-ink-soft">
               {lvl === 0 ? "Cantrips" : `${ORDINAL[lvl - 1]} level`}
               {slots > 0 && (
-                <Hint text={`${slots} slots. ${TERM_HINTS.slots}`} className="font-sans text-[12px] tracking-[0.1em] text-forest no-underline hover:no-underline">
+                <Hint text={`${slots} slots. ${TERM_HINTS.slots}`} className="font-sans text-xs tracking-[0.1em] text-forest no-underline hover:no-underline">
                   <span aria-label={`${slots} slots`}>{"●".repeat(slots)}</span>
                 </Hint>
               )}
@@ -388,14 +388,14 @@ function SpellsPanel({ stats: s }: { stats: SheetStats }) {
                     }
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-book text-[15px] font-bold">
+                      <span className="font-book text-base font-bold">
                         {x.name}
                         {x.concentration && <Mark title="Concentration">C</Mark>}
                         {x.ritual && <Mark title="Ritual">R</Mark>}
                       </span>
-                      <span className="shrink-0 font-sans text-[12px] text-ink-soft">{x.time}</span>
+                      <span className="shrink-0 font-sans text-xs text-ink-soft">{x.time}</span>
                     </div>
-                    <p className="font-sans text-[12.5px] text-ink-soft">
+                    <p className="font-sans text-sm text-ink-soft">
                       {[x.range, x.duration, x.roll].filter(Boolean).join(" · ")}
                       {SOURCE_TAG[x.source] && <span className="text-ink-faint"> · {SOURCE_TAG[x.source]}</span>}
                       {x.free && <span className="text-forest"> · {x.free.uses} free / {x.free.reset}</span>}
@@ -413,7 +413,7 @@ function SpellsPanel({ stats: s }: { stats: SheetStats }) {
 
 function Mark({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <span title={title} aria-label={title} className="ml-1.5 inline-block rounded border border-line-strong px-1 align-[2px] font-sans text-[10.5px] font-medium text-ink-soft">
+    <span title={title} aria-label={title} className="ml-1.5 inline-block rounded border border-line-strong px-1 align-[2px] font-sans text-xs font-medium text-ink-soft">
       {children}
     </span>
   );
@@ -442,8 +442,8 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
   ];
   return (
     <div className="rounded-lg border border-line bg-card px-4 pt-3.5 pb-4">
-      <p className="font-book text-[17px] leading-snug font-bold">{classLine(s) || "No class yet"}</p>
-      {!compact && <p className="mt-0.5 font-sans text-[14px] text-ink-soft">{[s.species, s.classes[0]?.subclass].filter(Boolean).join(" · ")}</p>}
+      <p className="font-book text-lg leading-snug font-bold">{classLine(s) || "No class yet"}</p>
+      {!compact && <p className="mt-0.5 font-sans text-ui text-ink-soft">{[s.species, s.classes[0]?.subclass].filter(Boolean).join(" · ")}</p>}
       <dl className="mt-3.5 grid grid-cols-4 gap-2 text-center">
         {tiles.map(([label, value, hint]) => (
           <Stat key={label} label={label} value={value} hint={hint ?? TILE_HINT[label]} />
@@ -454,13 +454,13 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
           const save = saves.get(k);
           return (
             <div key={k} className="rounded-md bg-parchment/60 py-1.5">
-              <dt className="font-ledger text-[13px] tracking-[0.06em] text-ink-soft">
+              <dt className="font-ledger text-sm tracking-[0.06em] text-ink-soft">
                 <Hint text={ABILITY_HINTS[k]}>{label}</Hint>
               </dt>
-              <dd className="font-book text-[18px] leading-tight font-bold">{signed(abilityMod(s.abilities[k]))}</dd>
-              <dd className="font-sans text-[12px] text-ink-faint">{s.abilities[k]}</dd>
+              <dd className="font-book text-xl leading-tight font-bold">{signed(abilityMod(s.abilities[k]))}</dd>
+              <dd className="font-sans text-xs text-ink-faint">{s.abilities[k]}</dd>
               {save && (
-                <dd className={cn("mt-0.5 font-sans text-[12px]", save.prof ? "font-semibold text-forest" : "text-ink-soft")}>
+                <dd className={cn("mt-0.5 font-sans text-xs", save.prof ? "font-semibold text-forest" : "text-ink-soft")}>
                   <Hint text={SAVE_HINT}>
                     Save {signed(save.mod)}
                     {save.prof && <span aria-label="proficient"> ●</span>}
@@ -471,11 +471,11 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
           );
         })}
       </dl>
-      {s.ac === null && !compact && <p className="mt-2.5 font-sans text-[12.5px] text-ink-faint">AC is on the sheet: it depends on items or features the atlas doesn’t add up.</p>}
+      {s.ac === null && !compact && <p className="mt-2.5 font-sans text-sm text-ink-faint">AC is on the sheet: it depends on items or features the atlas doesn’t add up.</p>}
 
       {trained.length > 0 && (
         <SheetPart title="Proficient in">
-          <p className="font-sans text-[13.5px] leading-relaxed">
+          <p className="font-sans text-ui leading-relaxed">
             {trained.map((k, i) => (
               <Fragment key={k.name}>
                 {i > 0 && <span className="text-ink-faint"> · </span>}
@@ -489,7 +489,7 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
         </SheetPart>
       )}
       {s.skills.length > 0 && (
-        <details className="mt-2 font-sans text-[13px]">
+        <details className="mt-2 font-sans text-sm">
           <summary className="cursor-pointer text-forest">All skills</summary>
           <ul className="mt-1.5 grid grid-cols-2 gap-x-3">
             {s.skills.map((k) => (
@@ -506,7 +506,7 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
       )}
       {s.features.length > 0 &&
         (compact ? (
-          <details className="mt-2 font-sans text-[13px]">
+          <details className="mt-2 font-sans text-sm">
             <summary className="cursor-pointer text-forest">Features ({s.features.length})</summary>
             <FeatureList features={s.features} />
           </details>
@@ -522,7 +522,7 @@ export function StatBlock({ stats: s, compact = false }: { stats: SheetStats; co
 function SheetPart({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-3.5 border-t border-line pt-2.5">
-      <h4 className="mb-1 font-ledger text-[13px] tracking-[0.06em] text-ink-soft">{title}</h4>
+      <h4 className="mb-1 font-ledger text-sm tracking-[0.06em] text-ink-soft">{title}</h4>
       {children}
     </div>
   );
@@ -534,9 +534,9 @@ function FeatureList({ features }: { features: SheetStats["features"] }) {
       {features.map((f) => (
         <li key={f.name} className="py-0.5">
           <Expandable kind="features" name={f.name}>
-            <span className="flex items-baseline justify-between gap-2 font-sans text-[13.5px]">
+            <span className="flex items-baseline justify-between gap-2 font-sans text-ui">
               <span>{f.name}</span>
-              <span className="shrink-0 text-[12px] text-ink-faint">Lv {f.level}</span>
+              <span className="shrink-0 text-xs text-ink-faint">Lv {f.level}</span>
             </span>
           </Expandable>
         </li>
@@ -548,8 +548,8 @@ function FeatureList({ features }: { features: SheetStats["features"] }) {
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <div className="rounded-md border border-line py-1.5">
-      <dt className="font-ledger text-[12px] tracking-[0.06em] text-ink-soft">{hint ? <Hint text={hint}>{label}</Hint> : label}</dt>
-      <dd className="font-book text-[18px] leading-tight font-bold">{value}</dd>
+      <dt className="font-ledger text-xs tracking-[0.06em] text-ink-soft">{hint ? <Hint text={hint}>{label}</Hint> : label}</dt>
+      <dd className="font-book text-xl leading-tight font-bold">{value}</dd>
     </div>
   );
 }

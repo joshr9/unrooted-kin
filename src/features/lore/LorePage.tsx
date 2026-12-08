@@ -140,7 +140,7 @@ export function LorePage() {
           title="Threads, mysteries & factions"
           action={
             canEdit && (
-              <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[14px] text-forest hover:bg-forest-wash">
+              <button type="button" onClick={() => setCreating(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-ui text-forest hover:bg-forest-wash">
                 <Plus className="size-4" aria-hidden /> <span className="max-sm:sr-only">New entry</span>
               </button>
             )
@@ -162,24 +162,24 @@ export function LorePage() {
               placeholder="Search lore and beats"
               value={q}
               onChange={(e) => setParam("q", e.target.value)}
-              className="h-[34px] w-full rounded-[17px] border border-line bg-panel pr-3 pl-[34px] text-[14px] text-ink placeholder:text-ink-faint focus:border-forest focus:outline-none"
+              className="h-[34px] w-full rounded-[17px] border border-line bg-panel pr-3 pl-[34px] text-ui text-ink placeholder:text-ink-faint focus:border-forest focus:outline-none"
             />
           </label>
           <select
             aria-label="Order"
             value={prefs.order}
             onChange={(e) => setPrefs({ order: e.target.value === "campaign" ? "campaign" : "latest" })}
-            className="h-[34px] rounded-lg bg-transparent px-1 text-[14px] text-ink-soft"
+            className="h-[34px] rounded-lg bg-transparent px-1 text-ui text-ink-soft"
           >
             <option value="latest">Latest activity</option>
             <option value="campaign">Campaign order</option>
           </select>
           <Popover.Root>
-            <Popover.Trigger className="inline-flex h-[34px] items-center gap-1 rounded-lg px-1.5 text-[14px] text-ink-soft hover:text-ink sm:hidden">
+            <Popover.Trigger className="inline-flex h-[34px] items-center gap-1 rounded-lg px-1.5 text-ui text-ink-soft hover:text-ink sm:hidden">
               <Info className="size-4" aria-hidden /> Key
             </Popover.Trigger>
             <Popover.Portal>
-              <Popover.Content align="end" sideOffset={6} className="z-[900] w-[260px] rounded-xl border border-line bg-panel p-3 font-sans text-[13px] text-ink-soft shadow-float">
+              <Popover.Content align="end" sideOffset={6} className="z-[900] w-[260px] rounded-xl border border-line bg-panel p-3 font-sans text-sm text-ink-soft shadow-float">
                 <div className="flex flex-col gap-1.5">{legendItems}</div>
                 <p className="mt-2.5 border-t border-line pt-2 text-ink-faint">Nightmares and guesses are never treated as facts.</p>
               </Popover.Content>
@@ -188,7 +188,7 @@ export function LorePage() {
         </div>
 
         {/* The key sits inline from `sm` up; on phones it's behind the Key button above. */}
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[13px] text-ink-soft empty:hidden max-sm:mt-2 sm:mt-3.5">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-sm text-ink-soft empty:hidden max-sm:mt-2 sm:mt-3.5">
           <span className="hidden sm:contents">
             {legendItems}
             <span className="text-ink-faint">· nightmares and guesses are never treated as facts</span>
@@ -199,10 +199,10 @@ export function LorePage() {
         </p>
 
         <div className="lore-axis sticky top-0 z-10 mt-6 flex items-end border-b border-line-strong bg-ivory pt-2.5 pb-2">
-          <span className="lore-lab-w flex-none pl-2 font-sans text-[11px] tracking-[0.14em] text-ink-faint uppercase">
+          <span className="lore-lab-w flex-none pl-2 font-sans text-xs tracking-[0.14em] text-ink-faint uppercase">
             {domain.chapter ? `${domain.chapter.title} · ${domain.chapter.from}–${domain.chapter.to}` : `Sessions 1 → ${axis.n}`}
             {domain.chapter && (
-              <button type="button" onClick={() => setParam("zoom", null)} className="mt-[3px] block text-[13px] tracking-normal text-forest normal-case underline underline-offset-[3px]">
+              <button type="button" onClick={() => setParam("zoom", null)} className="mt-[3px] block text-sm tracking-normal text-forest normal-case underline underline-offset-[3px]">
                 Show all {axis.n} sessions
               </button>
             )}
@@ -226,13 +226,13 @@ export function LorePage() {
                   aria-expanded={open}
                   className="mt-[34px] mb-2 flex w-full flex-wrap items-baseline gap-x-3 text-left"
                 >
-                  <h2 id={`lore-${g.key}`} className="font-serif text-[22px] font-semibold">
+                  <h2 id={`lore-${g.key}`} className="font-serif text-2xl font-semibold">
                     {g.title}
                   </h2>
-                  <span className="font-sans text-[14px] text-ink-faint">{g.lanes.length}</span>
-                  <span className="font-book text-[16px] text-ink-faint italic">{g.note}</span>
+                  <span className="font-sans text-ui text-ink-faint">{g.lanes.length}</span>
+                  <span className="font-book text-lg text-ink-faint italic">{g.note}</span>
                   <span className="flex-1" />
-                  <span className="font-sans text-[13px] text-ink-faint">{open ? "Hide" : "Show"}</span>
+                  <span className="font-sans text-sm text-ink-faint">{open ? "Hide" : "Show"}</span>
                 </button>
                 {open &&
                   g.lanes.map((l) => (
@@ -255,7 +255,7 @@ export function LorePage() {
         </div>
         {kind === "all" && !domain.chapter && <FoesSection query={q} />}
         {shown === 0 && (
-          <p className="mt-10 font-book text-[22px] text-ink-soft italic">
+          <p className="mt-10 font-book text-2xl text-ink-soft italic">
             {searching ? "Nothing in the lore matches. Try a name, a place, or a word from a beat." : "Nothing in this chapter yet."}
           </p>
         )}

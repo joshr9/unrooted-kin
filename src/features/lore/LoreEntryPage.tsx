@@ -33,7 +33,7 @@ import { LoreEditor } from "./editors";
 import { useLoreModel, type LoreModel } from "./model";
 import "./lore.css";
 
-const textAction = "font-sans text-[14px] text-forest underline-offset-4 hover:underline";
+const textAction = "font-sans text-ui text-forest underline-offset-4 hover:underline";
 
 export function LoreEntryPage() {
   const { loreId } = useParams();
@@ -98,18 +98,18 @@ export function LoreEntryPage() {
         <BackNav trail={trail} byId={byId} />
 
         <div className="mt-7 flex flex-wrap items-center gap-x-[18px] gap-y-1">
-          <p className="font-serif text-[12px] tracking-[0.28em] text-ink-soft uppercase">{KIND_EYEBROW[l.kind]}</p>
+          <p className="font-ledger text-sm tracking-[0.06em] text-ink-soft">{KIND_EYEBROW[l.kind]}</p>
           <span className="flex-1" />
           {canEdit && <button type="button" className={textAction} onClick={() => setEditing(true)}>Edit</button>}
           {canEdit && <button type="button" className={textAction} onClick={() => setBeatOpen(true)}>Add a beat</button>}
           <ShareButton path={`/lore/${l.id}`} title={l.title} className={textAction} variant="text" />
         </div>
-        <h1 className={cn("mt-2 font-book text-[30px] leading-[1.05] font-bold tracking-[-0.01em] sm:text-[44px]", isMystery && "italic")}>{l.title}</h1>
-        {l.aliases.length > 0 && <p className="mt-2 font-book text-[18px] text-ink-faint italic">also {l.aliases.join(", ")}</p>}
-        {l.summary && <p className="mt-[18px] max-w-[660px] font-book text-[20px] leading-[1.45] sm:text-[23px]">{l.summary}</p>}
-        <p className="mt-3.5 font-sans text-[14.5px] text-ink-soft">{entryMeta(l.kind, t, members.length)}</p>
+        <h1 className={cn("mt-2 font-book text-4xl leading-[1.05] font-bold tracking-[-0.01em] sm:text-6xl", isMystery && "italic")}>{l.title}</h1>
+        {l.aliases.length > 0 && <p className="mt-2 font-book text-xl text-ink-faint italic">also {l.aliases.join(", ")}</p>}
+        {l.summary && <p className="mt-[18px] max-w-[660px] font-book text-xl leading-[1.45] sm:text-2xl">{l.summary}</p>}
+        <p className="mt-3.5 font-sans text-base text-ink-soft">{entryMeta(l.kind, t, members.length)}</p>
         {l.identityFlag && (
-          <p className="mt-2.5 font-sans text-[14px] text-gold-ink">
+          <p className="mt-2.5 font-sans text-ui text-gold-ink">
             <strong className="font-bold">Open question.</strong> {l.identityFlag}
           </p>
         )}
@@ -143,7 +143,7 @@ export function LoreEntryPage() {
               />
             ))}
           </AxisTrack>
-          <div className="mt-1 flex justify-between font-sans text-[11.5px] text-ink-faint">
+          <div className="mt-1 flex justify-between font-sans text-xs text-ink-faint">
             <span>Session 1</span>
             <span>{axis.n}</span>
           </div>
@@ -153,7 +153,7 @@ export function LoreEntryPage() {
           <div>
             {t.beats.length + t.undated.length > 0 ? (
               <>
-                <h2 className="mb-1 font-serif text-[26px] font-semibold">What we know, over time</h2>
+                <h2 className="mb-1 font-serif text-3xl font-semibold">What we know, over time</h2>
                 <ol>
                   {t.beats.map((b) => (
                     <BeatRow key={b.fact.id} fact={b.fact} session={b.session} focused={b.fact.id === focusBeat} place={placeName(b.fact.locationId)} />
@@ -164,27 +164,27 @@ export function LoreEntryPage() {
                 </ol>
                 {t.mentions.length > 0 && (
                   <>
-                    <h3 className="mt-9 mb-1 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase">Also comes up in</h3>
+                    <h3 className="mt-9 mb-1 font-ledger text-sm tracking-[0.06em] text-ink-soft">Also comes up in</h3>
                     <SessionLinks sessions={t.mentions} />
                   </>
                 )}
               </>
             ) : (
               <>
-                <h2 className="mb-2.5 font-serif text-[26px] font-semibold">Where it comes up</h2>
+                <h2 className="mb-2.5 font-serif text-3xl font-semibold">Where it comes up</h2>
                 {t.mentions.length > 0 ? (
                   <>
-                    <p className="font-book text-[17px] text-ink-faint italic">No dated beats yet. These sessions mention it:</p>
+                    <p className="font-book text-lg text-ink-faint italic">No dated beats yet. These sessions mention it:</p>
                     <SessionLinks sessions={t.mentions} />
                   </>
                 ) : (
-                  <p className="font-book text-[17px] text-ink-faint italic">No session mentions it yet, and it has no dated beats.</p>
+                  <p className="font-book text-lg text-ink-faint italic">No session mentions it yet, and it has no dated beats.</p>
                 )}
               </>
             )}
             {notes.length > 0 && (
               <section className="mt-12">
-                <h2 className="mb-3 font-serif text-[26px] font-semibold">Memories</h2>
+                <h2 className="mb-3 font-serif text-3xl font-semibold">Memories</h2>
                 <ul className="space-y-2">
                   {notes.map((n) => (
                     <MemoryCard key={n.id} note={n} />
@@ -197,7 +197,7 @@ export function LoreEntryPage() {
           <aside className="flex flex-col gap-[30px]">
             {members.length > 0 && (
               <section>
-                <h3 className="mb-3 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase">{l.kind === "faction" ? "Members" : "People"}</h3>
+                <h3 className="mb-3 font-ledger text-sm tracking-[0.06em] text-ink-soft">{l.kind === "faction" ? "Members" : "People"}</h3>
                 <ul className="grid grid-cols-3 gap-x-2.5 gap-y-3.5">
                   {members.map((c) => {
                     const e = cast.get(c.id);
@@ -205,7 +205,7 @@ export function LoreEntryPage() {
                       <li key={c.id}>
                         <Link to={`/characters/${c.id}`} className="lore-person flex flex-col gap-1.5">
                           {e && <CharacterPortrait entry={e} size="tile" />}
-                          <span className="lore-name font-book text-[14px] leading-[1.2] font-bold">{c.name}</span>
+                          <span className="lore-name font-book text-ui leading-[1.2] font-bold">{c.name}</span>
                         </Link>
                       </li>
                     );
@@ -215,8 +215,8 @@ export function LoreEntryPage() {
             )}
             {places.length > 0 && (
               <section>
-                <h3 className="mb-2 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase">Places</h3>
-                <p className="font-book text-[17px] leading-[1.7]">
+                <h3 className="mb-2 font-ledger text-sm tracking-[0.06em] text-ink-soft">Places</h3>
+                <p className="font-book text-lg leading-[1.7]">
                   {places.map((p, i) => (
                     <Fragment key={p.id}>
                       {i > 0 && " · "}
@@ -228,24 +228,24 @@ export function LoreEntryPage() {
             )}
             {related.length > 0 && (
               <section>
-                <h3 className="mb-2 font-serif text-[12px] font-medium tracking-[0.24em] text-ink-soft uppercase">Connected lore</h3>
+                <h3 className="mb-2 font-ledger text-sm tracking-[0.06em] text-ink-soft">Connected lore</h3>
                 <ul>
                   {related.map((r) => (
                     <li key={r.id}>
                       <Link
                         to={`/lore/${r.id}`}
                         state={{ trail: pushTrail(trail, l.id, r.id) }}
-                        className="lore-related block border-b border-line py-[7px] font-book text-[17px] font-bold"
+                        className="lore-related block border-b border-line py-[7px] font-book text-lg font-bold"
                       >
                         {r.title}
-                        <span className="ml-1.5 font-sans text-[12px] font-normal tracking-[0.06em] text-ink-faint uppercase">{KIND_EYEBROW[r.kind]}</span>
+                        <span className="ml-1.5 font-sans text-xs font-normal tracking-[0.06em] text-ink-faint uppercase">{KIND_EYEBROW[r.kind]}</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               </section>
             )}
-            <button type="button" onClick={() => setMemory(true)} className="self-start text-left font-hand text-[24px] text-ink-faint hover:text-forest">
+            <button type="button" onClick={() => setMemory(true)} className="self-start text-left font-hand text-3xl text-ink-faint hover:text-forest">
               {isMystery ? "Got a theory? Add it as a memory." : "Something to add? Write a memory."}
             </button>
           </aside>
@@ -273,13 +273,13 @@ function BackNav({ trail, byId }: { trail: string[]; byId: LoreModel["byId"] }) 
     <nav aria-label="Back" className="flex flex-wrap items-center gap-x-[18px] gap-y-1 font-sans">
       {prev ? (
         <>
-          <Link to={`/lore/${prev.id}`} state={{ trail: trail.slice(0, -1) }} className="inline-flex items-center gap-2 text-[15px] text-ink-soft hover:text-forest">
+          <Link to={`/lore/${prev.id}`} state={{ trail: trail.slice(0, -1) }} className="inline-flex items-center gap-2 text-base text-ink-soft hover:text-forest">
             <ChevronLeft className="size-4" aria-hidden /> {prev.title}
           </Link>
-          <Link to={board} state={RETURN_STATE} className="text-[14px] text-ink-faint hover:text-forest">All lore</Link>
+          <Link to={board} state={RETURN_STATE} className="text-ui text-ink-faint hover:text-forest">All lore</Link>
         </>
       ) : (
-        <Link to={board} state={RETURN_STATE} className="inline-flex items-center gap-2 text-[15px] text-ink-soft hover:text-forest">
+        <Link to={board} state={RETURN_STATE} className="inline-flex items-center gap-2 text-base text-ink-soft hover:text-forest">
           <ChevronLeft className="size-4" aria-hidden /> Lore
         </Link>
       )}
@@ -295,15 +295,15 @@ function BeatRow({ fact: f, session, focused, place }: { fact: Fact; session: Ax
       className="lore-beat -mx-2.5 grid scroll-mt-24 grid-cols-[88px_minmax(0,1fr)] gap-3 rounded-md border-b border-line px-2.5 py-4 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-4"
     >
       {session ? (
-        <Link to={`/journal/${session.id}`} title={session.title} className="self-start pt-[3px] font-sans text-[12.5px] font-medium tracking-[0.06em] text-forest hover:underline">
+        <Link to={`/journal/${session.id}`} title={session.title} className="self-start pt-[3px] font-sans text-sm font-medium tracking-[0.06em] text-forest hover:underline">
           SESSION {session.n}
         </Link>
       ) : (
-        <span className="self-start pt-[3px] font-sans text-[12.5px] tracking-[0.06em] text-ink-faint">UNDATED</span>
+        <span className="self-start pt-[3px] font-sans text-sm tracking-[0.06em] text-ink-faint">UNDATED</span>
       )}
       <span>
-        <span className={cn("block font-book text-[18px] leading-[1.5] sm:text-[19px]", f.certainty === "vision" && "italic")}>{f.text}</span>
-        <span className="mt-[3px] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-sans text-[12px] text-ink-faint">
+        <span className={cn("block font-book text-xl leading-[1.5] sm:text-xl", f.certainty === "vision" && "italic")}>{f.text}</span>
+        <span className="mt-[3px] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-sans text-xs text-ink-faint">
           <span className="lore-cert inline-flex items-center gap-[5px] tracking-[0.06em] uppercase" data-c={f.certainty}>
             <span className="lore-key size-[7px] rounded-full" data-c={f.certainty} aria-hidden />
             {CERTAINTY_LABEL[f.certainty]}
@@ -323,7 +323,7 @@ function BeatRow({ fact: f, session, focused, place }: { fact: Fact; session: Ax
 
 function SessionLinks({ sessions }: { sessions: AxisSession[] }) {
   return (
-    <p className="mt-3 font-book text-[17px] leading-[1.9]">
+    <p className="mt-3 font-book text-lg leading-[1.9]">
       {[...sessions].reverse().map((s) => (
         <Link
           key={s.id}

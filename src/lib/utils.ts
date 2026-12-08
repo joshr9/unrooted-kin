@@ -1,5 +1,10 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** tailwind-merge, taught the app's type scale (index.css) so `text-ui` is a size, not a colour. */
+const twMerge = extendTailwindMerge({
+  extend: { theme: { text: ["xs", "sm", "ui", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

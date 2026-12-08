@@ -44,7 +44,7 @@ export function CharacterChoices({ onPicked }: { onPicked?: () => void }) {
     }
   }
 
-  if (party.length === 0) return <p className="text-sm text-ink-soft">The party's characters haven't loaded yet.</p>;
+  if (party.length === 0) return <p className="text-ui text-ink-soft">The party's characters haven't loaded yet.</p>;
   return (
     <div>
       <ul className="grid gap-2 sm:grid-cols-2">
@@ -66,8 +66,8 @@ export function CharacterChoices({ onPicked }: { onPicked?: () => void }) {
               >
                 <CharacterAvatar character={c} size={40} />
                 <span className="min-w-0">
-                  <span className="block truncate font-book text-[17px] font-semibold">{c.name}</span>
-                  <span className="block truncate text-[12px] text-ink-faint">
+                  <span className="block truncate font-book text-lg font-semibold">{c.name}</span>
+                  <span className="block truncate text-xs text-ink-faint">
                     {mine ? "You" : taken ? `Played by ${taken}` : busy === c.id ? "Saving…" : "Available"}
                   </span>
                 </span>
@@ -77,11 +77,11 @@ export function CharacterChoices({ onPicked }: { onPicked?: () => void }) {
         })}
       </ul>
       {characterId && (
-        <button type="button" className="mt-3 text-[12.5px] text-ink-faint hover:text-rust" onClick={() => pick(null)} disabled={!!busy}>
+        <button type="button" className="mt-3 text-sm text-ink-faint hover:text-rust" onClick={() => pick(null)} disabled={!!busy}>
           I don't play a character here
         </button>
       )}
-      {error && <p role="alert" className="mt-2 text-[13px] text-rust">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-rust">{error}</p>}
     </div>
   );
 }
@@ -143,16 +143,16 @@ export function JoinLinkPanel() {
   const link = useJoinLink();
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  if (link.error) return <p className="text-[13px] text-rust">{link.error.message}</p>;
+  if (link.error) return <p className="text-sm text-rust">{link.error.message}</p>;
   return (
     <div className="mb-4 rounded-xl border border-forest/30 bg-forest-wash/40 p-3.5">
-      <p className="text-[13.5px] font-semibold">Invite the Kin</p>
-      <p className="text-[12.5px] text-ink-soft">
+      <p className="text-ui font-semibold">Invite the Kin</p>
+      <p className="text-sm text-ink-soft">
         Share this link with your players. They sign in with their email, claim their character, and they're in as players. Only people with the link
         can join.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12.5px]">{link.url ?? "…"}</code>
+        <code className="min-w-0 flex-1 truncate rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm">{link.url ?? "…"}</code>
         <Button
           size="sm"
           disabled={!link.url}
@@ -165,7 +165,7 @@ export function JoinLinkPanel() {
           {copied ? "Copied" : "Copy"}
         </Button>
       </div>
-      <div className="mt-2 text-[12px]">
+      <div className="mt-2 text-xs">
         {confirming ? (
           <span className="flex flex-wrap items-center gap-3">
             <span className="text-ink-soft">The current link stops working. Everyone already in stays in.</span>

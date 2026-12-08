@@ -63,12 +63,12 @@ export function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-ink/6 md:h-9 md:w-full md:max-w-[300px] md:min-w-0 md:shrink md:justify-start md:gap-2 md:border md:border-line md:bg-card md:px-2.5 md:text-left md:text-sm md:text-ink-faint md:hover:border-line-strong md:hover:bg-card"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-ink/6 md:h-9 md:w-full md:max-w-[300px] md:min-w-0 md:shrink md:justify-start md:gap-2 md:border md:border-line md:bg-card md:px-2.5 md:text-left md:text-ui md:text-ink-faint md:hover:border-line-strong md:hover:bg-card"
         aria-label="Search or run a command"
       >
         <Search className="size-5 shrink-0 md:size-4" />
         <span className="hidden min-w-0 flex-1 truncate md:block">Search the atlas…</span>
-        <kbd className="hidden shrink-0 rounded border border-line px-1.5 font-sans text-[11px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+        <kbd className="hidden shrink-0 rounded border border-line px-1.5 font-sans text-xs sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <D.Root open={open} onOpenChange={setOpen}>
         <D.Portal>
@@ -170,7 +170,7 @@ function Palette({ close }: { close: () => void }) {
             }}
             placeholder="Search the atlas"
             aria-label="Search places, people, lore and episodes, or type a command"
-            className="palette-input h-full w-full min-w-0 bg-transparent font-book text-[17px] placeholder:text-ink-faint [&::-webkit-search-cancel-button]:hidden"
+            className="palette-input h-full w-full min-w-0 bg-transparent font-book text-lg placeholder:text-ink-faint [&::-webkit-search-cancel-button]:hidden"
             role="combobox"
             aria-expanded
             aria-controls="palette-list"
@@ -182,18 +182,18 @@ function Palette({ close }: { close: () => void }) {
             </button>
           )}
         </label>
-        <button type="button" onClick={close} className="shrink-0 px-1 font-sans text-[15px] text-forest md:hidden">
+        <button type="button" onClick={close} className="shrink-0 px-1 font-sans text-base text-forest md:hidden">
           Cancel
         </button>
       </div>
       <ul id="palette-list" ref={listRef} role="listbox" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 md:max-h-[min(calc(var(--dvh)*60),460px)]">
-        {items.length === 0 && <li className="px-3 py-6 text-center text-[14px] text-ink-faint">Nothing matches “{q}”.</li>}
+        {items.length === 0 && <li className="px-3 py-6 text-center text-ui text-ink-faint">Nothing matches “{q}”.</li>}
         {items.map((it, i) => {
           const header = it.group !== lastGroup ? it.group : null;
           lastGroup = it.group;
           return (
             <li key={it.id} role="presentation">
-              {header && <p className="px-3 pt-3 pb-1 font-sans text-[11px] font-medium tracking-[0.14em] text-ink-faint uppercase">{header}</p>}
+              {header && <p className="px-3 pt-3 pb-1 font-sans text-xs font-medium tracking-[0.14em] text-ink-faint uppercase">{header}</p>}
               <button
                 id={`pal-${it.id}`}
                 data-index={i}
@@ -205,17 +205,17 @@ function Palette({ close }: { close: () => void }) {
               >
                 <it.icon className="size-4 shrink-0 text-ink-faint" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-book text-[16px] font-medium">{it.title}</span>
-                  {it.sub && <span className="block truncate text-[12px] text-ink-faint first-letter:uppercase md:hidden">{it.sub}</span>}
+                  <span className="block truncate font-book text-lg font-medium">{it.title}</span>
+                  {it.sub && <span className="block truncate text-xs text-ink-faint first-letter:uppercase md:hidden">{it.sub}</span>}
                 </span>
-                {it.sub && <span className="hidden shrink-0 text-[12px] text-ink-faint capitalize md:inline">{it.sub}</span>}
+                {it.sub && <span className="hidden shrink-0 text-xs text-ink-faint capitalize md:inline">{it.sub}</span>}
                 {i === active && <CornerDownLeft className="hidden size-3.5 shrink-0 text-ink-faint md:block" />}
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="hidden shrink-0 border-t border-line px-4 py-2 text-[11.5px] text-ink-faint md:block">
+      <p className="hidden shrink-0 border-t border-line px-4 py-2 text-xs text-ink-faint md:block">
         ↑↓ to move · Enter to open · Esc to close · <kbd className="font-sans">{isMac ? "⌘K" : "Ctrl K"}</kbd> or <kbd className="font-sans">/</kbd> from anywhere
       </p>
     </>

@@ -157,12 +157,12 @@ export function DmScreen() {
           <h2 className="eyebrow">The party</h2>
           <span className="flex-1" />
           {fighting && (
-            <button type="button" onClick={() => setExpanded(!expanded)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest" aria-pressed={expanded}>
+            <button type="button" onClick={() => setExpanded(!expanded)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-forest" aria-pressed={expanded}>
               {expanded ? <ChevronsDownUp className="size-3.5 text-forest" aria-hidden /> : <ChevronsUpDown className="size-3.5 text-forest" aria-hidden />}
               {expanded ? "Compact for combat" : "Full cards"}
             </button>
           )}
-          <button type="button" onClick={live.refreshAll} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-forest" title="Pull every sheet from D&D Beyond now">
+          <button type="button" onClick={live.refreshAll} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-forest" title="Pull every sheet from D&D Beyond now">
             <RefreshCw className={cn("size-3.5 text-forest", live.refreshing && "animate-spin")} aria-hidden /> Refresh sheets
           </button>
         </div>
@@ -193,7 +193,7 @@ export function DmScreen() {
                 role="tab"
                 aria-selected={side === v}
                 onClick={() => setSide(v)}
-                className={cn("flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 font-ledger text-[14px] tracking-[0.03em]", side === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+                className={cn("flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 font-ledger text-ui tracking-[0.03em]", side === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
               >
                 <Icon className="size-3.5" aria-hidden /> {label}
               </button>
@@ -223,34 +223,34 @@ function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; o
     <article className={cn("rounded-xl border bg-card p-3", down ? "border-rust" : "border-line")}>
       <header className="flex items-center gap-2">
         <CharacterAvatar character={c} size={44} />
-        <Link to={`/characters/${c.id}`} className="min-w-0 flex-1 truncate font-book text-[17px] font-semibold hover:text-forest">
+        <Link to={`/characters/${c.id}`} className="min-w-0 flex-1 truncate font-book text-lg font-semibold hover:text-forest">
           {c.name.split(" ")[0]}
         </Link>
-        <span className="rounded-md bg-parchment px-2 py-0.5 font-sans text-[13px] font-bold" title="Armor Class">AC {s?.ac ?? "—"}</span>
+        <span className="rounded-md bg-parchment px-2 py-0.5 font-sans text-sm font-bold" title="Armor Class">AC {s?.ac ?? "—"}</span>
       </header>
 
       {!c.sheet ? (
-        <p className="mt-3 text-[13px] text-ink-soft">No D&D Beyond sheet linked.</p>
+        <p className="mt-3 text-sm text-ink-soft">No D&D Beyond sheet linked.</p>
       ) : (
         <>
           <div className="mt-2.5">
             <div className="flex items-baseline gap-1.5 font-sans">
-              <span className={cn("text-[24px] leading-none font-bold tabular-nums", down && "text-rust")}>{hp ?? "—"}</span>
-              <span className="text-[14px] text-ink-soft tabular-nums">/ {max ?? "—"} HP</span>
-              {live && live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1.5 text-[12px] font-semibold text-sky tabular-nums">+{live.temp} temp</span>}
+              <span className={cn("text-3xl leading-none font-bold tabular-nums", down && "text-rust")}>{hp ?? "—"}</span>
+              <span className="text-ui text-ink-soft tabular-nums">/ {max ?? "—"} HP</span>
+              {live && live.temp > 0 && <span className="ml-1 rounded bg-sky-wash px-1.5 text-xs font-semibold text-sky tabular-nums">+{live.temp} temp</span>}
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-parchment" aria-hidden>
               <div className={cn("h-full rounded-full", hpTone(pct))} style={{ width: `${pct ?? 0}%` }} />
             </div>
             {down && live && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-rust">
+              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-rust">
                 <Skull className="size-3.5" aria-hidden />
                 {live.deathSaves.stable ? "Stable" : `Death saves: ${live.deathSaves.successes} ✓ · ${live.deathSaves.failures} ✗`}
               </p>
             )}
           </div>
 
-          <dl className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-1.5 font-sans text-[12px]">
+          <dl className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-1.5 font-sans text-xs">
             <Stat label="Init" value={signed(s?.initiative)} />
             <Stat label="Speed" value={s?.speed != null ? `${s.speed} ft` : "—"} />
             <Stat label="Spell DC" value={dc ?? "—"} />
@@ -267,7 +267,7 @@ function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; o
             </div>
           )}
 
-          <p className="mt-2 text-[11.5px] text-ink-faint">
+          <p className="mt-2 text-xs text-ink-faint">
             {q?.isError ? (
               <span className="text-rust">Couldn't reach the sheet{q.data ? `; showing ${ago(q.data.at, now)}` : ""}.</span>
             ) : q?.data ? (
@@ -285,8 +285,8 @@ function PartyCard({ c, q, onRule }: { c: Character; q: LiveQuery | undefined; o
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <div title={hint}>
-      <dt className="text-[10.5px] tracking-[0.06em] text-ink-faint uppercase">{label}</dt>
-      <dd className="text-[15px] font-semibold tabular-nums">{value}</dd>
+      <dt className="text-xs tracking-[0.06em] text-ink-faint uppercase">{label}</dt>
+      <dd className="text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -294,7 +294,7 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 function ConditionChip({ name, level, rounds, onOpen, onRemove }: { name: string; level?: number; rounds?: number | null; onOpen: (id: string) => void; onRemove?: () => void }) {
   const entry = CONDITIONS.find((c) => c.name === name);
   return (
-    <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold-wash text-[12px] text-gold-ink">
+    <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold-wash text-xs text-gold-ink">
       <button type="button" className="py-0.5 pr-1 pl-2 hover:underline" title={entry?.gist} onClick={() => entry && onOpen(entry.id)}>
         {name}
         {level ? ` ${level}` : ""}
@@ -309,8 +309,8 @@ function ConditionChip({ name, level, rounds, onOpen, onRemove }: { name: string
   );
 }
 
-const btn = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[13px] font-medium hover:border-forest disabled:opacity-50 disabled:hover:border-line";
-const field = "rounded-md border border-line bg-card px-2 py-1 text-[14px] tabular-nums focus:border-forest focus:outline-none";
+const btn = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm font-medium hover:border-forest disabled:opacity-50 disabled:hover:border-line";
+const field = "rounded-md border border-line bg-card px-2 py-1 text-ui tabular-nums focus:border-forest focus:outline-none";
 
 function Tracker({
   e,
@@ -401,7 +401,7 @@ function Tracker({
       )}
 
       {order.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[14px] text-ink-soft">
+        <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-ui text-ink-soft">
           Add this fight's monsters above, then press Roll initiative! The party joins as you type in what everyone shouts.
         </p>
       ) : (
@@ -585,12 +585,12 @@ function Row({
           <>
             <div className="min-w-0 flex-1">
               <input
-                className="w-full truncate rounded border border-transparent bg-transparent px-1 font-book text-[16px] leading-tight font-semibold text-plum hover:border-line focus:border-forest focus:outline-none"
+                className="w-full truncate rounded border border-transparent bg-transparent px-1 font-book text-lg leading-tight font-semibold text-plum hover:border-line focus:border-forest focus:outline-none"
                 aria-label="Lair action name"
                 value={c.name}
                 onChange={(ev) => set((x) => rename(x, c.id, ev.target.value))}
               />
-              <p className="px-1 text-[12px] text-ink-soft">{active ? "▸ Lair action now" : "Lair action · loses ties"}</p>
+              <p className="px-1 text-xs text-ink-soft">{active ? "▸ Lair action now" : "Lair action · loses ties"}</p>
             </div>
             <button type="button" className="rounded p-1 text-ink-faint hover:text-rust" aria-label={`Remove ${c.name}`} onClick={() => set((x) => remove(x, c.id))}>
               <Trash2 className="size-4" />
@@ -599,11 +599,11 @@ function Row({
         ) : (
         <>
         <div className="min-w-0 flex-1">
-          <p className={cn("truncate font-book text-[16px] leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
+          <p className={cn("truncate font-book text-lg leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
             {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
             {c.name}
           </p>
-          <p className="text-[12px] text-ink-soft">AC {c.ac ?? "—"}</p>
+          <p className="text-xs text-ink-soft">AC {c.ac ?? "—"}</p>
         </div>
         {c.conditions.length > 0 && (
           // In line with the name, so a condition never adds a line to the row.
@@ -614,7 +614,7 @@ function Row({
           </div>
         )}
         <span
-          className={cn("text-right font-sans text-[15px] font-semibold whitespace-nowrap tabular-nums", down && "text-rust")}
+          className={cn("text-right font-sans text-base font-semibold whitespace-nowrap tabular-nums", down && "text-rust")}
           title={fromSheet ? "From D&D Beyond" : c.kind === "pc" ? "Set here; the sheet takes over when it changes" : undefined}
         >
           {hp ?? "—"}
@@ -629,13 +629,13 @@ function Row({
               if (ev.key === "Escape") closePicker();
             }}
           >
-            <select autoFocus className={cn(field, "py-1 text-[13px]")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Condition for ${c.name}`}>
+            <select autoFocus className={cn(field, "py-1 text-sm")} value={cond} onChange={(ev) => setCond(ev.target.value)} aria-label={`Condition for ${c.name}`}>
               <option value="">Condition…</option>
               {CONDITIONS.map((k) => <option key={k.id} value={k.name}>{k.name}</option>)}
             </select>
             {cond && (
               <>
-                <input className={cn(field, "w-16 text-[13px]")} inputMode="numeric" placeholder="rounds" aria-label="Rounds (blank: until removed)" title="Blank: until you remove it" value={rounds} onChange={(ev) => setRounds(ev.target.value.replace(/[^\d]/g, ""))} />
+                <input className={cn(field, "w-16 text-sm")} inputMode="numeric" placeholder="rounds" aria-label="Rounds (blank: until removed)" title="Blank: until you remove it" value={rounds} onChange={(ev) => setRounds(ev.target.value.replace(/[^\d]/g, ""))} />
                 <button type="submit" className={cn(btn, "px-2 text-gold-ink")}>Add</button>
               </>
             )}
@@ -685,7 +685,7 @@ function AddMonster({ onAdd, onLair }: { onAdd: (m: { name: string; count: numbe
     setM({ name: "", count: "1", init: "", hp: "", ac: "" });
   };
   const input = (key: keyof typeof m, label: string, cls: string, placeholder = "") => (
-    <label className="flex flex-col gap-0.5 text-[11px] tracking-[0.05em] text-ink-faint uppercase">
+    <label className="flex flex-col gap-0.5 text-xs tracking-[0.05em] text-ink-faint uppercase">
       {label}
       <input className={cn(field, cls)} placeholder={placeholder} value={m[key]} onChange={(ev) => setM({ ...m, [key]: ev.target.value })} />
     </label>
@@ -722,7 +722,7 @@ function RulesPanel({ open, onOpen }: { open: string | null; onOpen: (id: string
           <RuleItem key={r.id} r={r} open={open === r.id} onToggle={() => onOpen(open === r.id ? null : r.id)} />
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-ink-faint">{RULES_SOURCE}</p>
+      <p className="mt-3 text-xs text-ink-faint">{RULES_SOURCE}</p>
     </div>
   );
 }
@@ -739,12 +739,12 @@ function RuleItem({ r, open, onToggle }: { r: RuleEntry; open: boolean; onToggle
           if (open && el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }}
       >
-        <span className="font-book text-[15px] font-semibold">{r.name}</span>
-        {r.kind === "rule" && <span className="ml-2 text-[11px] tracking-[0.06em] text-ink-faint uppercase">Rule</span>}
-        {!open && <span className="mt-0.5 block text-[12.5px] text-ink-soft">{r.gist}</span>}
+        <span className="font-book text-base font-semibold">{r.name}</span>
+        {r.kind === "rule" && <span className="ml-2 text-xs tracking-[0.06em] text-ink-faint uppercase">Rule</span>}
+        {!open && <span className="mt-0.5 block text-sm text-ink-soft">{r.gist}</span>}
       </button>
       {open && (
-        <ul className="list-disc space-y-1 px-3 pb-3 pl-7 text-[13.5px] leading-snug">
+        <ul className="list-disc space-y-1 px-3 pb-3 pl-7 text-ui leading-snug">
           {r.points.map((p) => <li key={p}>{p}</li>)}
         </ul>
       )}
@@ -810,10 +810,10 @@ export function DmNotes() {
           placeholder="An improvised name, loot handed out, a reminder…"
           rows={2}
           aria-label="Private note"
-          className="font-hand text-[20px] leading-snug"
+          className="font-hand text-xl leading-snug"
         />
         <div className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-[12.5px] text-ink-soft">
+          <p className="flex items-center gap-1.5 text-sm text-ink-soft">
             <Lock className="size-3.5" aria-hidden /> Only you can read these. Enter saves; Shift+Enter for a new line.
           </p>
           <button type="submit" className={btn} disabled={!body.trim() || busy}>
@@ -822,7 +822,7 @@ export function DmNotes() {
         </div>
       </form>
       {days.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-5 text-center text-[13.5px] text-ink-soft">
+        <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-5 text-center text-ui text-ink-soft">
           Nothing yet. Jot down what you make up at the table so it's here next session.
         </p>
       ) : (
@@ -964,11 +964,11 @@ function RollPanel({
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="roll-title">
       <div className="flex max-h-[88vh] w-full max-w-md flex-col rounded-2xl border border-line bg-ivory shadow-xl">
         <header className="flex items-center gap-2 border-b border-line px-5 py-3">
-          <h2 id="roll-title" className="font-serif text-[22px] font-semibold">{fighting ? "Newcomers' initiative" : "Roll initiative!"}</h2>
+          <h2 id="roll-title" className="font-serif text-2xl font-semibold">{fighting ? "Newcomers' initiative" : "Roll initiative!"}</h2>
           <span className="flex-1" />
           <button type="button" className="rounded p-1 text-ink-faint hover:text-ink" aria-label="Close" onClick={onClose}><X className="size-4" /></button>
         </header>
-        <p className="px-5 pt-3 text-[13px] text-ink-soft">
+        <p className="px-5 pt-3 text-sm text-ink-soft">
           Type each number as it's shouted; Enter jumps to the next empty box. One roll fills a whole group of enemies; type over any of them to split it off.
         </p>
         <ul className="flex-1 space-y-1.5 overflow-y-auto px-5 py-3">
@@ -985,8 +985,8 @@ function RollPanel({
                   <span className="grid size-12 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-5" /></span>
                 )}
                 <label htmlFor={`roll-${c.id}`} className="min-w-0 flex-1">
-                  <span className={cn("block truncate font-book text-[17px] font-semibold", c.kind === "monster" && "text-rust")}>{c.name}</span>
-                  <span className="text-[12px] text-ink-soft">{c.kind === "lair" ? "Lair action · loses ties" : `Init ${signed(c.initBonus)}`}</span>
+                  <span className={cn("block truncate font-book text-lg font-semibold", c.kind === "monster" && "text-rust")}>{c.name}</span>
+                  <span className="text-xs text-ink-soft">{c.kind === "lair" ? "Lair action · loses ties" : `Init ${signed(c.initBonus)}`}</span>
                 </label>
                 {filled(c.id) && <Check className="size-4 text-forest" aria-hidden />}
                 <input
@@ -995,7 +995,7 @@ function RollPanel({
                     if (el) boxes.current.set(c.id, el);
                     else boxes.current.delete(c.id);
                   }}
-                  className={cn(field, "w-20 py-1.5 text-center text-[22px] font-bold", d?.auto && "text-ink-faint")}
+                  className={cn(field, "w-20 py-1.5 text-center text-2xl font-bold", d?.auto && "text-ink-faint")}
                   inputMode="numeric"
                   autoComplete="off"
                   aria-label={`${c.name}'s initiative`}
@@ -1014,7 +1014,7 @@ function RollPanel({
           })}
         </ul>
         <footer className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
-          <span className="text-[13px] text-ink-soft tabular-nums">{entered} of {targets.length} entered</span>
+          <span className="text-sm text-ink-soft tabular-nums">{entered} of {targets.length} entered</span>
           <span className="flex-1" />
           {entered < targets.length && (
             <button type="button" className={btn} onClick={rollEveryone} title="Roll d20 + bonus for every empty box">
@@ -1071,14 +1071,14 @@ function PartyStrip({
             <CharacterAvatar character={c} size={36} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
-                <Link to={`/characters/${c.id}`} className="truncate font-book text-[15px] font-semibold hover:text-forest">{c.name.split(" ")[0]}</Link>
-                {now && <span className="text-[11px] font-semibold tracking-[0.06em] text-forest uppercase">Turn</span>}
-                {next && !now && <span className="text-[11px] tracking-[0.06em] text-ink-faint uppercase">Next</span>}
+                <Link to={`/characters/${c.id}`} className="truncate font-book text-base font-semibold hover:text-forest">{c.name.split(" ")[0]}</Link>
+                {now && <span className="text-xs font-semibold tracking-[0.06em] text-forest uppercase">Turn</span>}
+                {next && !now && <span className="text-xs tracking-[0.06em] text-ink-faint uppercase">Next</span>}
                 <span className="flex-1" />
-                <span className={cn("font-sans text-[14px] font-semibold tabular-nums", down && "text-rust")}>
+                <span className={cn("font-sans text-ui font-semibold tabular-nums", down && "text-rust")}>
                   {hp ?? "—"}
                   <span className="font-normal text-ink-faint">/{max ?? "—"}</span>
-                  {sheet && sheet.temp > 0 && <span className="ml-1 text-[12px] text-sky">+{sheet.temp}</span>}
+                  {sheet && sheet.temp > 0 && <span className="ml-1 text-xs text-sky">+{sheet.temp}</span>}
                 </span>
               </div>
               <div className="mt-1 h-1 overflow-hidden rounded-full bg-parchment" aria-hidden>
@@ -1092,12 +1092,12 @@ function PartyStrip({
             </div>
             <dl className="flex flex-none gap-2.5 font-sans text-center">
               <div title="Armor Class">
-                <dt className="text-[10px] tracking-[0.06em] text-ink-faint uppercase">AC</dt>
-                <dd className="text-[14px] font-semibold tabular-nums">{s?.ac ?? "—"}</dd>
+                <dt className="text-xs tracking-[0.06em] text-ink-faint uppercase">AC</dt>
+                <dd className="text-ui font-semibold tabular-nums">{s?.ac ?? "—"}</dd>
               </div>
               <div title="Passive Perception">
-                <dt className="text-[10px] tracking-[0.06em] text-ink-faint uppercase">PP</dt>
-                <dd className="text-[14px] font-semibold tabular-nums">{s?.passivePerception ?? "—"}</dd>
+                <dt className="text-xs tracking-[0.06em] text-ink-faint uppercase">PP</dt>
+                <dd className="text-ui font-semibold tabular-nums">{s?.passivePerception ?? "—"}</dd>
               </div>
             </dl>
           </li>
@@ -1160,12 +1160,12 @@ function EndFightPanel({
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="end-title">
       <div className="flex max-h-[88vh] w-full max-w-md flex-col rounded-2xl border border-line bg-ivory shadow-xl">
         <header className="flex items-center gap-2 border-b border-line px-5 py-3">
-          <h2 id="end-title" className="font-serif text-[22px] font-semibold">End the fight</h2>
+          <h2 id="end-title" className="font-serif text-2xl font-semibold">End the fight</h2>
           <span className="flex-1" />
           <button type="button" className="rounded p-1 text-ink-faint hover:text-ink" aria-label="Keep fighting" onClick={onClose} disabled={busy}><X className="size-4" /></button>
         </header>
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <p className="text-[13px] text-ink-soft">
+          <p className="text-sm text-ink-soft">
             Save it to the journal so the party can look back on who they fought. It shows on this session's page. Rename anyone whose real name would spoil a reveal.
           </p>
           {f.foes.length > 0 && (
@@ -1176,7 +1176,7 @@ function EndFightPanel({
                   <li key={i} className="flex items-center gap-2">
                     <span className="grid size-8 flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden><Skull className="size-4" /></span>
                     <input className={cn(field, "min-w-0 flex-1 font-book font-semibold text-rust")} aria-label="Foe name" value={foe.name} onChange={(ev) => setFoe(i, ev.target.value)} />
-                    <span className="w-28 text-right text-[12.5px] text-ink-soft tabular-nums">{[foe.count > 1 && `×${foe.count}`, foe.defeated > 0 && (foe.defeated === foe.count ? "defeated" : `${foe.defeated} defeated`)].filter(Boolean).join(" · ")}</span>
+                    <span className="w-28 text-right text-sm text-ink-soft tabular-nums">{[foe.count > 1 && `×${foe.count}`, foe.defeated > 0 && (foe.defeated === foe.count ? "defeated" : `${foe.defeated} defeated`)].filter(Boolean).join(" · ")}</span>
                   </li>
                 ))}
               </ul>
@@ -1195,7 +1195,7 @@ function EndFightPanel({
                       type="button"
                       aria-pressed={down}
                       onClick={() => toggleDown(id)}
-                      className={cn("inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-3 pl-0.5 text-[13px]", down ? "border-rust bg-rust-wash text-rust" : "border-line bg-card text-ink-soft hover:border-forest")}
+                      className={cn("inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-3 pl-0.5 text-sm", down ? "border-rust bg-rust-wash text-rust" : "border-line bg-card text-ink-soft hover:border-forest")}
                     >
                       {c ? <CharacterAvatar character={c} size={24} /> : null}
                       {name(id)}
@@ -1210,11 +1210,11 @@ function EndFightPanel({
             <span className="eyebrow mb-1.5 block">How it ended <span className="normal-case text-ink-faint">(optional)</span></span>
             <input className={cn(field, "w-full")} placeholder="The ogre fled into the marsh" maxLength={500} value={f.outcome} onChange={(ev) => setF((x) => ({ ...x, outcome: ev.target.value }))} />
           </label>
-          <p className="rounded-lg bg-parchment px-3 py-2 text-[13px] text-ink-soft">
+          <p className="rounded-lg bg-parchment px-3 py-2 text-sm text-ink-soft">
             <Swords className="mr-1.5 inline size-3.5 text-rust" aria-hidden />
             {fightLine(named, name)}
           </p>
-          {error && <p className="text-[13px] text-rust">{error}</p>}
+          {error && <p className="text-sm text-rust">{error}</p>}
         </div>
         <footer className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
           <button type="button" className={btn} onClick={() => confirm("End without saving? The tracker clears for next time.") && onEnd()} disabled={busy}>

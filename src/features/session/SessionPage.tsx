@@ -78,7 +78,7 @@ function CaptureTable() {
               role="tab"
               aria-selected={shown === v}
               onClick={() => pick(v)}
-              className={cn("min-h-8 flex-1 rounded-md px-1.5 py-1 font-ledger text-[13.5px] tracking-[0.03em]", shown === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
+              className={cn("min-h-8 flex-1 rounded-md px-1.5 py-1 font-ledger text-ui tracking-[0.03em]", shown === v ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-forest")}
             >
               {label}
             </button>
@@ -96,7 +96,7 @@ function CaptureTable() {
               {tonight.map((n) => <MemoryCard key={n.id} note={n} when="time" />)}
             </ul>
           ) : (
-            <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-[14px] text-ink-soft">
+            <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-ui text-ink-soft">
               Nothing jotted yet. When something matters (a name, a clue, a promise), write it below.
             </p>
           )}
@@ -104,10 +104,10 @@ function CaptureTable() {
           {moment && (
             <div className="mt-4 flex items-center gap-3 rounded-xl border border-gold/40 bg-gold-wash/40 px-4 py-2.5">
               <Sparkles className="size-4 shrink-0 text-gold-ink" aria-hidden />
-              <p className="min-w-0 flex-1 text-[14px]">
+              <p className="min-w-0 flex-1 text-ui">
                 <strong className="font-semibold">Before you go:</strong> what was your moment tonight? It goes into the episode.
               </p>
-              <button type="button" onClick={skipMoment} className="shrink-0 text-[13px] text-ink-soft hover:text-ink">Not tonight</button>
+              <button type="button" onClick={skipMoment} className="shrink-0 text-sm text-ink-soft hover:text-ink">Not tonight</button>
             </div>
           )}
           <Composer placeholder={moment ? "My moment tonight…" : undefined} onSaved={moment ? skipMoment : undefined} />
@@ -168,11 +168,11 @@ function NotesPresence({ stage }: { stage: TableStage }) {
           <li key={n.id}>
             <Link to={`/session/notes/${n.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-2.5 hover:border-forest">
               <BookOpenText className="size-4 shrink-0 text-forest" />
-              <span className="min-w-0 flex-1 text-[14px]">
+              <span className="min-w-0 flex-1 text-ui">
                 {isOwnNote(viewer, n) ? <strong className="font-semibold">Your notes</strong> : <><strong className="font-semibold">{who(n)}</strong> is taking tonight's notes</>}
                 <span className="text-ink-faint"> · {wordCount(n.body).toLocaleString()} words</span>
               </span>
-              <span className="text-[13px] font-medium text-forest">{isOwnNote(viewer, n) ? "Keep writing" : "Read"}</span>
+              <span className="text-sm font-medium text-forest">{isOwnNote(viewer, n) ? "Keep writing" : "Read"}</span>
             </Link>
           </li>
         ))}
@@ -181,7 +181,7 @@ function NotesPresence({ stage }: { stage: TableStage }) {
   if (stage === "after") {
     const done = finishedTonight(visible, data.episodes).at(-1);
     return (
-      <p className="rounded-xl border border-forest/30 bg-forest-wash/40 px-4 py-2.5 text-[14px] text-forest-deep">
+      <p className="rounded-xl border border-forest/30 bg-forest-wash/40 px-4 py-2.5 text-ui text-forest-deep">
         Tonight's notes are finished{done ? ` (${wordCount(done.body).toLocaleString()} words)` : ""}.{" "}
         {canEdit ? "Sort them into an episode from the banner above." : "Thanks for playing: they become the next episode in the Journal."}
       </p>
@@ -253,7 +253,7 @@ function Composer({ placeholder, onSaved }: { placeholder?: string; onSaved?: ()
       {active && (
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <WritingAs />
-          <label className="flex items-center gap-1.5 text-[13px] text-ink-soft">
+          <label className="flex items-center gap-1.5 text-sm text-ink-soft">
             <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="accent-[var(--color-forest)]" />
             <Lock className="size-3.5" /> Only me
           </label>
@@ -270,7 +270,7 @@ function Composer({ placeholder, onSaved }: { placeholder?: string; onSaved?: ()
           }}
           placeholder={placeholder ?? (here ? `Jot it down (${here.name})…` : "Jot it down…")}
           rows={1}
-          className="min-h-11 flex-1 resize-none overflow-y-auto rounded-[22px] px-4 py-1.5 font-hand text-[20px] leading-snug max-md:text-[20px]"
+          className="min-h-11 flex-1 resize-none overflow-y-auto rounded-[22px] px-4 py-1.5 font-hand text-xl leading-snug max-md:text-xl"
         />
         <Button type="submit" variant="primary" disabled={busy || !body.trim()} aria-label="Save memory" className="size-11 rounded-full p-0">
           <Send />

@@ -58,7 +58,7 @@ export function AxisChapters({
             aria-label={label.aria}
             className={cn(
               "axis-chapter absolute top-0 overflow-hidden rounded-r-[4px] pl-[5px] text-left font-sans whitespace-nowrap",
-              slim ? "h-[20px] pt-[3px] text-[12px] leading-[14px]" : "h-[34px] pt-0.5 text-[10.5px] leading-[13px]",
+              slim ? "h-[20px] pt-[3px] text-xs leading-[14px]" : "h-[34px] pt-0.5 text-xs leading-[13px]",
             )}
             style={{ left: at(left), width: at(width) }}
           >
@@ -69,7 +69,7 @@ export function AxisChapters({
       })}
       {latest && axis.latest && inDomain(axis.n, domain) && (
         <span
-          className="axis-latest absolute -bottom-[21px] -translate-x-full rounded-l-[8px] px-[7px] py-px font-sans text-[10px] tracking-[0.06em] whitespace-nowrap"
+          className="axis-latest absolute -bottom-[21px] -translate-x-full rounded-l-[8px] px-[7px] py-px font-sans text-xs tracking-[0.06em] whitespace-nowrap"
           style={{ left: at(pct(axis.n, domain)) }}
         >
           LATEST · {axis.n}
@@ -160,7 +160,7 @@ export function BeatDot({ n, domain, kind, size, label, tip, hit, faded, focused
       style={{ left: at(p), width: size, height: size }}
     >
       <span className="beat-tip font-sans" data-side={tipSide(p)} aria-hidden>
-        <span className="beat-tip-head mb-[3px] block text-[11px] tracking-[0.08em] uppercase">{tip.head}</span>
+        <span className="beat-tip-head mb-[3px] block text-xs tracking-[0.08em] uppercase">{tip.head}</span>
         <span className="block">{tip.text}</span>
         {tip.foot && <span className="beat-tip-foot mt-1 block italic">{tip.foot}</span>}
       </span>

@@ -83,18 +83,18 @@ export function AppShell() {
         </nav>
         <NavLink to="/" className="hidden items-center gap-2.5 md:flex">
           <img src="/compass.svg" alt="" className="size-7" />
-          <span className="hidden font-wordmark text-[21px] font-bold tracking-wide sm:inline">Unrooted Kin</span>
+          <span className="hidden font-gothic text-3xl leading-none font-bold sm:inline">Unrooted Kin</span>
         </NavLink>
         <span className="hidden h-7 w-px bg-line md:block" />
         <nav aria-label="You are here" className="hidden min-w-0 items-baseline gap-2 md:flex">
-          <NavLink to="/" className="font-serif text-[22px] font-semibold hover:text-forest">{data.campaign.worldName || data.campaign.name}</NavLink>
+          <NavLink to="/" className="font-serif text-2xl font-semibold hover:text-forest">{data.campaign.worldName || data.campaign.name}</NavLink>
           {crumbs(loc.pathname, data).map((c, i, all) => (
             <span key={i} className="flex min-w-0 items-baseline gap-2">
               <span className="text-ink-faint">›</span>
               {c.to && i < all.length - 1 ? (
-                <NavLink to={c.to} className="font-book text-[17px] text-ink-soft italic hover:text-forest">{c.label}</NavLink>
+                <NavLink to={c.to} className="font-book text-lg text-ink-soft italic hover:text-forest">{c.label}</NavLink>
               ) : (
-                <span className="max-w-[28ch] truncate font-book text-[17px] text-ink-soft italic">{c.label}</span>
+                <span className="max-w-[28ch] truncate font-book text-lg text-ink-soft italic">{c.label}</span>
               )}
             </span>
           ))}
@@ -107,7 +107,7 @@ export function AppShell() {
           </span>
           {mode === "demo" && (
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/50 bg-gold-wash p-1.5 sm:px-2.5 sm:py-1 text-[12px] font-medium text-gold-ink"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/50 bg-gold-wash p-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-gold-ink"
               title="Edits are saved in this browser only. Nothing is shared with the party until Supabase is configured."
             >
               <HardDrive className="size-3.5" /> <span className="hidden sm:inline">Demo · this browser only</span>
@@ -117,18 +117,18 @@ export function AppShell() {
         </div>
       </header>
       {seed.state === "running" && (
-        <p role="status" className="flex items-center justify-center gap-2 border-b border-line bg-gold-wash px-4 py-1.5 text-[13px] text-gold-ink">
+        <p role="status" className="flex items-center justify-center gap-2 border-b border-line bg-gold-wash px-4 py-1.5 text-sm text-gold-ink">
           <Spinner className="size-3.5" /> Loading Episodes 1–54 and the atlas from the source notes… keep this tab open for a moment.
         </p>
       )}
       {seed.state === "done" && (
-        <p role="status" className="flex flex-wrap items-center justify-center gap-x-3 border-b border-line bg-forest-wash px-4 py-1.5 text-[13px] text-forest-deep">
+        <p role="status" className="flex flex-wrap items-center justify-center gap-x-3 border-b border-line bg-forest-wash px-4 py-1.5 text-sm text-forest-deep">
           The atlas is ready: Episodes 1–54 are in. Next, invite the Kin:
           <NavLink to="/settings" className="font-semibold underline">Settings → Party members → join link</NavLink>
         </p>
       )}
       {seed.state === "error" && (
-        <p role="alert" className="border-b border-line bg-rust-wash px-4 py-1.5 text-center text-[13px] text-rust">
+        <p role="alert" className="border-b border-line bg-rust-wash px-4 py-1.5 text-center text-sm text-rust">
           Loading the source notes didn't finish: {seed.error}. Try Settings → Source notes → Import.
         </p>
       )}
@@ -151,7 +151,7 @@ export function AppShell() {
               title={collapsed ? n.label : undefined}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 rounded-xl py-2.5 font-book text-[18px] whitespace-nowrap transition-colors",
+                  "flex items-center gap-3 rounded-xl py-2.5 font-book text-xl whitespace-nowrap transition-colors",
                   collapsed ? "justify-center px-0" : "px-3",
                   isActive ? "bg-forest text-on-accent shadow-soft" : "text-ink hover:bg-ink/5",
                 )
@@ -169,7 +169,7 @@ export function AppShell() {
                 title={collapsed ? n.label : undefined}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-lg py-2 text-[13.5px] whitespace-nowrap",
+                    "flex items-center gap-3 rounded-lg py-2 text-ui whitespace-nowrap",
                     collapsed ? "justify-center px-0" : "px-3",
                     isActive ? "bg-forest-wash text-forest-deep" : "text-ink-soft hover:bg-ink/5",
                   )
@@ -186,7 +186,7 @@ export function AppShell() {
               aria-expanded={!collapsed}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg border-t border-line py-2 text-[13.5px] whitespace-nowrap text-ink-faint hover:bg-ink/5 hover:text-ink",
+                "flex w-full items-center gap-3 rounded-lg border-t border-line py-2 text-ui whitespace-nowrap text-ink-faint hover:bg-ink/5 hover:text-ink",
                 collapsed ? "justify-center px-0" : "px-3",
               )}
             >
@@ -254,26 +254,26 @@ function UserMenu() {
         {me ? (
           <CharacterAvatar character={me} size={28} />
         ) : (
-          <span className="inline-flex size-7 items-center justify-center rounded-full bg-forest-wash text-[12px] font-semibold text-forest-deep uppercase">
+          <span className="inline-flex size-7 items-center justify-center rounded-full bg-forest-wash text-xs font-semibold text-forest-deep uppercase">
             {(user?.email ?? "?").slice(0, 1)}
           </span>
         )}
-        <span className="hidden max-w-[16ch] truncate text-[13px] font-medium sm:inline">{me ? me.name.split(" ")[0] : (user?.email?.split("@")[0] ?? "You")}</span>
+        <span className="hidden max-w-[16ch] truncate text-sm font-medium sm:inline">{me ? me.name.split(" ")[0] : (user?.email?.split("@")[0] ?? "You")}</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={8} className="z-[900] w-[260px] rounded-xl border border-line bg-panel p-1.5 text-[13.5px] shadow-float">
+        <Popover.Content align="end" sideOffset={8} className="z-[900] w-[260px] rounded-xl border border-line bg-panel p-1.5 text-ui shadow-float">
           <div className="px-2.5 py-2">
             {mode === "supabase" ? (
               <>
-                <p className="text-[11.5px] text-ink-faint">Signed in as</p>
+                <p className="text-xs text-ink-faint">Signed in as</p>
                 <p className="truncate font-medium">{user?.email}</p>
-                <p className="mt-1 text-[12px] text-ink-soft">
+                <p className="mt-1 text-xs text-ink-soft">
                   <span className="rounded-full bg-forest-wash px-2 py-0.5 font-medium text-forest-deep">{ROLE_LABEL[role]}</span>
                   {campaignName && <span className="ml-1.5">in {campaignName}</span>}
                 </p>
               </>
             ) : (
-              <p className="text-[12.5px] text-ink-soft">Demo mode: nobody is signed in and everything stays in this browser.</p>
+              <p className="text-sm text-ink-soft">Demo mode: nobody is signed in and everything stays in this browser.</p>
             )}
           </div>
           <div className="my-1 h-px bg-line" />
@@ -458,7 +458,7 @@ function SaveIndicator() {
       aria-live="polite"
       title={s.message}
       className={cn(
-        "inline-flex max-w-[220px] items-center gap-1.5 truncate rounded-full px-2.5 py-1 text-[12px]",
+        "inline-flex max-w-[220px] items-center gap-1.5 truncate rounded-full px-2.5 py-1 text-xs",
         s.state === "error" ? "bg-rust-wash text-rust" : "text-ink-soft",
       )}
     >

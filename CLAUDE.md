@@ -31,4 +31,5 @@ Deployed as a static SPA (vercel.json). Without `VITE_SUPABASE_*` env vars it ru
 
 ## Working style (user preference)
 - Conserve tokens: no screenshots unless essential; verify with tests, `read_page`/`get_page_text`, or JS checks.
-- Fonts: Cinzel Decorative (wordmark, drop caps), Cinzel (headings), Libre Baskerville (book), IM Fell English SC (ledger: chapter titles, lore tags), Alegreya Sans (body), Amatic SC (memories, chalkboard). Book and hand are scaled with `font-size-adjust` in `index.css`.
+- Fonts (bundled via @fontsource in `main.tsx`, no Google request): Grenze Gotisch (`font-gothic`: wordmark, drop caps, chapter titles), Cinzel (headings 18px+), Libre Baskerville (book), Alegreya SC (`font-ledger`: small-caps labels, section eyebrows), Alegreya Sans (body), Caveat (`font-hand`: memories). Book is scaled with `font-size-adjust` in `index.css`.
+- Type scale: only `text-xs` 12 · `sm` 13 · `ui` 14 · `base` 15 · `lg` 17 · `xl` 19 · `2xl` 22 · `3xl` 26 · `4xl` 30 · `5xl` 38 · `6xl` 48 (index.css `@theme`; `cn()` knows them). No `text-[Npx]`; 12px is the floor.

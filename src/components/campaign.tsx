@@ -49,7 +49,7 @@ export function AvatarStack({ characters, max = 4 }: { characters: Character[]; 
         </Link>
       ))}
       {characters.length > max && (
-        <span className="inline-flex size-[30px] items-center justify-center rounded-full border-2 border-panel bg-parchment text-[11px] font-medium text-ink-soft">
+        <span className="inline-flex size-[30px] items-center justify-center rounded-full border-2 border-panel bg-parchment text-xs font-medium text-ink-soft">
           +{characters.length - max}
         </span>
       )}
@@ -67,7 +67,7 @@ const CERTAINTY: Record<Certainty, { tone: "forest" | "gold" | "sky" | "plum"; l
 export function CertaintyBadge({ certainty }: { certainty: Certainty }) {
   const c = CERTAINTY[certainty];
   return (
-    <Badge tone={c.tone} title={c.hint} className="font-ledger text-[13px] font-normal">
+    <Badge tone={c.tone} title={c.hint} className="font-ledger text-sm font-normal">
       {c.icon}
       {c.label}
     </Badge>
@@ -91,7 +91,7 @@ export function SourceLink({ source, children }: { source: SourceRef | undefined
   return (
     <Link
       to={`/journal/${source.episodeId}${hash}`}
-      className="inline-flex items-center gap-1 text-[12.5px] font-medium text-forest hover:underline"
+      className="inline-flex items-center gap-1 text-sm font-medium text-forest hover:underline"
       onClick={(e) => e.stopPropagation()}
     >
       <BookOpen className="size-3.5" />

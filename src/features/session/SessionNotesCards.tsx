@@ -26,7 +26,7 @@ export function SortNotesBanner({ className }: { className?: string }) {
       {ready.map((n) => (
         <div key={n.id} role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-gold/50 bg-gold-wash px-4 py-2.5">
           <Wand2 className="size-4 shrink-0 text-gold-ink" />
-          <span className="min-w-0 flex-1 text-[14px] text-ink">
+          <span className="min-w-0 flex-1 text-ui text-ink">
             <strong className="font-semibold">Sort tonight's notes.</strong> {isOwnNote(viewer, n) ? "Your" : `${authorOf(data, n)}'s`} notes from {day(n.createdAt)} ({wordCount(n.body).toLocaleString()} words)
             {n.status === "done" ? " are finished" : " have gone quiet"} and ready to become an episode.
           </span>

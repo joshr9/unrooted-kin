@@ -7,8 +7,8 @@ import { Input, Textarea } from "@/components/ui/input";
 import type { Goal } from "@/domain/schema";
 import { cn } from "@/lib/utils";
 
-const prompt = "rounded-md text-left font-hand text-[28px] leading-tight text-ink-faint hover:text-forest";
-const textAction = "font-sans text-[14px] text-forest underline-offset-4 hover:underline";
+const prompt = "rounded-md text-left font-hand text-4xl leading-tight text-ink-faint hover:text-forest";
+const textAction = "font-sans text-ui text-forest underline-offset-4 hover:underline";
 
 export function OwnWords({ name, text, editable, onSave }: { name: string; text: string; editable: boolean; onSave: (text: string) => Promise<void> }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -30,7 +30,7 @@ export function OwnWords({ name, text, editable, onSave }: { name: string; text:
   return (
     <section className="mb-14" aria-labelledby="own-words">
       <div className="mb-3 flex items-baseline gap-4">
-        <h2 id="own-words" className="font-serif text-[26px] font-semibold">In their own words</h2>
+        <h2 id="own-words" className="font-serif text-3xl font-semibold">In their own words</h2>
         {editable && text && draft === null && <button type="button" className={textAction} onClick={() => setDraft(text)}>Edit</button>}
       </div>
       {draft !== null ? (
@@ -42,7 +42,7 @@ export function OwnWords({ name, text, editable, onSave }: { name: string; text:
             maxLength={20000}
             autoFocus
             placeholder={`Who ${name} is, where they come from, what they believe, what they fear…`}
-            className="font-book text-[17px] leading-relaxed"
+            className="font-book text-lg leading-relaxed"
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setDraft(null)} disabled={busy}>Cancel</Button>
@@ -50,7 +50,7 @@ export function OwnWords({ name, text, editable, onSave }: { name: string; text:
           </div>
         </form>
       ) : text ? (
-        <p className="font-book text-[19px] leading-relaxed whitespace-pre-wrap text-ink">{text}</p>
+        <p className="font-book text-xl leading-relaxed whitespace-pre-wrap text-ink">{text}</p>
       ) : (
         <button type="button" className={prompt} onClick={() => setDraft("")}>Tell us who {name} is…</button>
       )}
@@ -104,7 +104,7 @@ export function Goals({
               ) : (
                 <span aria-hidden className={cn("mt-[11px] size-1.5 shrink-0 rounded-full", g.done ? "bg-line-strong" : "bg-forest")} />
               )}
-              <span className={cn("min-w-0 flex-1 font-book text-[17px] leading-snug", g.done && "text-ink-faint line-through")}>{g.text}</span>
+              <span className={cn("min-w-0 flex-1 font-book text-lg leading-snug", g.done && "text-ink-faint line-through")}>{g.text}</span>
               {editable && (
                 <button
                   type="button"
@@ -127,7 +127,7 @@ export function Goals({
             maxLength={500}
             placeholder={goals.length ? "Add a goal…" : `What is ${name} after?`}
             aria-label="Add a goal"
-            className="font-book text-[16px]"
+            className="font-book text-lg"
           />
         </form>
       )}

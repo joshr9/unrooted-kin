@@ -214,21 +214,21 @@ export function AddEpisodePage() {
       aria-pressed={on(x)}
       title={sentence(x.sentences[0])}
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[13px] transition-colors",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm transition-colors",
         on(x) ? "border-forest/40 bg-forest-wash text-forest-deep" : "border-line text-ink-faint line-through",
       )}
     >
       {icon}
       {x.name}
-      {x.count > 1 && <span className="text-[11px] opacity-70">×{x.count}</span>}
+      {x.count > 1 && <span className="text-xs opacity-70">×{x.count}</span>}
     </button>
   );
 
   return (
     <PageFrame wide>
-      <Link to="/journal" className="text-[13px] text-ink-faint hover:text-forest">← All episodes</Link>
+      <Link to="/journal" className="text-sm text-ink-faint hover:text-forest">← All episodes</Link>
       <div className="mt-2"><EditorialHeader title={`Add Episode ${nextNumber}`} /></div>
-      <p className="mt-1 max-w-2xl text-[14px] text-ink-soft">
+      <p className="mt-1 max-w-2xl text-ui text-ink-soft">
         {fromNotes && (
           <span className="mb-2 block rounded-lg border border-forest/30 bg-forest-wash/40 px-3 py-2 text-forest-deep">
             Sorting {fromNotes.authorName || "the note taker"}'s session notes from {new Date(fromNotes.createdAt).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })} ({wordCount(fromNotes.body).toLocaleString()} words).
@@ -248,11 +248,11 @@ export function AddEpisodePage() {
           </div>
           <Field label="Session notes">
             {memoriesText && !text.includes(memoriesText) && (
-              <button type="button" className="mb-2 text-[12.5px] font-medium text-forest hover:underline" onClick={() => setText((t) => `${t.trimEnd()}\n\nPlayer memories:\n${memoriesText}\n`)}>
+              <button type="button" className="mb-2 text-sm font-medium text-forest hover:underline" onClick={() => setText((t) => `${t.trimEnd()}\n\nPlayer memories:\n${memoriesText}\n`)}>
                 + Add tonight's shared player memories ({tonightsSharedMemories(data.notes).length})
               </button>
             )}
-            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={22} className="font-book text-[16px]" placeholder="We wake in New Dark and head to the pond…" autoFocus />
+            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={22} className="font-book text-lg" placeholder="We wake in New Dark and head to the pond…" autoFocus />
           </Field>
         </div>
 
@@ -264,10 +264,10 @@ export function AddEpisodePage() {
               {unfinished.length > 0 && (
                 <section aria-labelledby="unfinished-heading">
                   <h2 id="unfinished-heading" className="eyebrow mb-1">Finish these? · {unfinished.length}</h2>
-                  <p className="mb-2 text-[12.5px] text-ink-soft">These paragraphs stop mid-sentence.</p>
+                  <p className="mb-2 text-sm text-ink-soft">These paragraphs stop mid-sentence.</p>
                   <ul className="space-y-1.5">
                     {unfinished.slice(0, 6).map((u) => (
-                      <li key={u.line} className="rounded-lg border border-gold/40 bg-gold-wash/50 px-2.5 py-1.5 text-[12.5px] text-ink-soft">
+                      <li key={u.line} className="rounded-lg border border-gold/40 bg-gold-wash/50 px-2.5 py-1.5 text-sm text-ink-soft">
                         <span className="text-ink-faint">Line {u.line}: </span>…{stripTags(u.text).slice(-90)}<span className="text-gold-ink"> ▍</span>
                       </li>
                     ))}
@@ -283,7 +283,7 @@ export function AddEpisodePage() {
               <section>
                 <h2 className="eyebrow mb-2">Route · {places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length} stops</h2>
                 {places.length === 0 ? (
-                  <p className="text-[13px] text-ink-faint">No known places mentioned.</p>
+                  <p className="text-sm text-ink-faint">No known places mentioned.</p>
                 ) : (
                   <ol className="space-y-1.5">
                     {places.map((p, i) => {
@@ -294,9 +294,9 @@ export function AddEpisodePage() {
                           <label className={cn("flex cursor-pointer items-start gap-2 rounded-lg border p-2", on(p) ? "border-line bg-card" : "border-transparent opacity-55")}>
                             <input type="checkbox" checked={on(p)} onChange={() => toggle(key(p))} className="mt-1 accent-[var(--color-forest)]" />
                             <span className="min-w-0">
-                              <span className="flex items-center gap-1.5 font-book text-[16px] font-semibold"><MapPin className="size-3.5 text-forest" />{i + 1}. {p.name}</span>
-                              {parent && <span className="block text-[11.5px] text-ink-faint">in {parent.name} (counts as a stop there)</span>}
-                              <span className="line-clamp-2 text-[12.5px] text-ink-soft">{sentence(p.sentences[0])}</span>
+                              <span className="flex items-center gap-1.5 font-book text-lg font-semibold"><MapPin className="size-3.5 text-forest" />{i + 1}. {p.name}</span>
+                              {parent && <span className="block text-xs text-ink-faint">in {parent.name} (counts as a stop there)</span>}
+                              <span className="line-clamp-2 text-sm text-ink-soft">{sentence(p.sentences[0])}</span>
                             </span>
                           </label>
                         </li>
@@ -309,7 +309,7 @@ export function AddEpisodePage() {
               <section>
                 <h2 className="eyebrow mb-2">People</h2>
                 <div className="flex flex-wrap gap-1.5">
-                  {people.length ? people.map((p) => <Chip key={p.id} x={p} icon={<User className="size-3" />} />) : <span className="text-[13px] text-ink-faint">None recognised.</span>}
+                  {people.length ? people.map((p) => <Chip key={p.id} x={p} icon={<User className="size-3" />} />) : <span className="text-sm text-ink-faint">None recognised.</span>}
                 </div>
               </section>
 
@@ -326,11 +326,11 @@ export function AddEpisodePage() {
                   <ul className="space-y-1.5">
                     {parsed.newNames.slice(0, 14).map((n) => (
                       <li key={n.text} className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[14px]" title={sentence(n.sentences[0])}>
-                          {n.text} {n.count > 1 && <span className="text-[11px] text-ink-faint">×{n.count}</span>}
-                          {n.tagged && <span className="ml-1 rounded bg-forest-wash px-1 text-[11px] text-forest-deep" title="Marked with @ in the notes">@</span>}
+                        <span className="min-w-0 flex-1 truncate text-ui" title={sentence(n.sentences[0])}>
+                          {n.text} {n.count > 1 && <span className="text-xs text-ink-faint">×{n.count}</span>}
+                          {n.tagged && <span className="ml-1 rounded bg-forest-wash px-1 text-xs text-forest-deep" title="Marked with @ in the notes">@</span>}
                         </span>
-                        <Select value={newAs[n.text] ?? "ignore"} onChange={(e) => setNewAs((s) => ({ ...s, [n.text]: e.target.value as "ignore" }))} className="h-8 w-[150px] text-[13px]">
+                        <Select value={newAs[n.text] ?? "ignore"} onChange={(e) => setNewAs((s) => ({ ...s, [n.text]: e.target.value as "ignore" }))} className="h-8 w-[150px] text-sm">
                           <option value="ignore">Ignore</option>
                           <option value="character">New character</option>
                           <option value="place">New place</option>
@@ -343,16 +343,16 @@ export function AddEpisodePage() {
 
               <section aria-labelledby="moved-heading">
                 <h2 id="moved-heading" className="eyebrow mb-1">What moved · optional</h2>
-                <p className="mb-2 text-[13px] text-ink-soft">Which threads, mysteries or factions moved this session? Picked entries show this session on the Lore board.</p>
+                <p className="mb-2 text-sm text-ink-soft">Which threads, mysteries or factions moved this session? Picked entries show this session on the Lore board.</p>
                 {lore.some((l) => on(l) && !picked.has(l.id)) && (
                   <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[12px] text-ink-faint">From your notes:</span>
+                    <span className="text-xs text-ink-faint">From your notes:</span>
                     {lore.filter((l) => on(l) && !picked.has(l.id)).map((l) => (
-                      <button key={l.id} type="button" onClick={() => pick(l.id)} className="rounded-full border border-dashed border-line px-2 py-0.5 text-[12.5px] text-ink-soft hover:border-forest hover:text-forest">+ {l.name}</button>
+                      <button key={l.id} type="button" onClick={() => pick(l.id)} className="rounded-full border border-dashed border-line px-2 py-0.5 text-sm text-ink-soft hover:border-forest hover:text-forest">+ {l.name}</button>
                     ))}
                   </div>
                 )}
-                <Select aria-label="Pick a lore entry that moved" value="" onChange={(e) => pick(e.target.value)} className="w-full text-[13.5px]">
+                <Select aria-label="Pick a lore entry that moved" value="" onChange={(e) => pick(e.target.value)} className="w-full text-ui">
                   <option value="">Pick a lore entry…</option>
                   {LORE_GROUPS.map((g) => {
                     const opts = data.lore.filter((l) => loreGroup(l.kind) === g.key && !picked.has(l.id)).sort((x, y) => x.title.localeCompare(y.title));
@@ -369,10 +369,10 @@ export function AddEpisodePage() {
                         <li key={mv.loreId} className="rounded-lg border border-line bg-card p-2.5" data-lore-move={mv.loreId}>
                           <div className="flex items-center gap-2">
                             <Sparkles className="size-3.5 shrink-0 text-forest" />
-                            <span className="min-w-0 flex-1 truncate font-book text-[15.5px] font-semibold">{loreTitle(mv.loreId)}</span>
+                            <span className="min-w-0 flex-1 truncate font-book text-base font-semibold">{loreTitle(mv.loreId)}</span>
                             <button type="button" aria-label={`Remove ${loreTitle(mv.loreId)}`} onClick={() => setMoves((ms) => ms.filter((x) => x.loreId !== mv.loreId))} className="text-ink-faint hover:text-rust"><X className="size-4" /></button>
                           </div>
-                          <div role="radiogroup" aria-label="How it moved" className="mt-1.5 flex gap-1.5 text-[12.5px]">
+                          <div role="radiogroup" aria-label="How it moved" className="mt-1.5 flex gap-1.5 text-sm">
                             {(["beat", "tag"] as const).map((mode) => (
                               <button key={mode} type="button" role="radio" aria-checked={mv.mode === mode} onClick={() => setMove(mv.loreId, { mode })}
                                 className={cn("rounded-full border px-2.5 py-0.5", mv.mode === mode ? "border-forest/40 bg-forest-wash text-forest-deep" : "border-line text-ink-soft")}>
@@ -383,13 +383,13 @@ export function AddEpisodePage() {
                           {mv.mode === "beat" && (
                             <div className="mt-2 space-y-1.5">
                               <Textarea aria-label={`Beat for ${loreTitle(mv.loreId)}`} value={mv.text} onChange={(e) => setMove(mv.loreId, { text: e.target.value })} rows={2} placeholder="What happened to it this session?" />
-                              <Select aria-label="How sure" value={mv.certainty} onChange={(e) => setMove(mv.loreId, { certainty: e.target.value as Certainty })} className="h-8 w-full text-[13px]">
+                              <Select aria-label="How sure" value={mv.certainty} onChange={(e) => setMove(mv.loreId, { certainty: e.target.value as Certainty })} className="h-8 w-full text-sm">
                                 {(Object.keys(CERTAINTY_LABEL) as Certainty[]).map((c) => <option key={c} value={c}>{CERTAINTY_LABEL[c]}</option>)}
                               </Select>
                             </div>
                           )}
                           {tagOnly && (
-                            <p className={cn("mt-1.5 text-[12px]", stopCount === 0 ? "text-rust" : "text-ink-faint")}>
+                            <p className={cn("mt-1.5 text-xs", stopCount === 0 ? "text-rust" : "text-ink-faint")}>
                               {mv.mode === "beat" ? "Nothing typed yet, so this will just tag the session. " : ""}
                               {stopCount === 0 ? "This session has no places, so there are no events to tag: write a beat instead." : `Tags this session's ${stopCount} ${stopCount === 1 ? "event" : "events"}.`}
                             </p>
@@ -401,13 +401,13 @@ export function AddEpisodePage() {
                 )}
               </section>
 
-              <div className="rounded-xl border border-line bg-panel p-3 text-[12.5px] text-ink-soft">
+              <div className="rounded-xl border border-line bg-panel p-3 text-sm text-ink-soft">
                 Adds Episode {nextNumber} with your notes, {places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length} stops,
                 an event at each place (its first mention), and links to {people.filter(on).length} people and {lore.filter(on).length} lore entries.
                 {moves.length > 0 && <> Moves {moves.length} lore {moves.length === 1 ? "entry" : "entries"} ({moves.filter((x) => effectiveMode(x) === "beat").length} new {moves.filter((x) => effectiveMode(x) === "beat").length === 1 ? "beat" : "beats"}).</>}
                 <Badge tone="gold" className="ml-1">Player-added</Badge>
               </div>
-              {error && <p className="text-[13px] text-rust">{error}</p>}
+              {error && <p className="text-sm text-rust">{error}</p>}
               <Button variant="primary" size="lg" className="w-full" disabled={busy || !text.trim() || stranded.length > 0 || !!alreadySorted} onClick={save}>
                 <Check /> Add Episode {nextNumber}
               </Button>

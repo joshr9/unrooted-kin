@@ -171,7 +171,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // Restoring a saved session (or reading a magic link) takes a moment; never show a blank page.
   if (!authReady)
     return (
-      <div className="flex h-[calc(var(--dvh)*100)] items-center justify-center bg-ivory text-[14px] text-ink-soft" role="status">
+      <div className="flex h-[calc(var(--dvh)*100)] items-center justify-center bg-ivory text-ui text-ink-soft" role="status">
         Signing you in…
       </div>
     );

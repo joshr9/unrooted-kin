@@ -94,11 +94,11 @@ export function CharacterEditor({ open, onOpenChange, character }: { open: boole
             </Field>
           </div>
           {kind !== "party" && (
-            <label className="flex items-start gap-2.5 text-[13.5px]">
+            <label className="flex items-start gap-2.5 text-ui">
               <input type="checkbox" checked={companion} onChange={(e) => setCompanion(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--color-forest)]" />
               <span>
                 <span className="font-medium">Rides with the Kin</span>
-                <span className="block text-[12.5px] text-ink-faint">A companion, like Meep or Fenrir: shown with The Kin on the Characters page.</span>
+                <span className="block text-sm text-ink-faint">A companion, like Meep or Fenrir: shown with The Kin on the Characters page.</span>
               </span>
             </label>
           )}

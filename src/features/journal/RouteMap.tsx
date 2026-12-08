@@ -54,18 +54,18 @@ export function RouteMap({
         )}
         {pins.map((p) => (
           <span key={p.id} className="pointer-events-none absolute flex -translate-x-[11px] -translate-y-1/2 items-center gap-1.5" style={{ left: `${p.at.left}%`, top: `${p.at.top}%` }} aria-hidden>
-            <span className="grid size-[22px] place-items-center rounded-full bg-[#9DB8A0] text-[12px] font-bold text-[#0F1311] shadow-[0_0_0_3px_rgb(15_18_17/0.6)]">{p.i}</span>
-            <span className="text-[13px] font-semibold whitespace-nowrap text-[#F6F2EA] [text-shadow:0_1px_6px_rgb(0_0_0/0.95)]">{name(p.id)}</span>
+            <span className="grid size-[22px] place-items-center rounded-full bg-[#9DB8A0] text-xs font-bold text-[#0F1311] shadow-[0_0_0_3px_rgb(15_18_17/0.6)]">{p.i}</span>
+            <span className="text-sm font-semibold whitespace-nowrap text-[#F6F2EA] [text-shadow:0_1px_6px_rgb(0_0_0/0.95)]">{name(p.id)}</span>
           </span>
         ))}
         {partyShown && party && (
           <span className="pointer-events-none absolute flex -translate-x-[7px] -translate-y-1/2 items-center gap-1.5" style={{ left: `${party.left}%`, top: `${party.top}%` }} aria-hidden>
             <span className="size-[13px] rotate-45 bg-[#E0B97A] shadow-[0_0_0_3px_rgb(15_18_17/0.6)]" />
-            <span className="text-[12px] whitespace-nowrap text-[#F6E7CC] [text-shadow:0_1px_6px_rgb(0_0_0/0.95)]">Party now</span>
+            <span className="text-xs whitespace-nowrap text-[#F6E7CC] [text-shadow:0_1px_6px_rgb(0_0_0/0.95)]">Party now</span>
           </span>
         )}
       </div>
-      <figcaption className="mt-2 text-[13px] text-(--j-faint)">{routeCaption(mapped.length, unmapped, partyShown, fallback.title)}</figcaption>
+      <figcaption className="mt-2 text-sm text-(--j-faint)">{routeCaption(mapped.length, unmapped, partyShown, fallback.title)}</figcaption>
     </figure>
   );
 }

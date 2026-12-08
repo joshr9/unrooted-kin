@@ -11,9 +11,9 @@ const variants = {
 } as const;
 
 const sizes = {
-  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
-  md: "h-9 px-3.5 text-sm gap-2 rounded-lg",
-  lg: "h-11 px-5 text-[15px] gap-2 rounded-xl",
+  sm: "h-8 px-3 text-sm gap-1.5 rounded-lg",
+  md: "h-9 px-3.5 text-ui gap-2 rounded-lg",
+  lg: "h-11 px-5 text-base gap-2 rounded-xl",
   icon: "h-9 w-9 rounded-lg",
   "icon-sm": "h-8 w-8 rounded-lg",
 } as const;

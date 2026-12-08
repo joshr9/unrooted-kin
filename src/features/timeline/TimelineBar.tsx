@@ -21,7 +21,7 @@ function JourneySwitch({ on, onChange, compact }: { on: boolean; onChange: (on: 
       className={cn("group inline-flex shrink-0 items-center gap-2.5", compact ? "py-0.5" : "")}
     >
       <Route className={cn("size-4", on ? "text-forest" : "text-ink-faint")} />
-      <span className={cn("font-serif font-semibold whitespace-nowrap", compact ? "text-[17px]" : "text-[20px]")}>Our journey</span>
+      <span className={cn("font-serif font-semibold whitespace-nowrap", compact ? "text-lg" : "text-xl")}>Our journey</span>
       <span
         aria-hidden
         className={cn(
@@ -93,7 +93,7 @@ export function TimelineBar({
             <button
               onClick={() => setFilter({ mode: "all" })}
               title="Showing places known by this episode — click to show all history"
-              className="rounded-full bg-gold-wash px-2.5 py-0.5 text-[12px] font-medium text-gold-ink hover:brightness-95"
+              className="rounded-full bg-gold-wash px-2.5 py-0.5 text-xs font-medium text-gold-ink hover:brightness-95"
             >
               {filter.mode === "through" ? "Through" : "Only"} {epName(pos, true)} ×
             </button>
@@ -120,7 +120,7 @@ export function TimelineBar({
                 aria-checked={on}
                 onClick={() => (m.id === "all" ? setFilter({ mode: "all" }) : go(idx, m.id))}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[12.5px] font-medium transition-colors",
+                  "rounded-md px-2.5 py-1 text-sm font-medium transition-colors",
                   on ? "bg-forest text-on-accent" : "text-ink-soft hover:text-ink",
                 )}
               >
@@ -172,7 +172,7 @@ export function TimelineBar({
         </div>
 
         <div className="ml-auto flex items-center gap-1 sm:ml-0">
-          <span className="min-w-[52px] text-right font-book text-[15px] font-semibold whitespace-nowrap tabular-nums sm:min-w-[88px] sm:text-[17px]">
+          <span className="min-w-[52px] text-right font-book text-base font-semibold whitespace-nowrap tabular-nums sm:min-w-[88px] sm:text-lg">
             {filter.mode === "all" ? `${episodes.length} episodes` : epName(pos, true)}
           </span>
           <button
@@ -189,20 +189,20 @@ export function TimelineBar({
       {expanded && (
         <div className="border-t border-line px-4 py-2.5">
           {filter.mode === "all" || !pos ? (
-            <p className="text-[13px] text-ink-soft">
+            <p className="text-sm text-ink-soft">
               Showing the full recorded journey. Pick an episode to see where the Kin were up to that point —
               or switch to <em>This episode</em> to isolate one session.
             </p>
           ) : (
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
-                <p className="font-book text-[18px] leading-snug font-semibold">{pos.title}</p>
-                <p className="line-clamp-2 text-[13px] text-ink-soft sm:line-clamp-3">{pos.summary}</p>
-                {pos.flags.length > 0 && <p className="mt-1 text-[11.5px] text-gold-ink">⚑ {pos.flags[0]}</p>}
+                <p className="font-book text-xl leading-snug font-semibold">{pos.title}</p>
+                <p className="line-clamp-2 text-sm text-ink-soft sm:line-clamp-3">{pos.summary}</p>
+                {pos.flags.length > 0 && <p className="mt-1 text-xs text-gold-ink">⚑ {pos.flags[0]}</p>}
               </div>
               <Link
                 to={`/journal/${pos.id}`}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12.5px] font-medium text-forest hover:border-forest"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm font-medium text-forest hover:border-forest"
               >
                 <BookOpen className="size-3.5" /> Read episode
               </Link>

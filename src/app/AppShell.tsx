@@ -202,6 +202,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <UndoToast />
+        <ViewingAsPill />
       </div>
 
     </div>
@@ -243,7 +244,7 @@ function crumbs(path: string, data: ReturnType<typeof useCampaign>): { label: st
 
 /** Who's signed in: their character (or initials), email and role, with My character and sign-out. */
 function UserMenu() {
-  const { mode, user, role, signOut, campaignName, setCampaign } = useSession();
+  const { mode, user, role, realRole, isAdmin, viewAs, setViewAs, signOut, campaignName, setCampaign } = useSession();
   const data = useCampaign();
   const me = useMyCharacterInShell(data);
   const label = me?.name ?? user?.email ?? "You";
@@ -275,6 +276,29 @@ function UserMenu() {
                   <span className="rounded-full bg-forest-wash px-2 py-0.5 font-medium text-forest-deep">{ROLE_LABEL[role]}</span>
                   {campaignName && <span className="ml-1.5">in {campaignName}</span>}
                 </p>
+                {isAdmin && (
+                  <div className="mt-2.5">
+                    <p className="font-ledger text-xs text-ink-faint">Admin · view as</p>
+                    <div role="radiogroup" aria-label="View the app as" className="mt-1 flex rounded-lg border border-line p-0.5">
+                      {(["owner", "editor", "viewer"] as const).map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          role="radio"
+                          aria-checked={role === r}
+                          onClick={() => setViewAs(r)}
+                          className={cn("flex-1 rounded-md px-2 py-1 text-xs", role === r ? "bg-plum-wash font-medium text-plum" : "text-ink-soft hover:bg-ink/5")}
+                        >
+                          {ROLE_LABEL[r]}
+                          {r === realRole && <span className="sr-only"> (your role)</span>}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1 text-xs text-ink-faint">
+                      {viewAs ? `Only changes what you see. You're still ${ROLE_LABEL[realRole]} to everyone else.` : "Admins can edit anything; this picks which screens you see."}
+                    </p>
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-sm text-ink-soft">Demo mode: nobody is signed in and everything stays in this browser.</p>
@@ -319,6 +343,20 @@ function UserMenu() {
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/** While an admin views as another role: a reminder, and the way back. */
+function ViewingAsPill() {
+  const { viewAs, realRole, setViewAs } = useSession();
+  if (!viewAs) return null;
+  return (
+    <div role="status" className="fixed bottom-3 left-3 z-40 flex items-center gap-2 rounded-full border border-plum/40 bg-plum-wash py-1 pr-1 pl-3 text-sm text-plum shadow-sm">
+      <span>Viewing as <strong>{ROLE_LABEL[viewAs]}</strong></span>
+      <button type="button" onClick={() => setViewAs(null)} className="rounded-full bg-card px-2.5 py-0.5 text-xs font-medium text-ink hover:bg-ink/5">
+        Back to {ROLE_LABEL[realRole]}
+      </button>
+    </div>
   );
 }
 

@@ -16,7 +16,15 @@ type SessionState = {
   demoRepo: DemoRepository | null;
   campaignId: string | null;
   campaignName: string | null;
+  /** The role the app shows: the real one, or what an admin chose to view as. */
   role: Role;
+  /** The role in the database. */
+  realRole: Role;
+  /** On the app admin allowlist: full access in the database, and may view as any role. */
+  isAdmin: boolean;
+  /** An admin's chosen view (null: their real role). */
+  viewAs: Role | null;
+  setViewAs: (r: Role | null) => void;
   canEdit: boolean;
   user: { id: string; email: string | null } | null;
   /** Everything the access rules need about the person at the keyboard. */
@@ -33,6 +41,8 @@ type SessionState = {
 const Ctx = createContext<SessionState | null>(null);
 const CAMPAIGN_KEY = "unrooted-kin:campaign";
 const DEMO_CHARACTER_KEY = "unrooted-kin:demo-character";
+const VIEW_AS_KEY = "unrooted-kin:view-as";
+const ROLES: readonly Role[] = ["owner", "editor", "viewer"];
 
 export const DEMO_CAMPAIGN_ID = "dirge";
 
@@ -96,6 +106,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     else if (membership.data.role !== campaign.role) setCampaign({ ...campaign, role: membership.data.role });
   }, [membership.data, campaign, setCampaign]);
 
+  // Admins switch what the app shows without changing their role. Remembered per account.
+  const admin = useQuery({
+    queryKey: ["app-admin", userId],
+    queryFn: () => supabaseRepo!.isAppAdmin(),
+    enabled: !!supabaseRepo && !!userId,
+    staleTime: Infinity,
+  });
+  const isAdmin = admin.data === true;
+  const [viewAsByUser, setViewAsByUser] = useState<Record<string, Role>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(VIEW_AS_KEY) ?? "{}") as Record<string, Role>;
+    } catch {
+      return {};
+    }
+  });
+  const storedView = userId ? viewAsByUser[userId] : undefined;
+  const viewAs = isAdmin && storedView && ROLES.includes(storedView) ? storedView : null;
+  const setViewAs = useCallback(
+    (r: Role | null) => {
+      if (!userId) return;
+      setViewAsByUser((prev) => {
+        const next = { ...prev };
+        if (r) next[userId] = r;
+        else delete next[userId];
+        localStorage.setItem(VIEW_AS_KEY, JSON.stringify(next));
+        return next;
+      });
+    },
+    [userId],
+  );
+
   const setMyCharacter = useCallback(
     async (characterId: string | null) => {
       if (!supabaseRepo) {
@@ -138,6 +179,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         campaignId: DEMO_CAMPAIGN_ID,
         campaignName: null,
         role: "owner",
+        realRole: "owner",
+        isAdmin: false,
+        viewAs: null,
+        setViewAs: () => undefined,
         canEdit: true,
         user: null,
         viewer: { mode: "demo", userId: null, role: "owner", characterId: demoCharacter },
@@ -148,7 +193,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         signOut: async () => undefined,
       };
     }
-    const role = membership.data?.role ?? campaign?.role ?? "viewer";
+    const realRole = membership.data?.role ?? campaign?.role ?? "viewer";
+    const role = viewAs ?? realRole;
     return {
       mode: "supabase",
       repo: supabaseRepo,
@@ -157,6 +203,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       campaignId,
       campaignName: campaign?.name ?? null,
       role,
+      realRole,
+      isAdmin,
+      viewAs: viewAs === realRole ? null : viewAs,
+      setViewAs: (r) => setViewAs(r === realRole ? null : r),
       canEdit: role === "owner" || role === "editor",
       user: session ? { id: session.user.id, email: session.user.email ?? null } : null,
       viewer: { mode: "supabase", userId, role, characterId: membership.data?.characterId ?? null },
@@ -166,7 +216,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setCampaign,
       signOut,
     };
-  }, [session, userId, campaign, campaignId, membership.data, demoCharacter, setMyCharacter, setCampaign, signOut]);
+  }, [session, userId, campaign, campaignId, membership.data, demoCharacter, setMyCharacter, setCampaign, signOut, isAdmin, viewAs, setViewAs]);
 
   // Restoring a saved session (or reading a magic link) takes a moment; never show a blank page.
   if (!authReady)

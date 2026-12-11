@@ -21,7 +21,9 @@ export function isOwnNote(v: Viewer, note: Pick<Note, "authorId">) {
 }
 
 export const canSeeNote = (v: Viewer, note: Pick<Note, "authorId" | "private">) => !note.private || isOwnNote(v, note);
-export const canEditNote = (v: Viewer, note: Pick<Note, "authorId">) => isOwnNote(v, note);
+/** Authors edit their own; the DM may also edit anyone's shared memory. */
+export const canEditNote = (v: Viewer, note: Pick<Note, "authorId"> & { private?: boolean }) =>
+  isOwnNote(v, note) || (v.role === "owner" && !note.private);
 /** Authors delete their own; owners may also remove a shared memory. */
 export const canDeleteNote = (v: Viewer, note: Pick<Note, "authorId" | "private">) =>
   isOwnNote(v, note) || (v.role === "owner" && !note.private);

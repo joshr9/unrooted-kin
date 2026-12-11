@@ -44,7 +44,8 @@ describe("access rules", () => {
     expect(canEditNote(luna, shared)).toBe(true);
     expect(canEditNote(bram, shared)).toBe(false);
     expect(canEditNote(scribe, shared)).toBe(false);
-    expect(canEditNote(owner, shared)).toBe(false);
+    expect(canEditNote(owner, shared)).toBe(true);
+    expect(canEditNote(owner, secret)).toBe(false);
     expect(canDeleteNote(luna, secret)).toBe(true);
     expect(canDeleteNote(bram, shared)).toBe(false);
     expect(canDeleteNote(scribe, shared)).toBe(false);

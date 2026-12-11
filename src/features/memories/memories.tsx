@@ -9,7 +9,7 @@ import { CharacterAvatar, UserNoteMark } from "@/components/campaign";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { canDeleteNote, canEditNote, sortedInto } from "@/domain/access";
+import { canDeleteNote, canEditNote, isOwnNote, sortedInto } from "@/domain/access";
 import { epName, playedOnText } from "@/domain/labels";
 import { parseNotes, type EntityKind } from "@/domain/parseNotes";
 import { Note as NoteSchema, type Character, type Note } from "@/domain/schema";
@@ -84,9 +84,11 @@ export function MemoryDialog({
   defaultPrivate?: boolean;
 }) {
   const data = useCampaign();
-  const { user, mode, characterId } = useSession();
+  const { user, mode, characterId, viewer } = useSession();
   const me = useMyCharacter();
   const m = useCampaignMutations();
+  // The DM editing someone else's shared memory can't make it private.
+  const othersNote = !!note && !isOwnNote(viewer, note);
   const [body, setBody] = useState(note?.body ?? "");
   const [author, setAuthor] = useState(() => localStorage.getItem(AUTHOR_KEY) ?? "");
   const [episodeId, setEpisodeId] = useState<string | null>(note ? note.episodeId : (defaultEpisodeId ?? null));
@@ -154,6 +156,7 @@ export function MemoryDialog({
               </Field>
             )}
           </div>
+          {!othersNote && (
           <label className="flex items-start gap-2.5 rounded-lg border border-line bg-card px-3 py-2.5">
             <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="mt-0.5 accent-[var(--color-forest)]" />
             <span className="text-ui">
@@ -161,6 +164,7 @@ export function MemoryDialog({
               <span className="block text-sm text-ink-faint">A private note: secrets and theories no one else sees, not even the DM.</span>
             </span>
           </label>
+          )}
           {error && <p role="alert" className="text-sm text-rust">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>

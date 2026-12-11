@@ -223,6 +223,50 @@ do $$ begin
   end if;
 end $$;
 
+-- An admin who plays as a player may still edit anything, but never reads private notes.
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+update public.locations set data = data || '{"description":"admin edit"}' where id = 'glimmerbloom';
+do $$ begin
+  if not public.can_edit_campaign((select campaign from ctx)) then raise exception 'admin player cannot edit'; end if;
+  if not public.is_campaign_owner((select campaign from ctx)) then raise exception 'admin player lacks DM access'; end if;
+  if (select data->>'description' from public.locations where id = 'glimmerbloom') <> 'admin edit' then
+    raise exception 'admin player could not edit a place';
+  end if;
+  if exists (select 1 from public.notes where id = 'secret') then raise exception 'admin sees another member''s private note'; end if;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+  if public.can_edit_campaign((select campaign from ctx)) then raise exception 'admin outside the campaign can edit'; end if;
+end $$;
+-- The DM edits a player's shared memory (authorship stays), but not their private one.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+update public.notes set data = data || '{"body":"tidied by the DM"}' where id = 'viewer-shared';
+update public.notes set data = data || '{"body":"peeked"}' where id = 'viewer-secret';
+reset role;
+do $$ begin
+  if (select data->>'body' from public.notes where id = 'viewer-shared') <> 'tidied by the DM' then
+    raise exception 'DM could not edit a shared memory';
+  end if;
+  if (select data->>'authorId' from public.notes where id = 'viewer-shared') <> '00000000-0000-0000-0000-00000000000c' then
+    raise exception 'DM edit changed the author';
+  end if;
+  if (select data->>'body' from public.notes where id = 'viewer-secret') <> 'mine' then
+    raise exception 'DM edited a private memory';
+  end if;
+end $$;
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+update public.notes set data = data || '{"body":"note taker edit"}' where id = 'viewer-shared';
+reset role;
+do $$ begin
+  if (select data->>'body' from public.notes where id = 'viewer-shared') <> 'tidied by the DM' then
+    raise exception 'note taker edited someone else''s memory';
+  end if;
+end $$;
+-- The rest checks plain roles.
+delete from public.app_admins;
+
 -- Shared turn order: the DM publishes it, every member reads it, nobody else writes it.
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');

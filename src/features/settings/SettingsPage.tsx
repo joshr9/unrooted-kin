@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Download, FileUp, ImageUp, RefreshCw, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { campaignKey, useCampaign, useCampaignMutations, useHistory, useImageUrl, useUpload } from "@/app/data";
@@ -18,6 +18,7 @@ import { makeExport, previewImport, type ImportPreview } from "@/domain/transfer
 import { readImageSize } from "@/lib/image";
 import { slugify } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
+import { CC_BY_URL, SRD_ATTRIBUTION, SRD_URL } from "@/data/srd";
 
 function Section({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -54,6 +55,13 @@ export function SettingsPage() {
         <SourceSection />
         {mode === "supabase" && <MembersSection />}
         {mode === "demo" && <DemoResetSection />}
+        <Section title="Credits" description="Rules text used in the DM screen and the bestiary.">
+          <p className="text-ui text-ink-soft">
+            {SRD_ATTRIBUTION}{" "}
+            <a href={SRD_URL} target="_blank" rel="noreferrer" className="underline hover:text-forest">SRD 5.2</a> ·{" "}
+            <a href={CC_BY_URL} target="_blank" rel="noreferrer" className="underline hover:text-forest">CC-BY 4.0</a>
+          </p>
+        </Section>
       </div>
     </PageFrame>
   );
@@ -325,7 +333,7 @@ const ROLE_OPTIONS: { value: Role; label: string }[] = [
 ];
 
 function MembersSection() {
-  const { supabaseRepo, campaignId, role, user } = useSession();
+  const { supabaseRepo, campaignId, role, isAdmin, user } = useSession();
   const data = useCampaign();
   const qc = useQueryClient();
   const members = useMembers();
@@ -335,8 +343,7 @@ function MembersSection() {
   const [notice, setNotice] = useState<string | null>(null);
   const isOwner = role === "owner";
   // App admins (an allowlist kept in the database) may change roles even while playing as a player.
-  const admin = useQuery({ queryKey: ["app-admin", user?.id], queryFn: () => supabaseRepo!.isAppAdmin(), enabled: !!supabaseRepo && !!user, staleTime: Infinity });
-  const canSetRoles = isOwner || admin.data === true;
+  const canSetRoles = isOwner || isAdmin;
   const party = data.characters.filter((c) => c.kind === "party").sort((a, b) => a.name.localeCompare(b.name));
   const act = async (fn: () => Promise<void>, ok?: string) => {
     setError(null);

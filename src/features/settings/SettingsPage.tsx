@@ -18,7 +18,6 @@ import { makeExport, previewImport, type ImportPreview } from "@/domain/transfer
 import { readImageSize } from "@/lib/image";
 import { slugify } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
-import { CC_BY_URL, SRD_ATTRIBUTION, SRD_URL } from "@/data/srd";
 
 function Section({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -55,13 +54,6 @@ export function SettingsPage() {
         <SourceSection />
         {mode === "supabase" && <MembersSection />}
         {mode === "demo" && <DemoResetSection />}
-        <Section title="Credits" description="Rules text used in the DM screen and the bestiary.">
-          <p className="text-ui text-ink-soft">
-            {SRD_ATTRIBUTION}{" "}
-            <a href={SRD_URL} target="_blank" rel="noreferrer" className="underline hover:text-forest">SRD 5.2</a> ·{" "}
-            <a href={CC_BY_URL} target="_blank" rel="noreferrer" className="underline hover:text-forest">CC-BY 4.0</a>
-          </p>
-        </Section>
       </div>
     </PageFrame>
   );

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ChevronLeft, Map as MapIcon, MapPin, MonitorPlay, Skull, Swords, Trash2 } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, Map as MapIcon, MapPin, MonitorPlay, Pencil, Skull, Swords, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { CharacterAvatar } from "@/components/campaign";
@@ -22,6 +22,7 @@ import { isFight, isMemory } from "@/domain/sessionNotes";
 import type { Character, Note } from "@/domain/schema";
 import { toneVar, type JournalModel } from "./model";
 import { EpisodeEditButton, OriginalNotes } from "./notes";
+import { MomentsEditor } from "./MomentsEditor";
 import { ShareButton } from "@/app/share";
 import { PostToDiscordButton } from "./PostToDiscord";
 import { RouteMap } from "./RouteMap";
@@ -127,6 +128,7 @@ function TopBar({ m }: { m: JournalModel }) {
 function Reader({ m, s }: { m: JournalModel; s: Session }) {
   const { data, journal } = m;
   const { viewer } = useSession();
+  const [editingMoments, setEditingMoments] = useState(false);
   const ep = s.episode;
   const isLatest = s.id === m.latest?.id;
   const chapter = journal.chapters.find((c) => c.chapter.id === s.chapterId)?.chapter;
@@ -220,9 +222,21 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
             <>
               <p className={cn("mb-5 font-book text-xl leading-[1.65] text-(--j-body)", ep.summary && "drop-cap")}>{ep.summary || "No summary yet."}</p>
               <div className="ornament" aria-hidden>✦ ✦ ✦</div>
-              {s.events.length > 0 && (
+              {editingMoments ? (
                 <>
-                  <h3 className="j-eyebrow mb-3 font-sans">Key moments</h3>
+                  <h3 className="j-eyebrow mb-3 font-sans">Key moments · editing</h3>
+                  <MomentsEditor episodeId={s.id} events={s.events} label={`Session ${s.n}`} onDone={() => setEditingMoments(false)} />
+                </>
+              ) : (s.events.length > 0 || m.canEdit) && (
+                <>
+                  <div className="mb-3 flex items-center gap-2">
+                    <h3 className="j-eyebrow flex-1 font-sans">Key moments</h3>
+                    {m.canEdit && (
+                      <button type="button" className="j-btn j-btn--ghost" onClick={() => setEditingMoments(true)}>
+                        <Pencil className="size-3.5" aria-hidden /> {s.events.length ? "Edit" : "Add"}
+                      </button>
+                    )}
+                  </div>
                   <ol className="mb-8">
                     {s.events.map((e) => (
                       <li key={e.id} className="grid grid-cols-[minmax(0,1fr)] gap-1 border-t border-(--j-line) py-3.5 sm:grid-cols-[92px_minmax(0,1fr)] sm:gap-4">
@@ -282,10 +296,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
                 fallback={{ title: chapter?.title ?? "Dirge", pos: chapter ? positionOf(chapter.focus) : null }}
                 name={name}
               />
-              <p className="mb-5 text-sm text-(--j-faint)">
-                Original notes, unedited · heading “{ep.label}” in {ep.sourceFile.split("/").pop()} · lines {ep.lineStart}–{ep.lineEnd}
-              </p>
-              <OriginalNotes episodeId={s.id} line={m.line} />
+              <OriginalNotes episodeId={s.id} line={m.line} canEdit={m.canEdit} source={`heading “${ep.label}” in ${ep.sourceFile.split("/").pop()} · lines ${ep.lineStart}–${ep.lineEnd}`} />
             </>
           )}
 

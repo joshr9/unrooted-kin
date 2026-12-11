@@ -1,5 +1,5 @@
 // The original notes (unedited, names linked) and the episode edit dialog, shared by the reader.
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Markdown from "react-markdown";
 import { Link, useNavigate } from "react-router";
@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { epName } from "@/domain/labels";
-import { parseNotes } from "@/domain/parseNotes";
-import { Episode as EpisodeSchema, type EpisodeText } from "@/domain/schema";
+import { parseNotes, suggestSummary } from "@/domain/parseNotes";
+import { stripTags } from "@/domain/sessionNotes";
+import { Episode as EpisodeSchema, EpisodeText as EpisodeTextSchema, type EpisodeText } from "@/domain/schema";
 import { cn } from "@/lib/utils";
 
 const ENTITY_HREF = { location: (id: string) => `/map?loc=${id}`, character: (id: string) => `/characters/${id}`, lore: (id: string) => `/lore/${id}` };
@@ -70,28 +71,81 @@ function paragraphsOf(text: EpisodeText | undefined) {
   return out;
 }
 
-export function OriginalNotes({ episodeId, line }: { episodeId: string; line: number | null }) {
+/**
+ * An episode's full notes. Owners and editors can correct them: typos, a wrong name, a missed
+ * scene. The corrected text is marked as edited so re-importing the source notes keeps it.
+ */
+export function OriginalNotes({ episodeId, line, canEdit = false, source }: { episodeId: string; line: number | null; canEdit?: boolean; source?: string }) {
   const data = useCampaign();
+  const m = useCampaignMutations();
   const text = data.episodeTexts.find((t) => t.episodeId === episodeId);
   const paragraphs = useMemo(() => paragraphsOf(text), [text]);
   const targetIndex = line ? paragraphs.findLastIndex((p) => p.line <= line) : -1;
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (targetIndex >= 0) document.getElementById("passage-target")?.scrollIntoView({ block: "center" });
   }, [targetIndex, episodeId]);
+  useEffect(() => setDraft(null), [episodeId]);
 
-  if (!paragraphs.length) return <p className="text-(--j-faint)">No text recorded.</p>;
-  return (
-    <div className="j-notes max-w-[66ch] font-book text-xl leading-[1.75] text-(--j-body)">
-      {paragraphs.map((p, i) => (
-        <div
-          key={p.line}
-          id={i === targetIndex ? "passage-target" : `L${p.line}`}
-          className={cn(i === 0 && "drop-cap", i === targetIndex && "-mx-3 rounded-lg bg-(--j-gold-wash) px-3 py-1 outline outline-(--j-gold-line)")}
-        >
-          <Markdown skipHtml components={MD_COMPONENTS}>{linkNames(tidy(p.body), data)}</Markdown>
-        </div>
-      ))}
+  const save = async () => {
+    if (draft === null) return;
+    setBusy(true);
+    try {
+      await m.upsert(
+        "episodeTexts",
+        [EpisodeTextSchema.parse({ episodeId, sourceFile: text?.sourceFile ?? "Added in the app", lineStart: text?.lineStart ?? 1, text: draft, editedByUser: true })],
+        "Saving notes…",
+      );
+      setDraft(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const header = (
+    <div className="mb-5 flex items-center gap-2">
+      <p className="flex-1 text-sm text-(--j-faint)">
+        {text?.editedByUser ? "Notes, corrected in the app" : "Original notes, unedited"}
+        {source && <> · {source}</>}
+      </p>
+      {canEdit && draft === null && (
+        <button type="button" className="j-btn j-btn--ghost" onClick={() => setDraft(text?.text ?? "")}>
+          <Pencil className="size-3.5" aria-hidden /> Edit notes
+        </button>
+      )}
     </div>
+  );
+
+  if (draft !== null)
+    return (
+      <div>
+        {header}
+        <Textarea aria-label="Full notes" value={draft} onChange={(e) => setDraft(e.target.value)} rows={24} className="font-book text-lg leading-[1.7]" autoFocus />
+        <p className="mt-2 text-sm text-(--j-faint)">The recap and key moments don't change with the notes: update them with Edit and “Suggest from notes”, or by hand.</p>
+        <div className="mt-3 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setDraft(null)} disabled={busy}>Cancel</Button>
+          <Button variant="primary" onClick={save} disabled={busy || draft === (text?.text ?? "")}>{busy ? "Saving…" : "Save notes"}</Button>
+        </div>
+      </div>
+    );
+
+  if (!paragraphs.length) return <>{header}<p className="text-(--j-faint)">No text recorded.</p></>;
+  return (
+    <>
+      {header}
+      <div className="j-notes max-w-[66ch] font-book text-xl leading-[1.75] text-(--j-body)">
+        {paragraphs.map((p, i) => (
+          <div
+            key={p.line}
+            id={i === targetIndex ? "passage-target" : `L${p.line}`}
+            className={cn(i === 0 && "drop-cap", i === targetIndex && "-mx-3 rounded-lg bg-(--j-gold-wash) px-3 py-1 outline outline-(--j-gold-line)")}
+          >
+            <Markdown skipHtml components={MD_COMPONENTS}>{linkNames(tidy(p.body), data)}</Markdown>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -107,6 +161,12 @@ export function EpisodeEditButton({ episodeId }: { episodeId: string }) {
   const [confirm, setConfirm] = useState(false);
   // Gone mid-render: just deleted here (before the page moves on) or by another player.
   if (!ep) return null;
+  const notesText = data.episodeTexts.find((t) => t.episodeId === ep.id)?.text ?? "";
+  // The same recap the Add episode page suggests, from this episode's saved notes.
+  const suggest = () => {
+    const p = parseNotes(notesText, data);
+    setSummary(stripTags(suggestSummary(p.sentences, p.mentions, p.newNames)));
+  };
   const save = async () => {
     await m.upsert("episodes", [EpisodeSchema.parse({ ...ep, title, summary, editedByUser: ep.origin === "source" || ep.editedByUser })], "Saving episode…");
     setOpen(false);
@@ -139,7 +199,14 @@ export function EpisodeEditButton({ episodeId }: { episodeId: string }) {
         <DialogContent title={`Edit ${epName(ep)}`} description={ep.origin === "source" ? "From the notes. Your edits are kept if the notes are re-imported." : "Added in the app."}>
           <div className="space-y-4">
             <Field label="Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-            <Field label="Summary"><Textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={4} /></Field>
+            <div>
+              <Field label="Summary"><Textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={summary.length > 400 ? 8 : 4} /></Field>
+              {notesText.trim() && (
+                <Button variant="ghost" size="sm" className="mt-1.5" onClick={suggest} title="Replace the summary with a recap picked from this episode's notes. Nothing changes until you save.">
+                  <Wand2 /> Suggest from notes
+                </Button>
+              )}
+            </div>
             <div className="flex items-center justify-between gap-2">
               {confirm ? (
                 <Button variant="danger" size="sm" onClick={remove}>Delete episode, its route and events</Button>

@@ -149,6 +149,9 @@ export const EpisodeText = z.object({
   sourceFile: z.string(),
   lineStart: z.number().int(),
   text: z.string(),
+  /** Corrected in the app: re-importing the notes then leaves it alone (src/domain/seedMerge.ts). */
+  editedByUser: z.boolean().optional(),
+  updatedAt: z.string().optional(),
 });
 export type EpisodeText = z.infer<typeof EpisodeText>;
 

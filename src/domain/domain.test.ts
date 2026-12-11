@@ -300,6 +300,17 @@ describe("import / export and seeding", () => {
     expect(second.skippedUserEdited).toBe(1);
     expect(second.upserts).toEqual({});
   });
+
+  it("keeps notes corrected in the app when the source notes are imported again", () => {
+    const target = seed.episodeTexts[0]!;
+    const corrected: CampaignData = {
+      ...seed,
+      episodeTexts: seed.episodeTexts.map((t) => (t.episodeId === target.episodeId ? { ...t, text: "Our corrected notes", editedByUser: true } : t)),
+    };
+    const plan = planSeed(seed, corrected);
+    expect(plan.upserts.episodeTexts).toBeUndefined();
+    expect(plan.skippedUserEdited).toBe(1);
+  });
 });
 
 describe("play dates", () => {

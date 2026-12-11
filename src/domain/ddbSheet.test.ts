@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import dorian from "./fixtures/ddb-dorian.json";
-import { classLine, isSheetStale, parseDdbLink, proficiencyFor, statsFromDdb, updatedAgo } from "./ddbSheet";
+import { classLine, isSheetStale, parseDdbLink, proficiencyFor, SHEET_VERSION, statsFromDdb, updatedAgo } from "./ddbSheet";
 
 // Shaped like D&D Beyond's character data (only the parts the atlas reads).
 const stats = (v: number[]) => v.map((value, i) => ({ id: i + 1, name: null, value }));
@@ -262,10 +262,15 @@ describe("statsFromDdb", () => {
 
 it("knows when stats are a day old", () => {
   const now = Date.parse("2026-12-06T12:00:00Z");
-  expect(isSheetStale(null, now)).toBe(true);
-  expect(isSheetStale("2026-12-06T00:00:00Z", now)).toBe(false);
-  expect(isSheetStale("2026-12-05T11:00:00Z", now)).toBe(true);
-  expect(isSheetStale("garbage", now)).toBe(true);
+  const at = (fetchedAt: string | null, version: number | null = SHEET_VERSION) => ({ fetchedAt, version });
+  expect(isSheetStale(at(null), now)).toBe(true);
+  expect(isSheetStale(at("2026-12-06T00:00:00Z"), now)).toBe(false);
+  expect(isSheetStale(at("2026-12-05T11:00:00Z"), now)).toBe(true);
+  expect(isSheetStale(at("garbage"), now)).toBe(true);
+  // Read by older code: stale however recent, so a fix to the reading reaches saved sheets.
+  expect(isSheetStale(at("2026-12-06T11:59:00Z", null), now)).toBe(true);
+  expect(isSheetStale(at("2026-12-06T11:59:00Z", SHEET_VERSION - 1), now)).toBe(true);
+  expect(isSheetStale({ fetchedAt: "2026-12-06T11:59:00Z" }, now)).toBe(true);
 });
 
 it("says how old the stats are", () => {

@@ -273,6 +273,8 @@ export const CharacterSheet = z.object({
   ddbId: z.string().regex(/^\d{1,12}$/),
   stats: SheetStats.nullable().default(null),
   fetchedAt: z.string().nullable().default(null),
+  /** SHEET_VERSION of the code that read `stats`; null for sheets saved before versions existed. */
+  version: z.number().int().nullable().default(null),
 });
 export type CharacterSheet = z.infer<typeof CharacterSheet>;
 

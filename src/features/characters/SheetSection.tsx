@@ -1,5 +1,6 @@
 // A Kin character's D&D Beyond sheet on their profile: the player pastes the link once, and the
 // atlas keeps a stat block from it. D&D Beyond stays the real sheet; this is the summary.
+import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import {
   isSheetStale,
   parseDdbLink,
   SHEET_ERROR_TEXT,
+  SHEET_VERSION,
   signed,
   updatedAgo,
   type SheetFetchError,
@@ -86,19 +88,36 @@ export function SheetSection({
     try {
       const out = await fetchSheetStats(target.ddbId);
       if ("error" in out) setError(out.error);
-      else await onSave({ ...target, stats: out.stats, fetchedAt: new Date().toISOString() }, { quiet: true });
+      else await onSave({ ...target, stats: out.stats, fetchedAt: new Date().toISOString(), version: SHEET_VERSION }, { quiet: true });
     } finally {
       setBusy(false);
     }
   }
 
   useEffect(() => {
-    if (!autoRefresh || !sheet || tried.current === sheet.ddbId || !isSheetStale(sheet.fetchedAt)) return;
+    if (!autoRefresh || !sheet || tried.current === sheet.ddbId || !isSheetStale(sheet)) return;
     tried.current = sheet.ddbId;
     void refresh(sheet);
     // Once per linked sheet per visit; `refresh` is stable enough for that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRefresh, sheet?.ddbId, sheet?.fetchedAt]);
+
+  // Someone who can't save this sheet still sees it as it stands: an out-of-date saved copy
+  // (a day old, or read by older code) is read again from D&D Beyond for this visit, and never
+  // stored, like the DM screen's live party. The copy updates when the player or an editor opens it.
+  const readForViewer = !!sheet && !autoRefresh && isSheetStale(sheet);
+  const viewerRead = useQuery({
+    queryKey: ["ddb-sheet", sheet?.ddbId ?? null],
+    queryFn: async () => {
+      const out = await fetchSheetStats(sheet!.ddbId);
+      if ("error" in out) throw new Error(out.error);
+      return out.stats;
+    },
+    enabled: readForViewer,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const current = readForViewer ? viewerRead.data : undefined;
 
   if (!sheet && !editable) return null;
 
@@ -110,7 +129,7 @@ export function SheetSection({
       return;
     }
     setLinkError("");
-    const next: CharacterSheet = { url: ddbSheetUrl(id), ddbId: id, stats: null, fetchedAt: null };
+    const next: CharacterSheet = { url: ddbSheetUrl(id), ddbId: id, stats: null, fetchedAt: null, version: null };
     tried.current = id;
     await onSave(next, { label: "Linking sheet…" });
     setLink("");
@@ -142,7 +161,7 @@ export function SheetSection({
     );
   }
 
-  const s = sheet.stats;
+  const s = current ?? sheet.stats;
   return (
     <section aria-labelledby="sheet-h">
       <h3 id="sheet-h" className={headingClass}>Character sheet</h3>
@@ -164,7 +183,11 @@ export function SheetSection({
           <button type="button" className={textAction} disabled={busy} onClick={() => void onSave(null, { label: "Unlinking sheet…" })}>Unlink</button>
         )}
       </div>
-      {sheet.fetchedAt && <p className="mt-1 font-sans text-sm text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>}
+      {current ? (
+        <p className="mt-1 font-sans text-sm text-ink-faint">Read from D&D Beyond {updatedAgo(new Date(viewerRead.dataUpdatedAt).toISOString())}</p>
+      ) : (
+        sheet.fetchedAt && <p className="mt-1 font-sans text-sm text-ink-faint">Updated {updatedAgo(sheet.fetchedAt)}</p>
+      )}
     </section>
   );
 }

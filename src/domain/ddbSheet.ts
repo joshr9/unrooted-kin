@@ -507,8 +507,18 @@ export const signed = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
 /** Stats older than this refresh themselves when their player opens the profile. */
 export const SHEET_STALE_MS = 24 * 60 * 60 * 1000;
-export const isSheetStale = (fetchedAt: string | null, now = Date.now()) =>
-  !fetchedAt || !(now - Date.parse(fetchedAt) < SHEET_STALE_MS);
+
+/**
+ * Which version of this file's reading a saved stat block came from. Bump it whenever
+ * statsFromDdb works a number out differently, so every sheet saved before the change counts
+ * as stale and is read again (sheets saved before versions existed count as version 1).
+ * 2: Unarmored Defense, AC typed into the sheet, AC floors; no Jack of All Trades on initiative.
+ */
+export const SHEET_VERSION = 2;
+
+/** True when a saved sheet should be read again: never read, read by older code, or a day old. */
+export const isSheetStale = (sheet: { fetchedAt: string | null; version?: number | null }, now = Date.now()) =>
+  !sheet.fetchedAt || (sheet.version ?? 1) < SHEET_VERSION || !(now - Date.parse(sheet.fetchedAt) < SHEET_STALE_MS);
 
 /** "just now", "3 hours ago", "yesterday", "12 days ago". */
 export function updatedAgo(fetchedAt: string, now = Date.now()) {

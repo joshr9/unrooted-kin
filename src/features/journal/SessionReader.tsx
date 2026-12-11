@@ -235,7 +235,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
                             )}
                           </span>
                           {e.summary && <span className="text-base text-(--j-body)">{e.summary}</span>}
-                          {e.locationId && <span className="text-sm text-(--j-faint)">{name(e.locationId)}</span>}
+                          {e.locationId && !e.title.startsWith(name(e.locationId)) && <span className="text-sm text-(--j-faint)">{name(e.locationId)}</span>}
                         </span>
                       </li>
                     ))}

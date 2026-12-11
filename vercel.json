@@ -3,6 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": { "api/recap-draft.ts": { "maxDuration": 120 } },
   "rewrites": [{ "source": "/((?!api/|assets/|maps/|icons/|sw\\.js|manifest\\.webmanifest|compass\\.svg).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

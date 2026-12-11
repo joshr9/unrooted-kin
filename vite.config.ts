@@ -50,6 +50,38 @@ function discordRecapApi(mode: string): Plugin {
   };
 }
 
+/** /api/recap-draft under `npm run dev`; ANTHROPIC_API_KEY may be set in .env.local (never VITE_). */
+function recapDraftApi(mode: string): Plugin {
+  return {
+    name: "recap-draft-api",
+    configureServer(server) {
+      server.middlewares.use("/api/recap-draft", async (req, res) => {
+        if (req.method !== "POST") {
+          res.statusCode = 405;
+          return res.end();
+        }
+        const { handleDraftRequest } = (await server.ssrLoadModule("/src/server/recapDraft.ts")) as typeof import("./src/server/recapDraft");
+        const env = loadEnv(mode, process.cwd(), "");
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const request = new Request(`http://${req.headers.host}/api/recap-draft`, {
+          method: "POST",
+          headers: req.headers as Record<string, string>,
+          body: Buffer.concat(chunks),
+        });
+        const out = await handleDraftRequest(request, {
+          ANTHROPIC_API_KEY: env.ANTHROPIC_API_KEY,
+          SUPABASE_URL: env.VITE_SUPABASE_URL,
+          SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY,
+        });
+        res.statusCode = out.status;
+        out.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await out.text());
+      });
+    },
+  };
+}
+
 /** Under `npm run dev`, link-preview crawlers get what middleware.ts serves on Vercel. */
 function linkPreviews(): Plugin {
   return {
@@ -72,7 +104,7 @@ function linkPreviews(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), ddbApi(), discordRecapApi(mode), linkPreviews()],
+  plugins: [react(), tailwindcss(), ddbApi(), discordRecapApi(mode), recapDraftApi(mode), linkPreviews()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

@@ -16,6 +16,7 @@
     "test:rls": "bash scripts/test-rls.sh"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/cinzel": "^5.3.1",
     "@fontsource-variable/grenze-gotisch": "^5.3.1",

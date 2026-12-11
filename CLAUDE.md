@@ -13,7 +13,7 @@ Deployed as a static SPA (vercel.json). Without `VITE_SUPABASE_*` env vars it ru
 - `content/source/*` notes are the source of truth. Never invent events, places or coordinates; unknowns go in `src/data/seed/questions.ts`.
 - Episodes are numbered 1–54 by source order; ids stay as original headings (ep-36-a…), original heading kept in `label`.
 - Skyrend fell (ep 45) into the water outside Fallcrest — see `LOCATION_CHANGES` in `src/data/seed/locations.ts`.
-- Never put the Supabase service-role key in client code or any `VITE_` variable.
+- Never put the Supabase service-role key, `ANTHROPIC_API_KEY` or `DISCORD_WEBHOOK_URL` in client code or any `VITE_` variable; they live only in Vercel env and `.env.local` (gitignored).
 - Seed import is idempotent (`src/domain/seedMerge.ts`); user-edited records (`editedByUser`) win over the seed.
 - Don't commit or push unless asked.
 

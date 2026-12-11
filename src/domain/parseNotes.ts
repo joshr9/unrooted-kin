@@ -169,13 +169,49 @@ export function parseNotes(text: string, data: Pick<CampaignData, "locations" | 
   };
 }
 
-/** A short suggested summary: the first couple of sentences, capped. */
-export function suggestSummary(sentences: Sentence[], max = 280): string {
-  let out = "";
-  for (const s of sentences) {
-    if (out.length + s.text.length > max && out) break;
-    out += (out ? " " : "") + s.text;
-    if (out.length > max * 0.6) break;
+/**
+ * A suggested recap that spans the night: the sentence naming the most people, places and lore
+ * from the start, the middle and the end of the notes, in order. Short asides and run-ons are
+ * skipped. Notes without known names fall back to their opening sentences.
+ */
+export function suggestSummary(sentences: Sentence[], mentions: Pick<Mention, "sentences">[] = [], max = 420): string {
+  const named = new Map<number, number>();
+  for (const m of mentions) for (const s of m.sentences) named.set(s, (named.get(s) ?? 0) + 1);
+  const fits = (s: Sentence) => s.text.length >= 25 && s.text.length <= 320;
+  const pool = sentences.filter(fits);
+  const candidates = pool.length ? pool : sentences;
+
+  let picks: Sentence[];
+  if (candidates.length <= 3 || named.size === 0) picks = candidates.slice(0, 3);
+  else {
+    // Thirds of the night by position in the notes; the best-named sentence of each, earliest on ties.
+    const last = sentences.length;
+    picks = [0, 1, 2].flatMap((t) => {
+      const inThird = candidates.filter((s) => Math.floor((s.index * 3) / last) === t);
+      const best = inThird.reduce<Sentence | undefined>((a, s) => (!a || (named.get(s.index) ?? 0) > (named.get(a.index) ?? 0) ? s : a), undefined);
+      return best ? [best] : [];
+    });
   }
-  return out.length > max ? `${out.slice(0, max - 1)}…` : out;
+
+  let out = "";
+  for (const s of picks) {
+    if (out && out.length + 1 + s.text.length > max) break;
+    out += (out ? " " : "") + s.text;
+  }
+  return out.length > max ? `${out.slice(0, max - 1).trimEnd()}…` : out;
+}
+
+/**
+ * A key moment drafted from the sentences that mention a place. The heading names the place and
+ * who was there; the body is the place's sentences that the recap doesn't already say, so the
+ * page never prints one sentence twice.
+ */
+export function draftMoment(place: string, people: string[], placeSentences: string[], recap: string): { title: string; summary: string } {
+  const first = people.map((p) => p.split(/\s+/)[0]!).filter((p, i, a) => p && a.indexOf(p) === i);
+  const who = first.length > 3 ? `${first.slice(0, 3).join(", ")} +${first.length - 3}` : first.join(", ");
+  const said = (s: string) => recap.includes(s.trim());
+  return {
+    title: who ? `${place} · ${who}` : place,
+    summary: placeSentences.filter((s) => s.trim() && !said(s)).slice(0, 2).join(" "),
+  };
 }

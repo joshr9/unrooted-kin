@@ -1,5 +1,5 @@
-import { Check, MapPin, Sparkles, User, Wand2, X } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { Check, Feather, MapPin, Sparkles, User, Wand2, X } from "lucide-react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -12,7 +12,7 @@ import { memoriesAsText, tonightsSharedMemories } from "@/domain/access";
 import { localDay } from "@/domain/labels";
 import { CERTAINTY_LABEL, LORE_GROUPS, loreGroup } from "@/domain/lore";
 import { applyLoreMoves, effectiveMode, type LoreMove } from "@/domain/loreMoves";
-import { parseNotes, suggestSummary, type Mention } from "@/domain/parseNotes";
+import { draftMoment, parseNotes, suggestSummary, type Mention } from "@/domain/parseNotes";
 import { isSessionNotes, sortedNoteIds, stripTags, unfinishedParagraphs, wordCount } from "@/domain/sessionNotes";
 import {
   Character as CharacterSchema,
@@ -28,6 +28,8 @@ import {
 } from "@/domain/schema";
 import { cn, uniqueId } from "@/lib/utils";
 import { PageFrame } from "./JournalPage";
+import { requestDraft } from "./draftRecap";
+import type { Draft, DraftMoment } from "@/server/recapDraft";
 
 const APP_SOURCE = "Added in the app";
 
@@ -41,11 +43,13 @@ function topAncestor(data: CampaignData, id: string) {
   return loc?.id ?? id;
 }
 
+/** How Claude's sort names a new person or place before it has an id (NEW in src/server/recapDraft.ts). */
+const NEW = "new:";
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 export function AddEpisodePage() {
   const data = useCampaign();
-  const { canEdit } = useSession();
+  const { canEdit, mode, campaignId } = useSession();
   const m = useCampaignMutations();
   const navigate = useNavigate();
   const nextNumber = Math.max(0, ...data.episodes.map((e) => e.order)) + 1;
@@ -74,6 +78,11 @@ export function AddEpisodePage() {
   const [moves, setMoves] = useState<LoreMove[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Claude's sort: its route, people and moments count only while the notes they cite are unchanged.
+  const [sorted, setSorted] = useState<{ forText: string; route: Draft["route"]; people: string[]; moments: DraftMoment[] } | null>(null);
+  const [sorting, setSorting] = useState(false);
+  const [sortError, setSortError] = useState<string | null>(null);
+  const autoSorted = useRef(false);
 
   const deferred = useDeferredValue(text);
   const parsed = useMemo(() => parseNotes(deferred, data), [deferred, data]);
@@ -84,7 +93,7 @@ export function AddEpisodePage() {
   // Mentions start ticked, except ambiguous ones ("Grace" could just be grace): those start off.
   const on = (x: Mention) => (x.ambiguous ? off.has(key(x)) : !off.has(key(x)));
   const toggle = (k: string) => setOff((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const suggested = stripTags(suggestSummary(parsed.sentences));
+  const suggested = stripTags(suggestSummary(parsed.sentences, parsed.mentions));
   const unfinished = useMemo(() => unfinishedParagraphs(deferred), [deferred]);
   const finalSummary = summary ?? suggested;
   // "@" marks only help the matching; nothing saved keeps them.
@@ -94,6 +103,63 @@ export function AddEpisodePage() {
   const pick = (loreId: string) => { if (loreId && !picked.has(loreId)) setMoves((ms) => [...ms, { loreId, mode: "tag", text: "", certainty: "fact" }]); };
   const setMove = (loreId: string, patch: Partial<LoreMove>) => setMoves((ms) => ms.map((x) => (x.loreId === loreId ? { ...x, ...patch } : x)));
   const stranded = stopCount === 0 ? moves.filter((x) => effectiveMode(x) === "tag") : [];
+
+  const canSort = mode === "supabase" && !!campaignId;
+  /** Claude's route minus stops unticked since (new places only while still marked as places). */
+  const routeStops = (sorted?.route ?? []).filter((r) => {
+    if (r.placeId.startsWith(NEW)) return newAs[r.placeId.slice(NEW.length)] === "place" || Object.entries(newAs).some(([n, v]) => v === "place" && n.toLowerCase() === r.placeId.slice(NEW.length).toLowerCase());
+    const m = places.find((p) => p.id === r.placeId);
+    return !m || on(m);
+  });
+  const sortedFresh = sorted && sorted.forText === text ? sorted : null;
+  const placeLabel = (id: string) => (id.startsWith(NEW) ? id.slice(NEW.length) : (data.locations.find((l) => l.id === id)?.name ?? id));
+
+  /** Claude reads the notes and fills in everything below; the controls stay for checking it. */
+  async function sortWithClaude() {
+    if (!campaignId || !text.trim()) return;
+    setSorting(true);
+    setSortError(null);
+    const forText = text;
+    const p = parseNotes(forText, data);
+    const res = await requestDraft({
+      campaignId,
+      sentences: p.sentences.map((x) => stripTags(x.text)),
+      places: data.locations.map((l) => ({ id: l.id, name: l.name, aliases: l.aliases })),
+      people: data.characters.map((c) => ({ id: c.id, name: c.name, aliases: c.aliases })),
+      lore: data.lore.map((l) => ({ id: l.id, name: l.title, aliases: l.aliases })),
+      candidates: p.newNames.map((n) => n.text),
+    });
+    setSorting(false);
+    if ("error" in res) return setSortError(res.error);
+    const d = res.draft;
+    if (!title.trim()) setTitle(d.title);
+    setSummary(d.recap);
+    // Places on the route and people who were there start ticked; the rest start off.
+    const wanted = new Set([
+      ...d.route.map((r) => `location:${r.placeId}`),
+      ...[...d.people, ...d.moments.flatMap((m) => m.characterIds)].map((id) => `character:${id}`),
+    ]);
+    setOff((prev) => {
+      const next = new Set([...prev].filter((k) => k.startsWith("lore:")));
+      for (const m of p.mentions) {
+        if (m.kind === "lore") continue;
+        const k = `${m.kind}:${m.id}`;
+        if (wanted.has(k) === m.ambiguous) next.add(k);
+      }
+      return next;
+    });
+    setNewAs(Object.fromEntries(p.newNames.map((n) => [n.text, d.newNames.find((x) => x.name.toLowerCase() === n.text.toLowerCase())?.kind ?? "ignore"])));
+    setMoves(d.lore.map((l) => ({ loreId: l.loreId, mode: l.beat ? "beat" : "tag", text: l.beat, certainty: "fact" })));
+    setSorted({ forText, route: d.route, people: d.people, moments: d.moments });
+  }
+
+  // Opening a night's notes to sort them starts Claude straight away.
+  useEffect(() => {
+    if (autoSorted.current || !canSort || !fromNotes || alreadySorted || !text.trim()) return;
+    autoSorted.current = true;
+    void sortWithClaude();
+  });
+
   const loreTitle = (id: string) => data.lore.find((l) => l.id === id)?.title ?? id;
 
   if (!canEdit) return <PageFrame><EmptyState title="Only owners and editors can add episodes" /></PageFrame>;
@@ -139,29 +205,74 @@ export function AddEpisodePage() {
         };
       };
 
-      // Stops in order of first mention; places inside a city count as a stop at the city.
+      // New names have ids only now; Claude's sort refers to them as "new:Name".
+      const resolve = (id: string) => {
+        if (!id.startsWith(NEW)) return id;
+        const name = id.slice(NEW.length).toLowerCase();
+        return newLocs.find((l) => l.n.text.toLowerCase() === name)?.rec.id ?? newChars.find((c) => c.n.text.toLowerCase() === name)?.rec.id ?? null;
+      };
+
+      // Stops: Claude's route in the order the party travelled it (places it left out, or that were
+      // unticked, aren't stops), else every ticked place in order of first mention. Places inside a
+      // city count as a stop at the city.
       type Stop = { locationId: string; sentences: number[]; first: number };
-      const stopsAt: Stop[] = [
-        ...places.filter(on).map((p) => ({ locationId: p.id, sentences: p.sentences, first: p.first })),
-        ...newLocs.map((l) => ({ locationId: l.rec.id, sentences: l.n.sentences, first: parsed.sentences[l.n.sentences[0] ?? 0]?.start ?? 0 })),
-      ].sort((a, b) => a.first - b.first);
+      const stopsAt: Stop[] = sortedFresh
+        ? sortedFresh.route.flatMap((r, i) => {
+            const id = resolve(r.placeId);
+            const mention = places.find((p) => p.id === id);
+            const known = data.locations.some((l) => l.id === id);
+            if (!id || (mention && !on(mention)) || (!known && !newLocs.some((l) => l.rec.id === id))) return [];
+            return [{ locationId: id, sentences: r.sentence !== null ? [r.sentence] : (mention?.sentences ?? []), first: i }];
+          })
+        : [
+            ...places.filter(on).map((p) => ({ locationId: p.id, sentences: p.sentences, first: p.first })),
+            ...newLocs.map((l) => ({ locationId: l.rec.id, sentences: l.n.sentences, first: parsed.sentences[l.n.sentences[0] ?? 0]?.start ?? 0 })),
+          ].sort((a, b) => a.first - b.first);
       const visits: ReturnType<typeof VisitSchema.parse>[] = [];
       for (const s of stopsAt) {
         const top = data.locations.some((l) => l.id === s.locationId) ? topAncestor(data, s.locationId) : s.locationId;
         if (visits[visits.length - 1]?.locationId === top) continue;
         visits.push(VisitSchema.parse({ id: `visit-${episodeId}-${visits.length + 1}`, origin: "user", locationId: top, episodeId, sequence: visits.length + 1, sourceRefs: [ref(s.sentences[0])] }));
       }
-      const events = stopsAt.map((s, i) => {
-        const idxs = s.sentences.slice(0, 2);
+      const placeName = (id: string) => data.locations.find((l) => l.id === id)?.name ?? newLocs.find((l) => l.rec.id === id)?.rec.name ?? id;
+      const personName = (id: string) => data.characters.find((c) => c.id === id)?.name ?? newChars.find((c) => c.rec.id === id)?.rec.name ?? id;
+      // Who was there: everyone ticked, plus anyone Claude matched by a spelling the atlas didn't know.
+      const unticked = new Set(people.filter((p) => !on(p)).map((p) => p.id));
+      const matched = (sortedFresh?.people ?? []).filter((id) => data.characters.some((c) => c.id === id) && !unticked.has(id));
+      const personIds = new Set([...peopleOn.map((p) => p.id), ...newChars.map((c) => c.rec.id), ...matched]);
+      // Claude's moments, when sorted from these exact notes; ids that are no longer ticked drop out.
+      const placeIds = new Set([...stopsAt.map((s) => s.locationId), ...data.locations.filter((l) => !unticked.has(l.id)).map((l) => l.id)]);
+      const drafted = sortedFresh?.moments.map((d, i) => {
+        const locationId = d.placeId ? resolve(d.placeId) : null;
+        return EventSchema.parse({
+          id: `evt-${episodeId}-${i + 1}`,
+          origin: "user",
+          episodeId,
+          locationId: locationId && placeIds.has(locationId) ? locationId : null,
+          sequence: i + 1,
+          kind: d.kind,
+          title: d.title,
+          summary: d.summary,
+          characterIds: d.characterIds.map(resolve).filter((id): id is string => !!id && personIds.has(id)),
+          loreIds: inSentences(d.sentences).loreIds,
+          sourceRefs: [ref(d.sentences[0])],
+        });
+      });
+      const events = drafted ?? stopsAt.map((s, i) => {
+        // The body skips what the recap already says, so pick from all of the place's sentences.
+        const body = s.sentences.filter((x) => !finalSummary.includes(sentence(x).trim())).slice(0, 2);
+        const idxs = body.length ? body : s.sentences.slice(0, 1);
+        const tags = inSentences(idxs);
+        const moment = draftMoment(placeName(s.locationId), tags.characterIds.map(personName), body.map(sentence), finalSummary);
         return EventSchema.parse({
           id: `evt-${episodeId}-${i + 1}`,
           origin: "user",
           episodeId,
           locationId: s.locationId,
           sequence: i + 1,
-          title: clip(sentence(idxs[0]), 90),
-          summary: idxs.map((x) => sentence(x)).join(" "),
-          ...inSentences(idxs),
+          title: clip(moment.title, 90),
+          summary: moment.summary,
+          ...tags,
           sourceRefs: [ref(idxs[0])],
         });
       });
@@ -169,7 +280,7 @@ export function AddEpisodePage() {
       // Everyone ticked appears on the episode, even if they weren't in a place's sentences.
       if (events[0]) {
         const placed = new Set(events.flatMap((e) => e.characterIds));
-        const rest = [...peopleOn.map((p) => p.id), ...newChars.map((c) => c.rec.id)].filter((id) => !placed.has(id));
+        const rest = [...personIds].filter((id) => !placed.has(id));
         events[0] = EventSchema.parse({ ...events[0], characterIds: [...events[0].characterIds, ...rest] });
       }
 
@@ -276,14 +387,91 @@ export function AddEpisodePage() {
                 </section>
               )}
 
-              <section>
-                <h2 className="eyebrow mb-2">Summary</h2>
-                <Textarea value={finalSummary} onChange={(e) => setSummary(e.target.value)} rows={4} />
-              </section>
+              {canSort && (
+                <section aria-live="polite" className={cn("rounded-xl border p-3", sortError ? "border-rust/40 bg-rust-wash/40" : "border-forest/30 bg-forest-wash/40")}>
+                  <div className="flex items-center gap-2">
+                    <Feather className={cn("size-4 shrink-0 text-forest", sorting && "animate-pulse")} aria-hidden />
+                    <p className="flex-1 text-ui text-ink">
+                      {sorting
+                        ? "Claude is reading the notes…"
+                        : sortError
+                          ? sortError
+                          : sortedFresh
+                            ? "Sorted by Claude. Check it over, then add the episode."
+                            : sorted
+                              ? "The notes changed since Claude sorted them."
+                              : "Claude can sort these notes: recap, route, people, new names and lore."}
+                    </p>
+                    {!sorting && (
+                      <Button type="button" size="sm" variant={sortedFresh ? "ghost" : "secondary"} onClick={sortWithClaude}>
+                        {sorted || sortError ? "Sort again" : "Sort with Claude"}
+                      </Button>
+                    )}
+                  </div>
+                  {sorting && <p className="mt-1 pl-6 text-sm text-ink-soft">Usually under a minute. You can keep editing the notes; sort again after.</p>}
+                </section>
+              )}
 
               <section>
-                <h2 className="eyebrow mb-2">Route · {places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length} stops</h2>
-                {places.length === 0 ? (
+                <h2 className="eyebrow mb-1">Recap</h2>
+                <p className="mb-2 text-sm text-ink-soft">The episode summary: shown in the journal, on the home page and in the Discord post.</p>
+                <Textarea value={finalSummary} onChange={(e) => setSummary(e.target.value)} rows={sortedFresh ? 6 : 4} disabled={sorting} />
+              </section>
+
+              {sorted && sorted.moments.length > 0 && (
+                <section aria-labelledby="moments-heading">
+                  <h2 id="moments-heading" className="eyebrow mb-1">Key moments</h2>
+                  {!sortedFresh && <p className="mb-2 text-sm text-rust">These match the notes before your edits. Sort again, or the atlas builds the moments from the route.</p>}
+                  <ol className={cn("space-y-2", !sortedFresh && "opacity-50")}>
+                    {sorted.moments.map((d, i) => (
+                      <li key={i} className="rounded-lg border border-line bg-card px-3 py-2">
+                        <p className="font-ledger text-xs tracking-wider text-ink-faint">
+                          {d.kind}
+                          {d.placeId && <> · {placeLabel(d.placeId)}</>}
+                        </p>
+                        <p className="text-ui font-medium">{d.title}</p>
+                        {d.summary && <p className="text-sm text-ink-soft">{d.summary}</p>}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              <section>
+                <h2 className="eyebrow mb-2">Route · {sortedFresh ? routeStops.length : places.filter(on).length + Object.values(newAs).filter((v) => v === "place").length} stops</h2>
+                {sortedFresh ? (
+                  <>
+                    <ol className="space-y-1.5">
+                      {routeStops.map((r, i) => (
+                        <li key={`${r.placeId}-${i}`} className="flex items-start gap-2 rounded-lg border border-line bg-card p-2">
+                          <MapPin className="mt-1.5 size-3.5 shrink-0 text-forest" />
+                          <span className="min-w-0">
+                            <span className="block font-book text-lg font-semibold">
+                              {i + 1}. {placeLabel(r.placeId)}
+                              {r.placeId.startsWith(NEW) && <span className="ml-1.5 font-sans text-xs font-normal text-ink-faint">new place</span>}
+                              {i === routeStops.length - 1 && <span className="ml-1.5 font-sans text-xs font-normal text-forest">where the party ended</span>}
+                            </span>
+                            {r.sentence !== null && <span className="line-clamp-2 text-sm text-ink-soft">{sentence(r.sentence)}</span>}
+                          </span>
+                          {places.some((p) => p.id === r.placeId) && (
+                            <button type="button" aria-label={`Not a stop: ${placeLabel(r.placeId)}`} onClick={() => toggle(`location:${r.placeId}`)} className="ml-auto text-ink-faint hover:text-rust"><X className="size-4" /></button>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                    {places.some((p) => !routeStops.some((r) => r.placeId === p.id)) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs text-ink-faint">Mentioned, not visited:</span>
+                        {places.filter((p) => !routeStops.some((r) => r.placeId === p.id)).map((p) => (
+                          <button key={p.id} type="button" onClick={() => {
+                            toggle(key(p));
+                            setSorted((s0) => s0 && { ...s0, route: [...s0.route, { placeId: p.id, sentence: p.sentences[0] ?? null }] });
+                          }} className="rounded-full border border-dashed border-line px-2 py-0.5 text-sm text-ink-soft hover:border-forest hover:text-forest">+ {p.name}</button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : places.length === 0 ? (
                   <p className="text-sm text-ink-faint">No known places mentioned.</p>
                 ) : (
                   <ol className="space-y-1.5">

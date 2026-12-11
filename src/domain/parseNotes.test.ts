@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "@/data/seed";
-import { parseNotes, splitSentences, suggestSummary } from "./parseNotes";
+import { draftMoment, parseNotes, splitSentences, suggestSummary } from "./parseNotes";
 
 const seed = buildSeed();
 
@@ -64,6 +64,30 @@ describe("parsing pasted notes", () => {
 
   it("splits sentences and suggests a short summary", () => {
     expect(splitSentences("One. Two!\nThree?").map((s) => s.text)).toEqual(["One.", "Two!", "Three?"]);
-    expect(suggestSummary(parsed.sentences).length).toBeLessThanOrEqual(280);
+    expect(suggestSummary(parsed.sentences, parsed.mentions).length).toBeLessThanOrEqual(420);
+  });
+
+  it("builds the recap from the start, middle and end of the night, preferring named sentences", () => {
+    const text = [
+      "The morning was quiet and nobody said much at all.",
+      "Ash and Dorian rode out of New Dark before the sun rose.",
+      "The road went on for a long while with little to see.",
+      "Grace met them at the ford and warned them about the city.",
+      "Everyone was tired and the camp was cold that night.",
+      "At Solarae the gates were shut and Amedia went missing.",
+    ].join(" ");
+    const sentences = splitSentences(text);
+    const mentions = [{ sentences: [1] }, { sentences: [1] }, { sentences: [3] }, { sentences: [5] }];
+    expect(suggestSummary(sentences, mentions)).toBe(`${sentences[1]!.text} ${sentences[3]!.text} ${sentences[5]!.text}`);
+    // No known names: the opening sentences.
+    expect(suggestSummary(sentences)).toBe(sentences.slice(0, 3).map((s) => s.text).join(" "));
+  });
+
+  it("drafts a key moment that names the place and never repeats the recap", () => {
+    const recap = "Ash awoke in the stables. They left for the desert.";
+    const m = draftMoment("New Dark", ["Ash", "Dorian Bane", "Ash"], ["Ash awoke in the stables.", "Dorian bought a cookie."], recap);
+    expect(m).toEqual({ title: "New Dark · Ash, Dorian", summary: "Dorian bought a cookie." });
+    expect(draftMoment("New Dark", [], ["Ash awoke in the stables."], recap)).toEqual({ title: "New Dark", summary: "" });
+    expect(draftMoment("Fallcrest", ["A", "B", "C", "D", "E"], [], "").title).toBe("Fallcrest · A, B, C +2");
   });
 });

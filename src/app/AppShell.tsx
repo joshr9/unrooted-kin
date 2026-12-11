@@ -17,7 +17,6 @@ import { useHideOnScroll } from "./useHideOnScroll";
 type NavItem = { to: string; label: string; icon: typeof MapIcon; end?: boolean };
 const NAV: NavItem[] = [
   { to: "/", label: "Home", icon: House, end: true },
-  { to: "/map", label: "Map", icon: MapIcon },
   { to: "/session", label: "At the table", icon: D20 },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/characters", label: "Characters", icon: Users },
@@ -29,6 +28,25 @@ const DM_DESK: NavItem = { to: "/dm", label: "DM desk", icon: NotebookTabs };
 function useNav() {
   const { mode, role } = useSession();
   return mode === "supabase" && role === "owner" ? NAV.map((n) => (n.to === "/me" ? DM_DESK : n)) : NAV;
+}
+/** The compass is the way into the map (it sits in the header, so the menu has no Map tab). */
+function CompassLink({ to, className }: { to: string | { pathname: string; search: string }; className?: string }) {
+  return (
+    <NavLink
+      to={to}
+      aria-label="Map"
+      title="Open the map"
+      className={({ isActive }) =>
+        cn(
+          "flex shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200 hover:rotate-[-20deg] motion-reduce:hover:rotate-0",
+          isActive ? "bg-forest-wash ring-1 ring-forest/40" : "hover:bg-ink/5",
+          className,
+        )
+      }
+    >
+      <img src="/compass.svg" alt="" className="size-[78%]" />
+    </NavLink>
+  );
 }
 const SECONDARY = [{ to: "/settings", label: "Settings", icon: Settings }];
 
@@ -60,6 +78,7 @@ export function AppShell() {
       >
         {/* Phones: the sections live here, so the bottom stays free for content and Safari's own bar. */}
         <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 md:hidden">
+          <CompassLink to={keepSearch("/map")} className="size-9" />
           {nav.map((n) => (
             <NavLink
               key={n.to}
@@ -73,20 +92,17 @@ export function AppShell() {
                 )
               }
             >
-              {/* The compass is the Home tab: the brand mark already means "home". Seven tabs don't
-                  fit a 375px bar with a label, so the active one is the filled icon (each page has its heading). */}
-              {n.end ? (
-                <img src="/compass.svg" alt="" className="size-[22px] shrink-0" />
-              ) : (
-                <n.icon className="size-[19px] shrink-0" strokeWidth={1.7} aria-hidden />
-              )}
+              {/* Seven tabs don't fit a 375px bar with labels, so the active one is the tinted icon (each page has its heading). */}
+              <n.icon className="size-[19px] shrink-0" strokeWidth={1.7} aria-hidden />
             </NavLink>
           ))}
         </nav>
-        <NavLink to="/" className="hidden items-center gap-2.5 md:flex">
-          <img src="/compass.svg" alt="" className="size-7" />
-          <span className="hidden font-gothic text-3xl leading-none font-bold sm:inline">Unrooted Kin</span>
-        </NavLink>
+        <span className="hidden items-center gap-1.5 md:flex">
+          <CompassLink to={keepSearch("/map")} className="size-10" />
+          <NavLink to="/" className="font-gothic text-3xl leading-none font-bold hover:text-forest">
+            Unrooted Kin
+          </NavLink>
+        </span>
         <span className="hidden h-7 w-px bg-line md:block" />
         <nav aria-label="You are here" className="hidden min-w-0 items-baseline gap-2 md:flex">
           <NavLink to="/" className="font-serif text-2xl font-semibold hover:text-forest">{data.campaign.worldName || data.campaign.name}</NavLink>

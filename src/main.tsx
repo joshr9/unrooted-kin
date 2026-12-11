@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router";
 import { isLegacyMapLink } from "./domain/links";
 import { AppShell, applySavedTheme } from "./app/AppShell";
+import { RouteError } from "./app/RouteError";
+import { listenForStaleBuild } from "./app/staleBuild";
 import { SaveStatusProvider } from "./app/data";
 import { SessionProvider } from "./app/session";
 import { CampaignGate } from "./features/auth/AuthGate";
@@ -38,6 +40,7 @@ const characters = () => import("./features/characters/CharactersPage");
 const lore = () => import("./features/lore/LorePage");
 
 applySavedTheme();
+listenForStaleBuild();
 
 // Download the first page's code now, while sign-in and the campaign data load, instead of
 // waiting for them and only then starting. Home is also where unknown paths land.
@@ -67,24 +70,31 @@ const router = createBrowserRouter([
         <AppShell />
       </CampaignGate>
     ),
+    errorElement: <RouteError />,
     children: [
-      { path: "/", element: <LegacyMapRedirect>{page(home, "HomePage")}</LegacyMapRedirect> },
-      { path: "/map", element: page(map, "MapPage") },
-      { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
-      // One route for the list and a session, so the browser keeps its scroll while you read.
-      { path: "/journal/:episodeId?", element: page(journal, "JournalPage") },
-      // The Party page folded into Characters.
-      { path: "/party", element: <Navigate to="/characters?tier=kin" replace /> },
-      { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
-      { path: "/dm", element: page(() => import("./features/dm/DmDeskPage"), "DmDeskPage") },
-      { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
-      { path: "/session/notes/:notesId?", element: page(() => import("./features/session/SessionNotesPage"), "SessionNotesPage") },
-      { path: "/characters", element: page(characters, "CharactersPage") },
-      { path: "/characters/:characterId", element: page(characters, "CharacterPage") },
-      { path: "/lore", element: page(lore, "LorePage") },
-      { path: "/lore/:loreId", element: page(lore, "LoreEntryPage") },
-      { path: "/settings", element: page(() => import("./features/settings/SettingsPage"), "SettingsPage") },
-      { path: "*", element: <Navigate to="/" replace /> },
+      {
+        // Pathless: a page that fails shows its error inside the shell, navigation still usable.
+        errorElement: <RouteError inShell />,
+        children: [
+          { path: "/", element: <LegacyMapRedirect>{page(home, "HomePage")}</LegacyMapRedirect> },
+          { path: "/map", element: page(map, "MapPage") },
+          { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
+          // One route for the list and a session, so the browser keeps its scroll while you read.
+          { path: "/journal/:episodeId?", element: page(journal, "JournalPage") },
+          // The Party page folded into Characters.
+          { path: "/party", element: <Navigate to="/characters?tier=kin" replace /> },
+          { path: "/me", element: page(() => import("./features/me/MePage"), "MePage") },
+          { path: "/dm", element: page(() => import("./features/dm/DmDeskPage"), "DmDeskPage") },
+          { path: "/session", element: page(() => import("./features/session/SessionPage"), "SessionPage") },
+          { path: "/session/notes/:notesId?", element: page(() => import("./features/session/SessionNotesPage"), "SessionNotesPage") },
+          { path: "/characters", element: page(characters, "CharactersPage") },
+          { path: "/characters/:characterId", element: page(characters, "CharacterPage") },
+          { path: "/lore", element: page(lore, "LorePage") },
+          { path: "/lore/:loreId", element: page(lore, "LoreEntryPage") },
+          { path: "/settings", element: page(() => import("./features/settings/SettingsPage"), "SettingsPage") },
+          { path: "*", element: <Navigate to="/" replace /> },
+        ],
+      },
     ],
   },
 ]);

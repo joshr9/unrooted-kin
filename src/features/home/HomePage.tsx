@@ -9,10 +9,10 @@ import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
 import { D20 } from "@/components/icons";
 import { CHAPTERS } from "@/data/seed/chapters";
-import { canSeeNote, isOwnNote, isTonight } from "@/domain/access";
+import { canSeeNote, isOwnNote } from "@/domain/access";
 import { buildJournal, frameRoute, groupThreads, partyLocation, positionsAsOf, sessionRoute, type Journal, type Session } from "@/domain/journal";
 import type { NormPoint } from "@/domain/schema";
-import { isMemory, notesToSort, tableStage, tonightsGoal } from "@/domain/sessionNotes";
+import { isMemory, notesToSort, openNotes, tonightsGoal } from "@/domain/sessionNotes";
 import { cn } from "@/lib/utils";
 import { MemoryCard, MemoryDialog, useMyCharacter } from "../memories/memories";
 import { VitalsBar } from "../session/table";
@@ -40,13 +40,13 @@ export function HomePage() {
   );
 }
 
-/** Mid-session (notes being taken, or memories jotted tonight): the table comes first. */
+/**
+ * While someone is taking session notes, the table comes first. Notes are the one sure sign of
+ * play: memories get written any time, and notes left untouched for QUIET_MINUTES count as done.
+ */
 function TableIsOpen() {
   const data = useCampaign();
-  const { viewer } = useSession();
-  const visible = data.notes.filter((n) => canSeeNote(viewer, n));
-  const tonight = visible.filter((n) => isMemory(n) && n.origin === "user" && isTonight(n.createdAt)).length;
-  if (tableStage(visible, data.episodes, tonight) !== "during") return null;
+  if (!openNotes(data.notes, data.episodes).length) return null;
   const goal = tonightsGoal(data.notes);
   return (
     <Link

@@ -231,12 +231,17 @@ export function MemoryCard({
   const about = note.characterId && !hide.includes("character") ? data.characters.find((c) => c.id === note.characterId) : undefined;
   // Filed under an episode, or carried into the one sorted the night it was jotted.
   const episode = note.episodeId ? data.episodes.find((e) => e.id === note.episodeId) : sortedInto(note, data.episodes);
+  // The day it happened (the session's play date, else the day it was written), and the
+  // episode it belongs to when there is one: "Episode 55 · Dec 10".
+  const written = new Date(note.createdAt);
+  const dayOpts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", ...(written.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) };
+  const day = episode?.playedOn ? playedOnText(episode.playedOn, dayOpts) : written.toLocaleDateString(undefined, dayOpts);
   const whenText =
     when === "time"
-      ? new Date(note.createdAt).toLocaleTimeString(undefined, { timeStyle: "short" })
+      ? written.toLocaleTimeString(undefined, { timeStyle: "short" })
       : episode
-        ? `${epName(episode)}${episode.playedOn ? ` · ${playedOnText(episode.playedOn, { month: "short", day: "numeric" })}` : ""}`
-        : new Date(note.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        ? `${epName(episode)} · ${day}`
+        : day;
   const canEdit = canEditNote(viewer, note);
   const canDelete = canDeleteNote(viewer, note);
 

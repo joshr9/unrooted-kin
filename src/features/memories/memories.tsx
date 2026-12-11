@@ -9,8 +9,8 @@ import { CharacterAvatar, UserNoteMark } from "@/components/campaign";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { canDeleteNote, canEditNote } from "@/domain/access";
-import { epName } from "@/domain/labels";
+import { canDeleteNote, canEditNote, sortedInto } from "@/domain/access";
+import { epName, playedOnText } from "@/domain/labels";
 import { parseNotes, type EntityKind } from "@/domain/parseNotes";
 import { Note as NoteSchema, type Character, type Note } from "@/domain/schema";
 import { cn, uniqueId } from "@/lib/utils";
@@ -229,12 +229,13 @@ export function MemoryCard({
   const author = note.authorCharacterId ? data.characters.find((c) => c.id === note.authorCharacterId) : undefined;
   const place = note.locationId && !hide.includes("place") ? data.locations.find((l) => l.id === note.locationId) : undefined;
   const about = note.characterId && !hide.includes("character") ? data.characters.find((c) => c.id === note.characterId) : undefined;
-  const episode = note.episodeId ? data.episodes.find((e) => e.id === note.episodeId) : undefined;
+  // Filed under an episode, or carried into the one sorted the night it was jotted.
+  const episode = note.episodeId ? data.episodes.find((e) => e.id === note.episodeId) : sortedInto(note, data.episodes);
   const whenText =
     when === "time"
       ? new Date(note.createdAt).toLocaleTimeString(undefined, { timeStyle: "short" })
       : episode
-        ? epName(episode)
+        ? `${epName(episode)}${episode.playedOn ? ` · ${playedOnText(episode.playedOn, { month: "short", day: "numeric" })}` : ""}`
         : new Date(note.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const canEdit = canEditNote(viewer, note);
   const canDelete = canDeleteNote(viewer, note);

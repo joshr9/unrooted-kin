@@ -95,10 +95,47 @@ export function isTonight(createdAt: string, now: Date = new Date(), hours = TON
   return Number.isFinite(t) && t <= now.getTime() + 60_000 && now.getTime() - t <= hours * 3_600_000;
 }
 
+/** The last time session notes were sorted into an episode. */
+export function lastSortedAt(episodes: { sortedAt?: string }[]) {
+  return episodes.reduce<string | null>((max, e) => (e.sortedAt && (!max || e.sortedAt > max) ? e.sortedAt : max), null);
+}
+
+/**
+ * A player memory still on the table: written tonight, and not yet carried into an episode.
+ * Once tonight's notes are sorted, the memories written before that leave the table; they live
+ * on with the episode and their author's character.
+ */
+export function isTableMemory(
+  n: Pick<Note, "createdAt" | "origin"> & { kind?: Note["kind"] },
+  episodes: { sortedAt?: string }[],
+  now = new Date(),
+) {
+  if ((n.kind ?? "memory") !== "memory" || n.origin !== "user" || !isTonight(n.createdAt, now)) return false;
+  const sorted = lastSortedAt(episodes);
+  return !sorted || n.createdAt > sorted;
+}
+
+/**
+ * The episode an undated memory was carried into: the first one sorted after it was written,
+ * within the same night.
+ */
+export function sortedInto<E extends { sortedAt?: string }>(n: Pick<Note, "createdAt" | "episodeId">, episodes: E[]): E | undefined {
+  if (n.episodeId) return undefined;
+  const t = Date.parse(n.createdAt);
+  if (!Number.isFinite(t)) return undefined;
+  return episodes
+    .filter((e) => e.sortedAt && e.sortedAt > n.createdAt && Date.parse(e.sortedAt) - t <= TONIGHT_HOURS * 3_600_000)
+    .sort((a, b) => a.sortedAt!.localeCompare(b.sortedAt!))[0];
+}
+
 /** Shared player memories from tonight, oldest first: the note taker folds these into the write-up. */
-export function tonightsSharedMemories<N extends Pick<Note, "createdAt" | "private" | "origin"> & { kind?: Note["kind"] }>(notes: N[], now = new Date()) {
+export function tonightsSharedMemories<N extends Pick<Note, "createdAt" | "private" | "origin"> & { kind?: Note["kind"] }>(
+  notes: N[],
+  episodes: { sortedAt?: string }[] = [],
+  now = new Date(),
+) {
   return notes
-    .filter((n) => (n.kind ?? "memory") === "memory" && !n.private && n.origin === "user" && isTonight(n.createdAt, now))
+    .filter((n) => isTableMemory(n, episodes, now) && !n.private)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

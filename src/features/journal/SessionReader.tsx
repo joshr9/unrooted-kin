@@ -13,10 +13,12 @@ import {
   type Session,
 } from "@/domain/journal";
 import { MemoryCard } from "../memories/memories";
+import { canSeeNote, sortedInto } from "@/domain/access";
+import { playedOnText } from "@/domain/labels";
 import { useCampaignMutations } from "@/app/data";
 import { useSession } from "@/app/session";
 import { fightsForEpisode, foeLabel } from "@/domain/fights";
-import { isFight } from "@/domain/sessionNotes";
+import { isFight, isMemory } from "@/domain/sessionNotes";
 import type { Character, Note } from "@/domain/schema";
 import { toneVar, type JournalModel } from "./model";
 import { EpisodeEditButton, OriginalNotes } from "./notes";
@@ -124,6 +126,7 @@ function TopBar({ m }: { m: JournalModel }) {
 
 function Reader({ m, s }: { m: JournalModel; s: Session }) {
   const { data, journal } = m;
+  const { viewer } = useSession();
   const ep = s.episode;
   const isLatest = s.id === m.latest?.id;
   const chapter = journal.chapters.find((c) => c.chapter.id === s.chapterId)?.chapter;
@@ -144,7 +147,8 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
   const otherLore = lore.filter((l) => !isThread(l));
   const discoveries = s.events.filter((e) => e.kind === "discovery");
   const notes = dataNotes(data.importQuestions, s.id);
-  const memories = data.notes.filter((n) => n.episodeId === s.id && !isFight(n));
+  // Memories filed under this session, and the ones jotted at the table the night it was sorted.
+  const memories = data.notes.filter((n) => !isFight(n) && canSeeNote(viewer, n) && (n.episodeId === s.id || (isMemory(n) && sortedInto(n, data.episodes)?.id === s.id)));
   const fights = fightsForEpisode(ep, data.notes);
   const mapTarget = [...s.placeIds].reverse().find((id) => positionOf(id)) ?? s.placeIds[s.placeIds.length - 1];
 
@@ -161,6 +165,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
       <div key={m.animKey} className="j-fade mx-auto max-w-[1120px] px-5 sm:px-12">
         <div className="mt-1.5 flex flex-wrap items-baseline gap-3">
           <span className="text-base font-semibold text-(--j-sage) tabular-nums">Session {s.n}</span>
+          {ep.playedOn && <span className="text-sm text-(--j-soft)">Played {playedOnText(ep.playedOn)}</span>}
           {heading && <span className="text-sm text-(--j-faint)">Heading in the notes: “{heading}”</span>}
         </div>
         <h2 className="mt-1.5 mb-2.5 max-w-[760px] font-book text-4xl leading-[1.12] font-bold sm:text-5xl">{ep.title}</h2>

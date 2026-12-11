@@ -12,7 +12,8 @@ import {
   shortName,
   threadsFor,
 } from "@/domain/characters";
-import { canEditOwnCharacter } from "@/domain/access";
+import { canEditOwnCharacter, canSeeNote, isTableMemory } from "@/domain/access";
+import { isMemory } from "@/domain/sessionNotes";
 import { sessionNumber } from "@/domain/journal";
 import { Character as CharacterSchema, type Certainty, type Character, type CharacterSheet, type Episode, type Fact } from "@/domain/schema";
 import { indexEpisodes } from "@/domain/timeline";
@@ -75,7 +76,11 @@ export function CharacterPage() {
   const otherLoreIds = new Set([...c.affiliations, ...encounters.flatMap((e) => e.loreIds)]);
   for (const l of data.lore) if (l.characterIds.includes(c.id)) otherLoreIds.add(l.id);
   const otherLore = data.lore.filter((l) => otherLoreIds.has(l.id) && !shownLore.has(l.id));
-  const notes = data.notes.filter((n) => n.characterId === c.id);
+  // Memories about them, and the ones their player wrote at the table once the night's notes
+  // were sorted (until then they sit in tonight's feed).
+  const notes = data.notes
+    .filter((n) => isMemory(n) && canSeeNote(viewer, n) && (n.characterId === c.id || (n.authorCharacterId === c.id && !isTableMemory(n, data.episodes))))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const rels = relationshipsBothWays(c, data.characters);
   const scenes = mostScenesWith(c.id, data);
   const toMe = relationToMe(c, me);
@@ -187,7 +192,7 @@ export function CharacterPage() {
             <h2 className="mb-3 font-serif text-3xl font-semibold">Memories</h2>
             {notes.length > 0 && (
               <ul className="mb-4 space-y-2">
-                {notes.map((n) => <MemoryCard key={n.id} note={n} hide={["character"]} />)}
+                {notes.map((n) => <MemoryCard key={n.id} note={n} hide={n.characterId === c.id ? ["character"] : []} />)}
               </ul>
             )}
             <button type="button" onClick={() => setMemory(true)} className="rounded-md text-left font-hand text-4xl leading-tight text-ink-faint hover:text-forest">

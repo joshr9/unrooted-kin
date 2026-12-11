@@ -90,7 +90,7 @@ function CaptureTable() {
         <div className={cn("flex min-h-[calc(var(--dvh)*100-134px-env(safe-area-inset-top))] min-w-0 flex-col max-lg:-mb-6 sm:max-lg:-mb-8 lg:min-h-0", phone(shown === "tonight"))}>
           <TableRecap stage={stage} />
           <NotesPresence stage={stage} />
-          <h2 className="eyebrow mt-4 mb-2">Tonight</h2>
+          <h2 className="eyebrow mt-4 mb-2">Tonight <span className="text-ink-faint">· {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</span></h2>
           {tonight.length > 0 ? (
             <ul className="space-y-2">
               {tonight.map((n) => <MemoryCard key={n.id} note={n} when="time" />)}

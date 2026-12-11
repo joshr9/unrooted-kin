@@ -10,8 +10,11 @@ import {
   canWrite,
   isShareableChange,
   playerCharacterPatch,
+  isTableMemory,
   isTonight,
+  lastSortedAt,
   memoriesAsText,
+  sortedInto,
   tonightsSharedMemories,
   type Viewer,
 } from "./access";
@@ -118,9 +121,26 @@ describe("tonight's memories", () => {
   it("collects shared player memories oldest first, leaving private ones out", () => {
     const list = tonightsSharedMemories(
       [note("b", "2026-12-05T00:10:00Z"), note("a", "2026-12-04T21:00:00Z"), note("p", "2026-12-04T22:00:00Z", { private: true }), note("old", "2026-11-28T21:00:00Z")],
+      [],
       now,
     );
     expect(list.map((n) => n.id)).toEqual(["a", "b"]);
+  });
+
+  it("clears memories from the table once tonight's notes are sorted into an episode", () => {
+    const eps = [{ id: "ep-55", sortedAt: "2026-12-05T00:30:00Z" }, { id: "ep-1" }];
+    expect(lastSortedAt(eps)).toBe("2026-12-05T00:30:00Z");
+    expect(isTableMemory(note("before", "2026-12-04T21:00:00Z"), eps, now)).toBe(false);
+    expect(isTableMemory(note("after", "2026-12-05T01:00:00Z"), eps, now)).toBe(true);
+    expect(isTableMemory(note("before", "2026-12-04T21:00:00Z"), [], now)).toBe(true);
+    expect(tonightsSharedMemories([note("before", "2026-12-04T21:00:00Z"), note("after", "2026-12-05T01:00:00Z")], eps, now).map((n) => n.id)).toEqual(["after"]);
+  });
+
+  it("files a memory under the episode sorted the night it was jotted", () => {
+    const eps = [{ id: "ep-56", sortedAt: "2026-12-12T01:00:00Z" }, { id: "ep-55", sortedAt: "2026-12-05T00:30:00Z" }];
+    expect(sortedInto({ createdAt: "2026-12-04T21:00:00Z", episodeId: null }, eps)?.id).toBe("ep-55");
+    expect(sortedInto({ createdAt: "2026-12-05T01:00:00Z", episodeId: null }, eps)).toBeUndefined();
+    expect(sortedInto({ createdAt: "2026-12-04T21:00:00Z", episodeId: "ep-3" }, eps)).toBeUndefined();
   });
 
   it("formats them for the write-up with the author's character and the place", () => {

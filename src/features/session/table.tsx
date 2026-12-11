@@ -9,9 +9,9 @@ import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
 import { EditorialHeader } from "@/components/editorial";
 import { ThreadStrip } from "@/components/ThreadStrip";
-import { canSeeNote, isTonight, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
+import { canSeeNote, isTableMemory, memoriesAsText, tonightsSharedMemories } from "@/domain/access";
 import type { CampaignData, Character, Note } from "@/domain/schema";
-import { isMemory, tonightsGoal, type TableStage } from "@/domain/sessionNotes";
+import { tonightsGoal, type TableStage } from "@/domain/sessionNotes";
 import { signed } from "@/domain/ddbSheet";
 import { indexEpisodes } from "@/domain/timeline";
 import { cn } from "@/lib/utils";
@@ -56,12 +56,15 @@ export function useWhereTheKinAre() {
   }, [data]);
 }
 
-/** Tonight's memories this viewer may see (theirs, private ones included), oldest first. */
+/**
+ * Tonight's memories this viewer may see (theirs, private ones included), oldest first. Once
+ * tonight's notes are sorted into an episode they leave the table for the author's character.
+ */
 export function useTonightsMemories() {
   const data = useCampaign();
   const { viewer } = useSession();
   return data.notes
-    .filter((n) => isMemory(n) && n.origin === "user" && isTonight(n.createdAt) && canSeeNote(viewer, n))
+    .filter((n) => isTableMemory(n, data.episodes) && canSeeNote(viewer, n))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
@@ -388,7 +391,7 @@ export const memoryLine = (data: CampaignData, n: Note) => memoriesAsText([n], n
  */
 export function MemoryRail({ text, onAdd, className }: { text: string; onAdd: (line: string) => void; className?: string }) {
   const data = useCampaign();
-  const list = [...tonightsSharedMemories(data.notes)].reverse();
+  const list = [...tonightsSharedMemories(data.notes, data.episodes)].reverse();
   return (
     <section className={className}>
       <h2 className="eyebrow mb-1">From the party tonight</h2>

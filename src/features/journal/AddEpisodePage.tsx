@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
 import { memoriesAsText, tonightsSharedMemories } from "@/domain/access";
+import { localDay } from "@/domain/labels";
 import { CERTAINTY_LABEL, LORE_GROUPS, loreGroup } from "@/domain/lore";
 import { applyLoreMoves, effectiveMode, type LoreMove } from "@/domain/loreMoves";
 import { parseNotes, suggestSummary, type Mention } from "@/domain/parseNotes";
@@ -51,7 +52,7 @@ export function AddEpisodePage() {
 
   const [params] = useSearchParams();
   // Tonight's shared player memories, to fold into the official write-up.
-  const memoriesText = memoriesAsText(tonightsSharedMemories(data.notes), {
+  const memoriesText = memoriesAsText(tonightsSharedMemories(data.notes, data.episodes), {
     character: (id) => data.characters.find((c) => c.id === id)?.name,
     place: (id) => data.locations.find((l) => l.id === id)?.name,
   });
@@ -189,7 +190,7 @@ export function AddEpisodePage() {
         lineStart: 1,
         lineEnd: lines,
         flags: [],
-        ...(fromNotes ? { fromNotesId: fromNotes.id } : {}),
+        ...(fromNotes ? { fromNotesId: fromNotes.id, sortedAt: new Date().toISOString(), playedOn: localDay(fromNotes.createdAt) } : {}),
       });
       await m.group(`Added Episode ${nextNumber} “${episode.title}”`, async () => {
         await m.upsert("episodes", [episode], "Adding episode…");
@@ -249,7 +250,7 @@ export function AddEpisodePage() {
           <Field label="Session notes">
             {memoriesText && !text.includes(memoriesText) && (
               <button type="button" className="mb-2 text-sm font-medium text-forest hover:underline" onClick={() => setText((t) => `${t.trimEnd()}\n\nPlayer memories:\n${memoriesText}\n`)}>
-                + Add tonight's shared player memories ({tonightsSharedMemories(data.notes).length})
+                + Add tonight's shared player memories ({tonightsSharedMemories(data.notes, data.episodes).length})
               </button>
             )}
             <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={22} className="font-book text-lg" placeholder="We wake in New Dark and head to the pond…" autoFocus />

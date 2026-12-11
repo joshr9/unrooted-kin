@@ -301,3 +301,12 @@ describe("import / export and seeding", () => {
     expect(second.upserts).toEqual({});
   });
 });
+
+describe("play dates", () => {
+  it("reads an ISO time as its local day and back", async () => {
+    const { localDay, playedOnText } = await import("./labels");
+    expect(localDay(new Date(2026, 11, 4, 23, 30).toISOString())).toBe("2026-12-04");
+    expect(localDay("nope")).toBeUndefined();
+    expect(playedOnText("2026-12-04", { year: "numeric", month: "numeric", day: "numeric" })).toBe(new Date(2026, 11, 4).toLocaleDateString(undefined, { year: "numeric", month: "numeric", day: "numeric" }));
+  });
+});

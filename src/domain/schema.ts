@@ -136,6 +136,10 @@ export const Episode = z.object({
   flags: z.array(z.string()).default([]),
   /** The session notes this episode was sorted from (so they're only sorted once). */
   fromNotesId: Id.optional(),
+  /** When it was sorted from those notes: tonight's memories written before this went into it. */
+  sortedAt: z.string().optional(),
+  /** The day the table played it (YYYY-MM-DD, local), for episodes sorted from session notes. */
+  playedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 export type Episode = z.infer<typeof Episode>;
 

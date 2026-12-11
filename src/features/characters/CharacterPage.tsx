@@ -271,7 +271,7 @@ export function CharacterPage() {
             {places.length > 0 && (
               <section>
                 <h3 className={sideHeading}>Places</h3>
-                <LinkList items={places.map((p) => ({ id: p.id, to: `/?loc=${p.id}`, label: p.name }))} />
+                <LinkList items={places.map((p) => ({ id: p.id, to: `/map?loc=${p.id}`, label: p.name }))} />
               </section>
             )}
             {threads.length > 0 && (

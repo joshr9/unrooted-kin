@@ -1,0 +1,21 @@
+/* The route crop on the home page. */
+.home-atlas {
+  background-image: url("/maps/dirge-atlas.jpg");
+  background-repeat: no-repeat;
+}
+
+/* Where the party is now: one ring that spreads out three times as the page opens, then rests. */
+.home-arrive {
+  box-shadow: 0 0 0 0 rgb(224 185 122 / 0.85);
+  animation: home-arrive 1.6s ease-out 0.4s 3;
+}
+@keyframes home-arrive {
+  to {
+    box-shadow: 0 0 0 16px rgb(224 185 122 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-arrive {
+    animation: none;
+  }
+}

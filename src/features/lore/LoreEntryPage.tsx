@@ -220,7 +220,7 @@ export function LoreEntryPage() {
                   {places.map((p, i) => (
                     <Fragment key={p.id}>
                       {i > 0 && " · "}
-                      <Link to={`/?loc=${p.id}`} className="hover:text-forest hover:underline">{p.name}</Link>
+                      <Link to={`/map?loc=${p.id}`} className="hover:text-forest hover:underline">{p.name}</Link>
                     </Fragment>
                   ))}
                 </p>
@@ -309,7 +309,7 @@ function BeatRow({ fact: f, session, focused, place }: { fact: Fact; session: Ax
             {CERTAINTY_LABEL[f.certainty]}
           </span>
           {place && (
-            <Link to={`/?loc=${place.id}`} className="inline-flex items-center gap-1 hover:text-forest">
+            <Link to={`/map?loc=${place.id}`} className="inline-flex items-center gap-1 hover:text-forest">
               <MapPin className="size-3" aria-hidden />
               {place.name}
             </Link>

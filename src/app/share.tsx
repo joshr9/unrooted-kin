@@ -3,7 +3,7 @@
 import { Check, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-/** The full link to a page of the app, e.g. "/journal/ep-45" or "/?loc=fallcrest". */
+/** The full link to a page of the app, e.g. "/journal/ep-45" or "/map?loc=fallcrest". */
 export const shareUrl = (path: string) => new URL(path, window.location.origin).href;
 
 export function useShareLink(path: string, title: string) {

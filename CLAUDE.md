@@ -26,7 +26,7 @@ Deployed as a static SPA (vercel.json). Without `VITE_SUPABASE_*` env vars it ru
 - `src/domain/` pure logic + tests (schema, timeline, history, routes, parseNotes, activity, transfer)
 - `src/data/` repositories (demo IndexedDB, Supabase) and seed data
 - `src/app/` shell, data hooks (`data.tsx`: mutations, undo, history), command palette
-- `src/features/<page>/` map, journal (+ AddEpisodePage), party, session, characters, lore, settings
+- `src/features/<page>/` home (`/`, "Where we left off"), map (`/map`; old `/?loc=` links redirect, `src/domain/links.ts`), journal (+ AddEpisodePage), party, session, characters, lore, settings
 - `supabase/migrations/` schema + RLS; `supabase/tests/rls.test.sql` checks policies
 
 ## Working style (user preference)

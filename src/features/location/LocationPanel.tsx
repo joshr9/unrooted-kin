@@ -179,7 +179,7 @@ export function LocationPanel({
           )}
           {canEdit && <Button size="sm" variant="ghost" onClick={() => setEditing(true)}><Pencil /> Edit</Button>}
           <Button size="sm" variant="ghost" asChild>
-            <ShareButton path={`/?loc=${encodeURIComponent(location.id)}`} title={location.name} />
+            <ShareButton path={`/map?loc=${encodeURIComponent(location.id)}`} title={location.name} />
           </Button>
         </div>
 

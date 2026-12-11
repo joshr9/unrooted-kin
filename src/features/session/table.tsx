@@ -84,7 +84,7 @@ export function TableHeader({ className }: { className?: string }) {
         title="At the table"
         action={
           here && (
-            <Link to={`/?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-forest">
+            <Link to={`/map?loc=${here.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-forest">
               <MapPin className="size-3.5 text-forest" /> <span className="font-book font-semibold">{here.name}</span>
             </Link>
           )

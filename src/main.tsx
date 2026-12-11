@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, StrictMode, Suspense, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router";
+import { isLegacyMapLink } from "./domain/links";
 import { AppShell, applySavedTheme } from "./app/AppShell";
 import { SaveStatusProvider } from "./app/data";
 import { SessionProvider } from "./app/session";
@@ -30,6 +31,7 @@ function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: k
     </Suspense>
   );
 }
+const home = () => import("./features/home/HomePage");
 const map = () => import("./features/map/MapPage");
 const journal = () => import("./features/journal/JournalPage");
 const characters = () => import("./features/characters/CharactersPage");
@@ -37,9 +39,11 @@ const lore = () => import("./features/lore/LorePage");
 
 applySavedTheme();
 
-// The map is the home page (and the fallback route): download its code now, while sign-in and
-// the campaign data load, instead of waiting for them and only then starting.
-if (!/^\/(journal|party|me|dm|session|characters|lore|settings)(\/|$)/.test(window.location.pathname)) void map();
+// Download the first page's code now, while sign-in and the campaign data load, instead of
+// waiting for them and only then starting. Home is also where unknown paths land.
+const first = window.location.pathname;
+if (/^\/map(\/|$)/.test(first) || (first === "/" && isLegacyMapLink(window.location.search))) void map();
+else if (!/^\/(journal|party|me|dm|session|characters|lore|settings)(\/|$)/.test(first)) void home();
 
 // Installable & usable offline (production builds only; dev keeps hot reload predictable).
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
@@ -50,6 +54,12 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
+/** The map used to be the home page: links shared as "/?loc=…" (or ?journey, ?t, ?ep, ?map) open it at /map. */
+function LegacyMapRedirect({ children }: { children: React.ReactNode }) {
+  const loc = useLocation();
+  return isLegacyMapLink(loc.search) ? <Navigate to={{ pathname: "/map", search: loc.search, hash: loc.hash }} replace /> : children;
+}
+
 const router = createBrowserRouter([
   {
     element: (
@@ -58,7 +68,8 @@ const router = createBrowserRouter([
       </CampaignGate>
     ),
     children: [
-      { path: "/", element: page(map, "MapPage") },
+      { path: "/", element: <LegacyMapRedirect>{page(home, "HomePage")}</LegacyMapRedirect> },
+      { path: "/map", element: page(map, "MapPage") },
       { path: "/journal/new", element: page(() => import("./features/journal/AddEpisodePage"), "AddEpisodePage") },
       // One route for the list and a session, so the browser keeps its scroll while you read.
       { path: "/journal/:episodeId?", element: page(journal, "JournalPage") },
@@ -73,7 +84,7 @@ const router = createBrowserRouter([
       { path: "/lore", element: page(lore, "LorePage") },
       { path: "/lore/:loreId", element: page(lore, "LoreEntryPage") },
       { path: "/settings", element: page(() => import("./features/settings/SettingsPage"), "SettingsPage") },
-      { path: "*", element: page(map, "MapPage") },
+      { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
 ]);

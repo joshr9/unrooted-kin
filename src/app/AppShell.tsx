@@ -1,10 +1,11 @@
-import { AlertTriangle, BookOpen, Check, Flame, HardDrive, ScrollText, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Link2, NotebookTabs } from "lucide-react";
+import { AlertTriangle, BookOpen, House, Check, Flame, HardDrive, Layers, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Settings, Sun, UserRound, Users, Link2, NotebookTabs } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useAutoSeed, useCampaign, useSaveStatus } from "@/app/data";
 import { useSession } from "@/app/session";
 import { CharacterAvatar } from "@/components/campaign";
+import { D20 } from "@/components/icons";
 import { Spinner } from "@/components/ui/states";
 import { FirstRunCharacterPrompt, useJoinLink } from "@/features/me/CharacterPicker";
 import { cn } from "@/lib/utils";
@@ -15,8 +16,9 @@ import { useHideOnScroll } from "./useHideOnScroll";
 /** The main sections: the phone top bar and the desktop side nav list the same ones. */
 type NavItem = { to: string; label: string; icon: typeof MapIcon; end?: boolean };
 const NAV: NavItem[] = [
-  { to: "/", label: "Map", icon: MapIcon, end: true },
-  { to: "/session", label: "At the table", icon: ScrollText },
+  { to: "/", label: "Home", icon: House, end: true },
+  { to: "/map", label: "Map", icon: MapIcon },
+  { to: "/session", label: "At the table", icon: D20 },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/characters", label: "Characters", icon: Users },
   { to: "/lore", label: "Lore", icon: Layers },
@@ -36,7 +38,7 @@ export function AppShell() {
   const nav = useNav();
   const loc = useLocation();
   const seed = useAutoSeed();
-  const keepSearch = (to: string) => (to === "/" ? { pathname: "/", search: loc.pathname === "/" ? loc.search : "" } : to);
+  const keepSearch = (to: string) => (to === "/map" ? { pathname: "/map", search: loc.pathname === "/map" ? loc.search : "" } : to);
   const [collapsed, setCollapsed] = useNavCollapsed();
   const headerRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -71,7 +73,7 @@ export function AppShell() {
                 )
               }
             >
-              {/* The compass is the Map tab: the brand mark already means "home, the map". Six tabs don't
+              {/* The compass is the Home tab: the brand mark already means "home". Seven tabs don't
                   fit a 375px bar with a label, so the active one is the filled icon (each page has its heading). */}
               {n.end ? (
                 <img src="/compass.svg" alt="" className="size-[22px] shrink-0" />
@@ -213,6 +215,8 @@ function crumbs(path: string, data: ReturnType<typeof useCampaign>): { label: st
   switch (section) {
     case "":
     case undefined:
+      return [];
+    case "map":
       return [{ label: "Map" }];
     case "journal": {
       if (!id) return [{ label: "Journal" }];

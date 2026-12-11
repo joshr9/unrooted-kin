@@ -1,7 +1,9 @@
 // Command palette: ⌘K / Ctrl+K or "/" anywhere. Finds places, people, lore and episodes, and
 // runs common actions ("Add episode", "Turn on Our journey", "Candlelight"…).
 import { Dialog as D } from "radix-ui";
+import { D20 } from "@/components/icons";
 import {
+  House,
   BookOpen,
   CornerDownLeft,
   Flame,
@@ -10,7 +12,6 @@ import {
   MapPin,
   Plus,
   Route,
-  ScrollText,
   Search,
   Settings,
   Shield,
@@ -102,14 +103,15 @@ function Palette({ close }: { close: () => void }) {
     const episodes = [...data.episodes].sort((a, b) => b.order - a.order);
     const latest = episodes[0];
     const actions: Item[] = [
-      { id: "a-map", group: "Actions", title: "Go to the map", icon: MapIcon, run: go("/") },
+      { id: "a-home", group: "Actions", title: "Go home", sub: "Where we left off", icon: House, keywords: "home start latest recap", run: go("/") },
+      { id: "a-map", group: "Actions", title: "Go to the map", icon: MapIcon, run: go("/map") },
       { id: "a-journal", group: "Actions", title: "Go to the journal", icon: BookOpen, run: go("/journal") },
       { id: "a-party", group: "Actions", title: "Go to the Kin", sub: "The party and companions", icon: Shield, keywords: "party", run: go("/characters?tier=kin") },
       { id: "a-chars", group: "Actions", title: "Go to characters", icon: Users, run: go("/characters") },
       { id: "a-lore", group: "Actions", title: "Go to lore", icon: Layers, run: go("/lore") },
-      { id: "a-session", group: "Actions", title: "Go to the table", sub: "Recap, where we are, quick memories", icon: ScrollText, keywords: "session mode previously recap table", run: go("/session") },
+      { id: "a-session", group: "Actions", title: "Go to the table", sub: "Recap, where we are, quick memories", icon: D20, keywords: "session mode previously recap table", run: go("/session") },
       ...(canEdit ? [{ id: "a-add", group: "Actions" as const, title: "Add an episode", sub: "Paste notes", icon: Plus, keywords: "new session notes", run: go("/journal/new") }] : []),
-      { id: "a-journey", group: "Actions", title: "Show our journey on the map", sub: latest ? `Through ${epName(latest, true)}` : undefined, icon: Route, keywords: "routes travel timeline", run: go(latest ? `/?journey=1&t=through&ep=${latest.id}` : "/?journey=1") },
+      { id: "a-journey", group: "Actions", title: "Show our journey on the map", sub: latest ? `Through ${epName(latest, true)}` : undefined, icon: Route, keywords: "routes travel timeline", run: go(latest ? `/map?journey=1&t=through&ep=${latest.id}` : "/map?journey=1") },
       { id: "a-theme", group: "Actions", title: "Switch theme (daylight / candlelight)", icon: Flame, keywords: "dark mode night", run: toggleTheme },
       { id: "a-settings", group: "Actions", title: "Open settings", sub: "Maps, history, export", icon: Settings, run: go("/settings") },
     ];
@@ -123,7 +125,7 @@ function Palette({ close }: { close: () => void }) {
       ...actions.filter((a) => matches(query, a.title, a.sub, a.keywords)),
     ];
     for (const l of data.locations)
-      if (matches(query, l.name, ...l.aliases)) out.push({ id: `l-${l.id}`, group: "Places", title: l.name, sub: l.type, icon: MapPin, run: go(`/?loc=${l.id}`) });
+      if (matches(query, l.name, ...l.aliases)) out.push({ id: `l-${l.id}`, group: "Places", title: l.name, sub: l.type, icon: MapPin, run: go(`/map?loc=${l.id}`) });
     for (const c of data.characters)
       if (matches(query, c.name, ...c.aliases)) out.push({ id: `c-${c.id}`, group: "People", title: c.name, sub: c.kind === "party" ? "Unrooted Kin" : c.kind === "npc" ? "NPC" : c.kind, icon: User, run: go(`/characters/${c.id}`) });
     for (const l of data.lore)

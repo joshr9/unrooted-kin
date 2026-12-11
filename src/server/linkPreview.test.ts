@@ -23,6 +23,7 @@ describe("link previews", () => {
 
   it("previews places, characters and lore from the seed", () => {
     expect(at("/?loc=fallcrest").title).toBe("Fallcrest — Unrooted Kin");
+    expect(at("/map?loc=fallcrest").title).toBe("Fallcrest — Unrooted Kin");
     expect(at("/characters/ash").title).toBe("Ash — Unrooted Kin");
     expect(at("/characters/ash").description).toMatch(/^One of the Unrooted Kin · /);
     expect(at("/lore/mystery-hollow-king").description).toMatch(/^Mystery · /);

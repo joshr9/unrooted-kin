@@ -12,7 +12,7 @@ import { parseNotes } from "@/domain/parseNotes";
 import { Episode as EpisodeSchema, type EpisodeText } from "@/domain/schema";
 import { cn } from "@/lib/utils";
 
-const ENTITY_HREF = { location: (id: string) => `/?loc=${id}`, character: (id: string) => `/characters/${id}`, lore: (id: string) => `/lore/${id}` };
+const ENTITY_HREF = { location: (id: string) => `/map?loc=${id}`, character: (id: string) => `/characters/${id}`, lore: (id: string) => `/lore/${id}` };
 
 /**
  * Link the first mention of each known person, place or lore entry in a paragraph.

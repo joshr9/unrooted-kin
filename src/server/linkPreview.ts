@@ -58,9 +58,11 @@ export function linkPreview(url: URL): LinkPreview {
   const [section, rawId] = url.pathname.split("/").filter(Boolean);
   const id = rawId ? decodeURIComponent(rawId) : "";
 
-  if (!section) {
+  // "/map?loc=…", and "/?loc=…" from when the map was the home page.
+  if (!section || section === "map") {
     const place = LOCATIONS.find((l) => l.id === url.searchParams.get("loc"));
     if (place) return page(place.name, place.description ?? "");
+    if (section === "map") return page("The map of Dirge", "Every place the Unrooted Kin have been, and the road between them.");
     return { ...page(SITE, SITE_DESCRIPTION), title: SITE_TITLE };
   }
   if (section === "journal") {

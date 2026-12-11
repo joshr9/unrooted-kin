@@ -201,7 +201,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
           <button type="button" role="tab" id="j-tab-notes" aria-controls="j-panel" aria-selected={m.tab === "notes"} className="j-tab" onClick={() => m.setTab("notes")}>Full notes</button>
           <span className="flex-1" />
           <Link
-            to={mapTarget ? `/?loc=${mapTarget}&t=episode&ep=${s.id}` : `/?t=episode&ep=${s.id}`}
+            to={mapTarget ? `/map?loc=${mapTarget}&t=episode&ep=${s.id}` : `/map?t=episode&ep=${s.id}`}
             className="j-link inline-flex h-9 items-center gap-1.5 px-1.5 text-ui"
           >
             <MapIcon className="size-3.5" aria-hidden /> Show on map

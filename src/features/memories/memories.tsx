@@ -174,7 +174,7 @@ export function MemoryDialog({
   );
 }
 
-const hrefFor = (kind: EntityKind, id: string) => (kind === "character" ? `/characters/${id}` : kind === "lore" ? `/lore/${id}` : `/?loc=${id}`);
+const hrefFor = (kind: EntityKind, id: string) => (kind === "character" ? `/characters/${id}` : kind === "lore" ? `/lore/${id}` : `/map?loc=${id}`);
 
 /**
  * A memory's text with the names the atlas knows (people, places, lore) linked, found the same
@@ -257,7 +257,7 @@ export function MemoryCard({
       {(place || about || canEdit || canDelete) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           {place && (
-            <Link to={`/?loc=${place.id}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-forest">
+            <Link to={`/map?loc=${place.id}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-forest">
               <MapPin className="size-3.5" /> {place.name}
             </Link>
           )}

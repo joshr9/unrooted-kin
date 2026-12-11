@@ -9,10 +9,11 @@ const PROBLEM: Record<string, string> = {
   "not-an-editor": "Only owners and editors can draft episodes.",
   "bad-request": "These notes couldn't be sent. They may be too long.",
   "draft-failed": "Claude didn't answer. Try again in a moment.",
-  refused: "Claude declined to draft these notes. Write the summary by hand.",
+  refused: "Claude declined to sort these notes. Sort them by hand below.",
 };
 
-export async function requestDraft(body: DraftRequest): Promise<{ draft: Draft } | { error: string }> {
+/** `code` "not-configured" means the server has no Anthropic key: the page then hides Claude. */
+export async function requestDraft(body: DraftRequest): Promise<{ draft: Draft } | { error: string; code?: string }> {
   const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : undefined;
   const res = await fetch("/api/recap-draft", {
     method: "POST",
@@ -21,6 +22,6 @@ export async function requestDraft(body: DraftRequest): Promise<{ draft: Draft }
   }).catch(() => null);
   if (!res) return { error: "Couldn't reach the server. Check your connection and try again." };
   const data = (await res.json().catch(() => ({}))) as Partial<Draft> & { error?: string };
-  if (!res.ok || !data.recap || !Array.isArray(data.moments)) return { error: PROBLEM[data.error ?? ""] ?? "Couldn't draft this episode. Try again." };
+  if (!res.ok || !data.recap || !Array.isArray(data.moments)) return { error: PROBLEM[data.error ?? ""] ?? "Couldn't sort these notes. Try again.", code: data.error };
   return { draft: data as Draft };
 }

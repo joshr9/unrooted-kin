@@ -83,6 +83,8 @@ export function AddEpisodePage() {
   const [sorting, setSorting] = useState(false);
   const [sortError, setSortError] = useState<string | null>(null);
   const autoSorted = useRef(false);
+  // The server has no Anthropic key yet: sort with the code alone and don't mention Claude.
+  const [claudeOff, setClaudeOff] = useState(false);
 
   const deferred = useDeferredValue(text);
   const parsed = useMemo(() => parseNotes(deferred, data), [deferred, data]);
@@ -104,7 +106,7 @@ export function AddEpisodePage() {
   const setMove = (loreId: string, patch: Partial<LoreMove>) => setMoves((ms) => ms.map((x) => (x.loreId === loreId ? { ...x, ...patch } : x)));
   const stranded = stopCount === 0 ? moves.filter((x) => effectiveMode(x) === "tag") : [];
 
-  const canSort = mode === "supabase" && !!campaignId;
+  const canSort = mode === "supabase" && !!campaignId && !claudeOff;
   /** Claude's route minus stops unticked since (new places only while still marked as places). */
   const routeStops = (sorted?.route ?? []).filter((r) => {
     if (r.placeId.startsWith(NEW)) return newAs[r.placeId.slice(NEW.length)] === "place" || Object.entries(newAs).some(([n, v]) => v === "place" && n.toLowerCase() === r.placeId.slice(NEW.length).toLowerCase());
@@ -130,7 +132,7 @@ export function AddEpisodePage() {
       candidates: p.newNames.map((n) => n.text),
     });
     setSorting(false);
-    if ("error" in res) return setSortError(res.error);
+    if ("error" in res) return res.code === "not-configured" ? setClaudeOff(true) : setSortError(res.error);
     const d = res.draft;
     if (!title.trim()) setTitle(d.title);
     setSummary(d.recap);

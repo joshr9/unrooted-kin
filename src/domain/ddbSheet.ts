@@ -105,16 +105,32 @@ function maxHitPoints(c: Obj, level: number, con: number, mods: Modifier[]): num
   return hp;
 }
 
+/** D&D Beyond's AC entries in characterValues: 1 overrides the total, 2 and 3 are magic and misc bonuses, 4 overrides base armor. */
+const AC_OVERRIDE = 1;
+const AC_BONUS = [2, 3];
+const AC_BASE_OVERRIDE = 4;
+
 /**
- * Armor class, only when it's plain arithmetic: no armor (10 + Dex) or worn armor, a shield, and
- * flat "+N to AC" from equipped items (+1 armor, a +3 shield, a Ring of Protection). Anything else
- * that bends AC (Unarmored Defense, Mage Armor, the Defense style, an override on the sheet)
- * makes this null, and the atlas says "on the sheet" instead of a wrong number.
+ * Armor class, worked out the way the sheet does it: no armor (10 + Dex, or Unarmored Defense)
+ * or worn armor, a shield, flat "+N to AC" from equipped items (+1 armor, a Ring of Protection),
+ * AC bonuses or an override typed into the sheet, and "AC can't be less than N" floors. Anything
+ * else that bends AC (Mage Armor, the Defense style, a base-armor override) makes this null, and
+ * the atlas says "on the sheet" instead of a wrong number.
  */
-function armorClass(c: Obj, dex: number, mods: Modifier[]): number | null {
-  if (mods.some((m) => m.subType.includes("armor-class") && !(m.type === "bonus" && m.subType === "armor-class"))) return null;
-  // characterValues typeId 1-4 are D&D Beyond's AC overrides and bonuses.
-  if (arr(c.characterValues).some((v) => [1, 2, 3, 4].includes(num(obj(v)?.typeId) ?? -1) && obj(v)?.value != null)) return null;
+function armorClass(c: Obj, scores: Record<Ability, number>, mods: Modifier[]): number | null {
+  const known = (m: Modifier) =>
+    (m.type === "bonus" && m.subType === "armor-class") || (m.type === "set" && (m.subType === "armor-class" || m.subType === "unarmored-armor-class"));
+  if (mods.some((m) => m.subType.includes("armor-class") && !known(m))) return null;
+  const sheetValues = arr(c.characterValues).flatMap((v) => {
+    const o = obj(v);
+    const typeId = num(o?.typeId);
+    const value = num(o?.value);
+    return typeId !== null && value !== null && (typeId === AC_OVERRIDE || typeId === AC_BASE_OVERRIDE || AC_BONUS.includes(typeId)) ? [{ typeId, value }] : [];
+  });
+  const override = sheetValues.find((v) => v.typeId === AC_OVERRIDE);
+  if (override) return override.value;
+  if (sheetValues.some((v) => v.typeId === AC_BASE_OVERRIDE)) return null;
+  const dex = scores.dex;
   let body: number | null = null;
   let shield = 0;
   for (const item of arr(c.inventory)) {
@@ -131,8 +147,23 @@ function armorClass(c: Obj, dex: number, mods: Modifier[]): number | null {
     else return null;
   }
   // Magic bonuses arrive as modifiers (already limited to equipped, attuned items).
-  const bonus = mods.reduce((n, m) => (m.type === "bonus" && m.subType === "armor-class" ? n + (m.value ?? 0) : n), 0);
-  return (body ?? 10 + abilityMod(dex)) + shield + bonus;
+  const bonus =
+    mods.reduce((n, m) => (m.type === "bonus" && m.subType === "armor-class" ? n + (m.value ?? 0) : n), 0) +
+    sheetValues.reduce((n, v) => (AC_BONUS.includes(v.typeId) ? n + v.value : n), 0);
+  // Unarmored Defense: 10 + Dex + Con (Barbarian) or + Wis (Monk, and only without a shield);
+  // Draconic Resilience is a flat 3 instead of an ability.
+  let unarmored = 10 + abilityMod(dex);
+  if (body === null) {
+    for (const m of mods) {
+      if (m.type !== "set" || m.subType !== "unarmored-armor-class") continue;
+      const ability = m.statId ? ABILITY_BY_ID[m.statId] : undefined;
+      if (ability === "wis" && shield > 0) continue;
+      unarmored = Math.max(unarmored, 10 + abilityMod(dex) + (m.value ?? 0) + (ability ? abilityMod(scores[ability]) : 0));
+    }
+  }
+  const total = (body ?? unarmored) + shield + bonus;
+  // "Your AC can't be less than N" (Barkskin and the like).
+  return mods.reduce((n, m) => (m.type === "set" && m.subType === "armor-class" && m.value !== null ? Math.max(n, m.value) : n), total);
 }
 
 function walkingSpeed(c: Obj, mods: Modifier[]): number | null {
@@ -177,7 +208,7 @@ export function statsFromDdb(raw: unknown): SheetStats | null {
     level,
     abilities,
     maxHp: maxHitPoints(c, level, abilities.con, mods),
-    ac: armorClass(c, abilities.dex, mods),
+    ac: armorClass(c, abilities, mods),
     speed: walkingSpeed(c, mods),
     proficiency: proficiencyFor(level),
     avatarUrl: /^https:\/\//.test(avatar) ? avatar.slice(0, 500) : null,
@@ -233,7 +264,9 @@ function combatNumbers(c: Obj, scores: Record<Ability, number>, prof: number, al
   });
   const perception = skills.find((k) => k.name === "Perception")!;
 
-  const initiativeProf = has("proficiency", "initiative") ? prof : half("initiative", "ability-checks", "dexterity-ability-checks");
+  // D&D Beyond adds half proficiency to initiative only when a feature names initiative
+  // (Remarkable Athlete), not from Jack of All Trades on every ability check.
+  const initiativeProf = has("proficiency", "initiative") ? prof : half("initiative");
   const initiative = mod("dex") + initiativeProf + bonus("initiative", "ability-checks", "dexterity-ability-checks");
 
   // Spellcasting: a class that casts, or a subclass that grants it (Eldritch Knight, Arcane Trickster).

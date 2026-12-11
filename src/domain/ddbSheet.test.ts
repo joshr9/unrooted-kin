@@ -108,6 +108,38 @@ describe("statsFromDdb", () => {
     expect(statsFromDdb(light)!.ac).toBe(15);
   });
 
+  it("works out Unarmored Defense, AC typed into the sheet and AC floors", () => {
+    // Barbarian: 10 + Dex + Con, shield allowed.
+    const barb = structuredClone(paladin.data);
+    barb.stats = stats([16, 16, 17, 9, 7, 10]);
+    barb.modifiers.class.push({ type: "set", subType: "unarmored-armor-class", value: null, statId: 3 } as never);
+    barb.inventory = [];
+    expect(statsFromDdb(barb)!.ac).toBe(16);
+    barb.inventory = [{ equipped: true, definition: { name: "Shield", armorTypeId: 4, armorClass: 2, grantedModifiers: [] } }];
+    expect(statsFromDdb(barb)!.ac).toBe(18);
+    // Monk: 10 + Dex + Wis, but not with a shield.
+    const monk = structuredClone(paladin.data);
+    monk.stats = stats([10, 16, 10, 10, 16, 10]);
+    monk.modifiers.class.push({ type: "set", subType: "unarmored-armor-class", value: null, statId: 5 } as never);
+    monk.inventory = [];
+    expect(statsFromDdb(monk)!.ac).toBe(16);
+    monk.inventory = [{ equipped: true, definition: { name: "Shield", armorTypeId: 4, armorClass: 2, grantedModifiers: [] } }];
+    expect(statsFromDdb(monk)!.ac).toBe(15);
+    // Light armor 12 + Dex 1, a magic bonus typed into the sheet, and a floor of 16.
+    const caster = structuredClone(paladin.data);
+    caster.stats = stats([8, 13, 15, 14, 17, 17]);
+    caster.inventory = [{ equipped: true, definition: { name: "Leather", armorTypeId: 1, armorClass: 12, grantedModifiers: [] } }];
+    caster.characterValues = [{ typeId: 2, value: 2 }] as never;
+    expect(statsFromDdb(caster)!.ac).toBe(15);
+    caster.modifiers.feat.push({ type: "set", subType: "armor-class", value: 16 } as never);
+    expect(statsFromDdb(caster)!.ac).toBe(16);
+    // An override on the sheet wins; a base-armor override is left to the sheet.
+    caster.characterValues = [{ typeId: 1, value: 19 }] as never;
+    expect(statsFromDdb(caster)!.ac).toBe(19);
+    caster.characterValues = [{ typeId: 4, value: 14 }] as never;
+    expect(statsFromDdb(caster)!.ac).toBeNull();
+  });
+
   it("ignores item modifiers from things carried but not worn or attuned", () => {
     const d = structuredClone(paladin.data);
     d.inventory.push(
@@ -202,7 +234,8 @@ describe("statsFromDdb", () => {
     const s = statsFromDdb(d)!;
     expect(s.skills.find((k) => k.name === "Stealth")).toMatchObject({ mod: 0 + 8, prof: "expertise" });
     expect(s.skills.find((k) => k.name === "Nature")).toMatchObject({ mod: -1 + 2, prof: "half" });
-    expect(s.initiative).toBe(0 + 2);
+    // The sheet doesn't add Jack of All Trades to initiative.
+    expect(s.initiative).toBe(0);
     expect(s.saves.find((v) => v.ability === "dex")!.mod).toBe(0);
   });
 

@@ -144,6 +144,22 @@ describe("initiative tracker", () => {
     expect(turnOrder(e).find((c) => c.id === e.turnId)!.name).toBe("Goblin 2");
   });
 
+  it("skips a defeated monster's turn until it's healed; a downed hero still gets theirs", () => {
+    let e = start(fight()); // Luna 18, Goblin 1 12, Ash 12, Goblin 2 5
+    const [g1, g2] = e.combatants.filter((c) => c.kind === "monster");
+    e = changeHp(e, g1!.id, 99);
+    e = nextTurn(e);
+    expect(e.turnId).toBe("pc-ash");
+    e = previousTurn(e);
+    expect(e.turnId).toBe("pc-luna");
+    e = changeHp(e, g2!.id, 99);
+    e = changeHp(e, "pc-ash", 99, 50); // Ash drops: still rolls death saves on their turn
+    e = nextTurn(nextTurn(e));
+    expect([e.round, e.turnId]).toEqual([2, "pc-luna"]);
+    e = changeHp(e, g1!.id, -3); // healed: back in the order
+    expect(nextTurn(e).turnId).toBe(g1!.id);
+  });
+
   it("counts conditions down at the end of the creature's own turn", () => {
     let e = start(fight());
     e = addCondition(e, "pc-luna", { name: "Frightened", rounds: 1 });

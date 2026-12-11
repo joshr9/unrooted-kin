@@ -72,4 +72,12 @@ describe("turnView", () => {
     expect(turnView(t, "kestrel")).toMatchObject({ untilMine: null, me: null });
     expect(turnView(t, null).untilMine).toBeNull();
   });
+
+  it("marks a fallen monster without its HP, and skips it for Next and You're up next", () => {
+    const dead = shareTurns({ ...fight, turnId: "pc-luna", combatants: fight.combatants.map((x) => (x.id === "goblin" ? { ...x, hp: 0 } : x)) })!;
+    expect(dead.order.find((x) => x.id === "goblin")!.defeated).toBe(true);
+    expect(dead.order.find((x) => x.id === "pc-orin")!.defeated).toBeUndefined();
+    expect(JSON.stringify(dead)).not.toContain('"hp"');
+    expect(turnView(dead, "orin")).toMatchObject({ next: { id: "pc-orin" }, untilMine: 1 });
+  });
 });

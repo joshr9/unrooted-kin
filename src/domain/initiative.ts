@@ -181,8 +181,28 @@ export function remove(e: Encounter, id: string): Encounter {
   return { ...e, combatants: e.combatants.filter((c) => c.id !== id), turnId, ...(e.order ? { order: e.order.filter((x) => x !== id) } : {}) };
 }
 
+/** A monster at 0 HP is out of the fight: its turns are skipped until it's healed. */
+export const isDefeated = (c: Pick<Combatant, "kind" | "hp">) => c.kind === "monster" && c.hp === 0;
+
+/** Steps from index `i` by `dir` past defeated monsters: the index landed on and rounds crossed. */
+function step(order: Combatant[], i: number, dir: 1 | -1) {
+  const n = order.length;
+  let j = i;
+  let wraps = 0;
+  for (let k = 0; k < n; k++) {
+    const next = (j + dir + n) % n;
+    if (dir === 1 ? next <= j : next >= j) wraps += 1;
+    j = next;
+    if (!isDefeated(order[j]!)) return { j, wraps };
+  }
+  // Everyone left is down: plain step, so the DM can still move the turn.
+  const j1 = (i + dir + n) % n;
+  return { j: j1, wraps: (dir === 1 ? j1 <= i : j1 >= i) ? 1 : 0 };
+}
+
 export function start(e: Encounter): Encounter {
-  const first = turnOrder(e)[0];
+  const order = turnOrder(e);
+  const first = order.find((c) => !isDefeated(c)) ?? order[0];
   return first ? { ...e, round: 1, turnId: first.id } : e;
 }
 
@@ -195,8 +215,8 @@ export function nextTurn(e: Encounter): Encounter {
     ...c,
     conditions: c.conditions.flatMap((k) => (k.rounds === null ? [k] : k.rounds > 1 ? [{ ...k, rounds: k.rounds - 1 }] : [])),
   }));
-  const wraps = i === order.length - 1;
-  return { ...ended, turnId: order[(i + 1) % order.length]!.id, round: e.round + (wraps ? 1 : 0) };
+  const { j, wraps } = step(order, i, 1);
+  return { ...ended, turnId: order[j]!.id, round: e.round + wraps };
 }
 
 /** Back one turn, for a misclick. Conditions aren't restored. */
@@ -204,8 +224,9 @@ export function previousTurn(e: Encounter): Encounter {
   if (!e.turnId) return e;
   const order = turnOrder(e);
   const i = order.findIndex((c) => c.id === e.turnId);
-  if (i === 0 && e.round <= 1) return e;
-  return { ...e, turnId: order[(i - 1 + order.length) % order.length]!.id, round: e.round - (i === 0 ? 1 : 0) };
+  const { j, wraps } = step(order, i, -1);
+  if (wraps && e.round <= 1) return e;
+  return { ...e, turnId: order[j]!.id, round: e.round - wraps };
 }
 
 /** The HP to show for a party member: the DM's number until the sheet changes, then the sheet's. */

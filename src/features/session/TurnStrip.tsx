@@ -2,7 +2,7 @@
 // opening to the whole order with conditions and the Kin's HP. Shows only while the DM's tracker
 // is in a fight (round 1 on); the DM keeps rolling initiative on the DM screen.
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Swords } from "lucide-react";
+import { ChevronRight, Skull, Swords } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useCampaign } from "@/app/data";
 import { useSession } from "@/app/session";
@@ -75,14 +75,21 @@ function TurnRow({ c, current, mine, q }: { c: SharedCombatant; current: boolean
   const max = live?.maxHp ?? null;
   // Conditions the DM tracks (with rounds left), plus any set on the character's own sheet.
   const conditions: ConditionLike[] = [...c.conditions, ...(live?.conditions ?? []).filter((k) => !c.conditions.some((x) => x.name === k.name))];
+  const fallen = !!c.defeated;
+  const pcDown = c.kind === "pc" && hp === 0;
   return (
-    <li className={cn("rounded-lg px-2 py-1.5", current ? "bg-parchment" : "", c.kind === "lair" && "text-plum")} aria-current={current ? "step" : undefined}>
+    <li className={cn("rounded-lg px-2 py-1.5", current ? "bg-parchment" : "", c.kind === "lair" && "text-plum", fallen && "opacity-60")} aria-current={current ? "step" : undefined}>
       <div className="flex items-center gap-2">
         <span className={cn("size-1.5 shrink-0 rounded-full", current ? "bg-rust" : "bg-transparent")} aria-hidden />
         <span className={cn("min-w-0 flex-1 truncate text-ui", c.kind === "pc" ? "font-book font-semibold" : "", mine && "text-forest-deep")}>
-          {c.name}
+          <span className={cn(fallen && "line-through decoration-rust decoration-2")}>{c.name}</span>
           {mine && <span className="ml-1 font-sans text-xs font-normal text-ink-soft">(you)</span>}
         </span>
+        {(fallen || pcDown) && (
+          <span className="flex shrink-0 items-center gap-1 font-sans text-xs font-semibold text-rust">
+            <Skull className="size-3.5" aria-hidden /> {fallen ? "Defeated" : "Down"}
+          </span>
+        )}
         {c.kind === "pc" && live && (
           <span className="flex shrink-0 items-center gap-1.5 font-sans text-sm tabular-nums">
             <span className="h-1 w-10 overflow-hidden rounded-full bg-parchment" aria-hidden>
@@ -94,7 +101,7 @@ function TurnRow({ c, current, mine, q }: { c: SharedCombatant; current: boolean
           </span>
         )}
       </div>
-      <ConditionChips conditions={conditions} className="mt-1 pl-3.5" />
+      {!fallen && <ConditionChips conditions={conditions} className="mt-1 pl-3.5" />}
     </li>
   );
 }

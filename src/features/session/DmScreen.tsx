@@ -641,7 +641,7 @@ function Row({
             <Castle className="size-5" />
           </span>
         ) : (
-          <span className="grid size-[46px] flex-none place-items-center rounded-full bg-rust-wash text-rust" aria-hidden>
+          <span className={cn("grid size-[46px] flex-none place-items-center rounded-full", down ? "bg-rust text-on-accent" : "bg-rust-wash text-rust")} aria-hidden>
             <Skull className="size-5" />
           </span>
         )}
@@ -664,11 +664,17 @@ function Row({
         ) : (
         <>
         <div className="min-w-0 flex-1">
-          <p className={cn("truncate font-book text-lg leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
+          <p className={cn("truncate font-book text-lg leading-tight font-semibold", c.kind === "monster" && "text-rust", down && c.kind === "monster" && "line-through decoration-2")}>
             {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
             {c.name}
           </p>
-          <p className="text-xs text-ink-soft">AC {c.ac ?? "—"}</p>
+          <p className="text-xs text-ink-soft">
+            {down ? (
+              <span className="font-semibold text-rust">{c.kind === "monster" ? "Defeated · turn skipped" : "Down · death saves"}</span>
+            ) : (
+              <>AC {c.ac ?? "—"}</>
+            )}
+          </p>
         </div>
         {c.conditions.length > 0 && (
           // In line with the name, so a condition never adds a line to the row.

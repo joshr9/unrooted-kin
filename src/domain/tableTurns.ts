@@ -2,7 +2,7 @@
 // Names, the round, whose turn it is and conditions only: monster HP and AC never leave the DM's
 // device, and initiative rolls stay his too.
 import { z } from "zod";
-import { turnOrder, type Encounter } from "./initiative";
+import { isDefeated, turnOrder, type Encounter } from "./initiative";
 
 const SharedCondition = z.object({ name: z.string(), level: z.number().optional(), rounds: z.number().nullable() });
 
@@ -16,6 +16,8 @@ export const SharedTurns = z.object({
       kind: z.enum(["pc", "monster", "lair"]),
       characterId: z.string().optional(),
       conditions: z.array(SharedCondition).default([]),
+      /** A monster at 0 HP: out of the fight (no HP number is shared, just that it fell). */
+      defeated: z.boolean().optional(),
     }),
   ),
 });
@@ -36,6 +38,7 @@ export function shareTurns(e: Encounter): SharedTurns | null {
       name: c.name,
       kind: c.kind,
       ...(c.characterId ? { characterId: c.characterId } : {}),
+      ...(isDefeated(c) ? { defeated: true } : {}),
       conditions: c.conditions.map((k) => ({ name: k.name, ...(k.level ? { level: k.level } : {}), rounds: k.rounds })),
     })),
   };
@@ -58,9 +61,11 @@ export function turnView(t: SharedTurns, characterId: string | null) {
   const n = t.order.length;
   const at = Math.max(0, t.order.findIndex((c) => c.id === t.turnId));
   const current = t.order[at] ?? null;
-  const next = n > 1 ? t.order[(at + 1) % n]! : null;
+  // Fallen monsters are skipped, so "Next" is whoever really goes next.
+  const next = n > 1 ? (Array.from({ length: n - 1 }, (_, k) => t.order[(at + 1 + k) % n]!).find((c) => !c.defeated) ?? null) : null;
   const mine = characterId ? t.order.findIndex((c) => c.characterId === characterId) : -1;
-  const untilMine = mine < 0 ? null : (mine - at + n) % n;
+  // Turns until theirs, not counting fallen monsters (whose turns are skipped).
+  const untilMine = mine < 0 ? null : Array.from({ length: (mine - at + n) % n }, (_, k) => t.order[(at + 1 + k) % n]!).filter((c) => !c.defeated).length;
   return { current, next, untilMine, me: mine < 0 ? null : t.order[mine]! };
 }
 

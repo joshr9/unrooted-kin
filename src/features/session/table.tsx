@@ -64,7 +64,7 @@ export function useTonightsMemories() {
   const data = useCampaign();
   const { viewer } = useSession();
   return data.notes
-    .filter((n) => isTableMemory(n, data.episodes) && canSeeNote(viewer, n))
+    .filter((n) => isTableMemory(n, data.episodes, data.notes) && canSeeNote(viewer, n))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

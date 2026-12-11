@@ -148,7 +148,7 @@ function Reader({ m, s }: { m: JournalModel; s: Session }) {
   const discoveries = s.events.filter((e) => e.kind === "discovery");
   const notes = dataNotes(data.importQuestions, s.id);
   // Memories filed under this session, and the ones jotted at the table the night it was sorted.
-  const memories = data.notes.filter((n) => !isFight(n) && canSeeNote(viewer, n) && (n.episodeId === s.id || (isMemory(n) && sortedInto(n, data.episodes)?.id === s.id)));
+  const memories = data.notes.filter((n) => !isFight(n) && canSeeNote(viewer, n) && (n.episodeId === s.id || (isMemory(n) && sortedInto(n, data.episodes, data.notes)?.id === s.id)));
   const fights = fightsForEpisode(ep, data.notes);
   const mapTarget = [...s.placeIds].reverse().find((id) => positionOf(id)) ?? s.placeIds[s.placeIds.length - 1];
 

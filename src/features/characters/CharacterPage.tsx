@@ -79,7 +79,7 @@ export function CharacterPage() {
   // Memories about them, and the ones their player wrote at the table once the night's notes
   // were sorted (until then they sit in tonight's feed).
   const notes = data.notes
-    .filter((n) => isMemory(n) && canSeeNote(viewer, n) && (n.characterId === c.id || (n.authorCharacterId === c.id && !isTableMemory(n, data.episodes))))
+    .filter((n) => isMemory(n) && canSeeNote(viewer, n) && (n.characterId === c.id || (n.authorCharacterId === c.id && !isTableMemory(n, data.episodes, data.notes))))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const rels = relationshipsBothWays(c, data.characters);
   const scenes = mostScenesWith(c.id, data);

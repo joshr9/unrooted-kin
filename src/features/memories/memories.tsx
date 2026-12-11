@@ -230,7 +230,7 @@ export function MemoryCard({
   const place = note.locationId && !hide.includes("place") ? data.locations.find((l) => l.id === note.locationId) : undefined;
   const about = note.characterId && !hide.includes("character") ? data.characters.find((c) => c.id === note.characterId) : undefined;
   // Filed under an episode, or carried into the one sorted the night it was jotted.
-  const episode = note.episodeId ? data.episodes.find((e) => e.id === note.episodeId) : sortedInto(note, data.episodes);
+  const episode = note.episodeId ? data.episodes.find((e) => e.id === note.episodeId) : sortedInto(note, data.episodes, data.notes);
   // The day it happened (the session's play date, else the day it was written), and the
   // episode it belongs to when there is one: "Episode 55 · Dec 10".
   const written = new Date(note.createdAt);
@@ -241,7 +241,7 @@ export function MemoryCard({
       ? written.toLocaleTimeString(undefined, { timeStyle: "short" })
       : episode
         ? `${epName(episode)} · ${day}`
-        : day;
+        : `No session yet · ${day}`;
   const canEdit = canEditNote(viewer, note);
   const canDelete = canDeleteNote(viewer, note);
 

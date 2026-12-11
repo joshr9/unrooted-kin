@@ -100,42 +100,64 @@ export function lastSortedAt(episodes: { sortedAt?: string }[]) {
   return episodes.reduce<string | null>((max, e) => (e.sortedAt && (!max || e.sortedAt > max) ? e.sortedAt : max), null);
 }
 
+type SortedEpisode = { id: string; sortedAt?: string; fromNotesId?: string; updatedAt?: string };
+type SessionNotesLike = Pick<Note, "id" | "createdAt">;
+
+/** Players start jotting a little before the note taker opens the night's notes. */
+const EARLY_HOURS = 3;
+const HOUR = 3_600_000;
+
+/**
+ * The episode an undated memory was carried into: one sorted from session notes after the
+ * memory was written, the same night. The night is the notes' own (from a few hours before
+ * they were started to TONIGHT_HOURS after), so an episode sorted days later still gets its
+ * memories; without the notes, the sort must fall within TONIGHT_HOURS of the memory.
+ * Episodes sorted before `sortedAt` existed use their last write as the sort time.
+ */
+export function sortedInto<E extends SortedEpisode>(
+  n: Pick<Note, "createdAt" | "episodeId">,
+  episodes: E[],
+  notes: SessionNotesLike[] = [],
+): E | undefined {
+  if (n.episodeId) return undefined;
+  const t = Date.parse(n.createdAt);
+  if (!Number.isFinite(t)) return undefined;
+  let best: { e: E; at: number } | undefined;
+  for (const e of episodes) {
+    const sorted = e.sortedAt ?? (e.fromNotesId ? e.updatedAt : undefined);
+    const at = sorted ? Date.parse(sorted) : NaN;
+    if (!Number.isFinite(at) || at <= t) continue;
+    const session = e.fromNotesId ? notes.find((x) => x.id === e.fromNotesId) : undefined;
+    const began = session ? Date.parse(session.createdAt) : NaN;
+    const sameNight = Number.isFinite(began) ? t >= began - EARLY_HOURS * HOUR && t <= began + TONIGHT_HOURS * HOUR : at - t <= TONIGHT_HOURS * HOUR;
+    if (sameNight && (!best || at < best.at)) best = { e, at };
+  }
+  return best?.e;
+}
+
 /**
  * A player memory still on the table: written tonight, and not yet carried into an episode.
  * Once tonight's notes are sorted, the memories written before that leave the table; they live
  * on with the episode and their author's character.
  */
 export function isTableMemory(
-  n: Pick<Note, "createdAt" | "origin"> & { kind?: Note["kind"] },
-  episodes: { sortedAt?: string }[],
+  n: Pick<Note, "createdAt" | "origin" | "episodeId"> & { kind?: Note["kind"] },
+  episodes: SortedEpisode[],
+  notes: SessionNotesLike[] = [],
   now = new Date(),
 ) {
   if ((n.kind ?? "memory") !== "memory" || n.origin !== "user" || !isTonight(n.createdAt, now)) return false;
-  const sorted = lastSortedAt(episodes);
-  return !sorted || n.createdAt > sorted;
-}
-
-/**
- * The episode an undated memory was carried into: the first one sorted after it was written,
- * within the same night.
- */
-export function sortedInto<E extends { sortedAt?: string }>(n: Pick<Note, "createdAt" | "episodeId">, episodes: E[]): E | undefined {
-  if (n.episodeId) return undefined;
-  const t = Date.parse(n.createdAt);
-  if (!Number.isFinite(t)) return undefined;
-  return episodes
-    .filter((e) => e.sortedAt && e.sortedAt > n.createdAt && Date.parse(e.sortedAt) - t <= TONIGHT_HOURS * 3_600_000)
-    .sort((a, b) => a.sortedAt!.localeCompare(b.sortedAt!))[0];
+  return !sortedInto(n, episodes, notes);
 }
 
 /** Shared player memories from tonight, oldest first: the note taker folds these into the write-up. */
-export function tonightsSharedMemories<N extends Pick<Note, "createdAt" | "private" | "origin"> & { kind?: Note["kind"] }>(
+export function tonightsSharedMemories<N extends Pick<Note, "id" | "createdAt" | "private" | "origin" | "episodeId"> & { kind?: Note["kind"] }>(
   notes: N[],
-  episodes: { sortedAt?: string }[] = [],
+  episodes: SortedEpisode[] = [],
   now = new Date(),
 ) {
   return notes
-    .filter((n) => isTableMemory(n, episodes, now) && !n.private)
+    .filter((n) => isTableMemory(n, episodes, notes, now) && !n.private)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

@@ -109,7 +109,7 @@ describe("access rules", () => {
 describe("tonight's memories", () => {
   const now = new Date("2026-12-05T01:30:00Z");
   const note = (id: string, createdAt: string, extra: Partial<{ private: boolean; origin: "user" | "source" }> = {}) => ({
-    id, createdAt, private: false, origin: "user" as const, body: `memory ${id}`, authorName: "", authorCharacterId: null as string | null, locationId: null as string | null, ...extra,
+    id, createdAt, private: false, origin: "user" as const, body: `memory ${id}`, authorName: "", authorCharacterId: null as string | null, locationId: null as string | null, episodeId: null as string | null, ...extra,
   });
 
   it("counts a session that runs past midnight, not last week's", () => {
@@ -130,9 +130,9 @@ describe("tonight's memories", () => {
   it("clears memories from the table once tonight's notes are sorted into an episode", () => {
     const eps = [{ id: "ep-55", sortedAt: "2026-12-05T00:30:00Z" }, { id: "ep-1" }];
     expect(lastSortedAt(eps)).toBe("2026-12-05T00:30:00Z");
-    expect(isTableMemory(note("before", "2026-12-04T21:00:00Z"), eps, now)).toBe(false);
-    expect(isTableMemory(note("after", "2026-12-05T01:00:00Z"), eps, now)).toBe(true);
-    expect(isTableMemory(note("before", "2026-12-04T21:00:00Z"), [], now)).toBe(true);
+    expect(isTableMemory(note("before", "2026-12-04T21:00:00Z"), eps, [], now)).toBe(false);
+    expect(isTableMemory(note("after", "2026-12-05T01:00:00Z"), eps, [], now)).toBe(true);
+    expect(isTableMemory(note("before", "2026-12-04T21:00:00Z"), [], [], now)).toBe(true);
     expect(tonightsSharedMemories([note("before", "2026-12-04T21:00:00Z"), note("after", "2026-12-05T01:00:00Z")], eps, now).map((n) => n.id)).toEqual(["after"]);
   });
 
@@ -141,6 +141,16 @@ describe("tonight's memories", () => {
     expect(sortedInto({ createdAt: "2026-12-04T21:00:00Z", episodeId: null }, eps)?.id).toBe("ep-55");
     expect(sortedInto({ createdAt: "2026-12-05T01:00:00Z", episodeId: null }, eps)).toBeUndefined();
     expect(sortedInto({ createdAt: "2026-12-04T21:00:00Z", episodeId: "ep-3" }, eps)).toBeUndefined();
+  });
+
+  it("files memories under an episode sorted before sort times were kept, by its notes' night", () => {
+    const sessions = [{ id: "notes-55", createdAt: "2026-12-04T20:00:00Z" }];
+    // Sorted days later; no sortedAt, only its last write.
+    const eps = [{ id: "ep-55", fromNotesId: "notes-55", updatedAt: "2026-12-07T18:00:00Z" }];
+    expect(sortedInto({ createdAt: "2026-12-04T19:00:00Z", episodeId: null }, eps, sessions)?.id).toBe("ep-55");
+    expect(sortedInto({ createdAt: "2026-12-05T01:00:00Z", episodeId: null }, eps, sessions)?.id).toBe("ep-55");
+    expect(sortedInto({ createdAt: "2026-12-06T21:00:00Z", episodeId: null }, eps, sessions)).toBeUndefined();
+    expect(isTableMemory(note("x", "2026-12-04T21:00:00Z"), eps, sessions, now)).toBe(false);
   });
 
   it("formats them for the write-up with the author's character and the place", () => {

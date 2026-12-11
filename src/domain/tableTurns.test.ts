@@ -38,6 +38,15 @@ describe("shareTurns", () => {
     for (const key of ['"hp"', '"maxHp"', '"ac"', '"init"', '"initBonus"']) expect(text).not.toContain(key);
   });
 
+  it("never shares a monster's stat block or what it has spent", () => {
+    const withCard: Encounter = {
+      ...fight,
+      combatants: fight.combatants.map((x) => (x.id === "goblin" ? { ...x, statblock: "srd:goblin-warrior", spent: { recharge: ["Fire Breath"], legendary: 2 } } : x)),
+    };
+    const text = JSON.stringify(shareTurns(withCard));
+    for (const key of ["statblock", "srd:", "spent", "Fire Breath", "legendary"]) expect(text).not.toContain(key);
+  });
+
   it("follows the DM's dragged order", () => {
     expect(shareTurns({ ...fight, order: ["pc-orin", "goblin", "pc-luna"] })!.order.map((x) => x.id)).toEqual(["pc-orin", "goblin", "pc-luna"]);
   });

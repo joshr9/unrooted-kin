@@ -1,7 +1,7 @@
 // The DM's view of the table: the party at a glance with live HP from D&D Beyond, the initiative
 // tracker, and the 2024 conditions. Everything here stays on the DM's device except the turn
 // order players see during a fight (names, round, conditions: see domain/tableTurns).
-import { ArrowDownWideNarrow, Castle, Check, ChevronsDownUp, ChevronsUpDown, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Sparkles, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowDownWideNarrow, Castle, Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, BookOpenText, ChevronLeft, ChevronRight, Dices, Flag, GripVertical, Lock, NotebookPen, Plus, RefreshCw, Sparkles, Search, Skull, Swords, Trash2, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useCampaign, useCampaignMutations } from "@/app/data";
@@ -32,6 +32,7 @@ import {
   turnOrder,
   type Combatant,
   type Encounter,
+  type MonsterInput,
   type PartyMember,
 } from "@/domain/initiative";
 import { isMemory } from "@/domain/sessionNotes";
@@ -45,6 +46,9 @@ import { MemoryCard, newMemory } from "../memories/memories";
 import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
 import { TableHeader, TonightsGoal } from "./table";
+import { StatCard, useStatBlocks } from "./StatCard";
+import { searchStatBlocks } from "@/data/srd";
+import type { StatBlock } from "@/domain/statblock";
 
 const POLL_MS = 15_000;
 const EXPANDED_KEY = "unrooted-kin:dm-cards-expanded";
@@ -66,13 +70,29 @@ const ago = (at: number, now: number) => {
 };
 
 /** The tracker lives in this browser, one per campaign. */
+const encounterKey = (campaignId: string | null) => `unrooted-kin:encounter:${campaignId ?? "none"}`;
+
 function useEncounter(campaignId: string | null) {
-  const key = `unrooted-kin:encounter:${campaignId ?? "none"}`;
+  const key = encounterKey(campaignId);
   const [e, setE] = useState<Encounter>(() => parseEncounter(localStorage.getItem(key)));
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(e));
   }, [key, e]);
+  // Monsters added from the DM desk in another tab show up here too.
+  useEffect(() => {
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === key) setE(parseEncounter(ev.newValue));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [key]);
   return [e, setE] as const;
+}
+
+/** Puts monsters into this browser's tracker from elsewhere (the DM desk's bestiary). */
+export function addToTracker(campaignId: string | null, m: MonsterInput) {
+  const key = encounterKey(campaignId);
+  localStorage.setItem(key, JSON.stringify(addMonsters(parseEncounter(localStorage.getItem(key)), m)));
 }
 
 const HEARTBEAT_MS = 10 * 60_000;
@@ -334,6 +354,7 @@ function Tracker({
   onRule: (id: string) => void;
 }) {
   const order = turnOrder(e);
+  const blocks = useStatBlocks();
   const missing = members.filter((m) => !e.combatants.some((c) => c.characterId === m.characterId));
   const fighting = e.round > 0;
   const newcomers = fighting ? e.combatants.filter((c) => c.init === null).length : 0;
@@ -439,6 +460,7 @@ function Tracker({
 
       {(!fighting || adding) && (
         <AddMonster
+          blocks={blocks.list}
           onAdd={(m) => {
             set((x) => addMonsters(x, m));
             if (fighting) setAdding(false);
@@ -474,6 +496,7 @@ function Tracker({
               key={c.id}
               c={c}
               character={c.characterId ? characters.get(c.characterId) : undefined}
+              block={c.statblock ? blocks.byKey.get(c.statblock) : undefined}
               active={c.id === e.turnId}
               set={set}
               sheetHp={c.kind === "pc" ? liveHp(c.characterId) : null}
@@ -537,6 +560,7 @@ function Tracker({
 function Row({
   c,
   character,
+  block,
   active,
   set,
   sheetHp,
@@ -550,6 +574,7 @@ function Row({
 }: {
   c: Combatant;
   character: Character | undefined;
+  block: StatBlock | undefined;
   active: boolean;
   set: (f: (e: Encounter) => Encounter) => void;
   sheetHp: number | null;
@@ -570,6 +595,18 @@ function Row({
     if (active) li.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [active]);
   const [rounds, setRounds] = useState("");
+  // A monster's card opens when its turn comes and closes when the turn passes, unless the DM
+  // opened it himself (pinned): then it stays until he closes it.
+  const [cardOpen, setCardOpen] = useState(active);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    if (active) setCardOpen(true);
+    else if (!pinned) setCardOpen(false);
+  }, [active, pinned]);
+  const toggleCard = () => {
+    setPinned(!cardOpen);
+    setCardOpen(!cardOpen);
+  };
   // Only the handle starts a drag, so the inputs in the row keep working normally.
   const [armed, setArmed] = useState(false);
   const hp = c.kind === "pc" ? pcHp(c, sheetHp) : c.hp;
@@ -664,9 +701,21 @@ function Row({
         ) : (
         <>
         <div className="min-w-0 flex-1">
-          <p className={cn("truncate font-book text-lg leading-tight font-semibold", c.kind === "monster" && "text-rust", down && c.kind === "monster" && "line-through decoration-2")}>
-            {active && <span className="mr-1 text-forest" aria-hidden>▸</span>}
-            {c.name}
+          <p className={cn("flex items-center gap-1 font-book text-lg leading-tight font-semibold", c.kind === "monster" && "text-rust")}>
+            {active && <span className="text-forest" aria-hidden>▸</span>}
+            <span className={cn("truncate", down && c.kind === "monster" && "line-through decoration-2")}>{c.name}</span>
+            {block && (
+              <button
+                type="button"
+                className="flex-none rounded p-0.5 text-ink-faint hover:text-forest"
+                aria-expanded={cardOpen}
+                aria-label={cardOpen ? `Close ${c.name}'s stat card` : `Open ${c.name}'s stat card`}
+                title={cardOpen ? "Close the stat card" : "Open the stat card"}
+                onClick={toggleCard}
+              >
+                <ChevronDown className={cn("size-4 transition-transform", cardOpen && "rotate-180")} aria-hidden />
+              </button>
+            )}
           </p>
           <p className="text-xs text-ink-soft">
             {down ? (
@@ -742,18 +791,39 @@ function Row({
         </>
         )}
       </div>
+      {block && cardOpen && <StatCard block={block} live={{ c, active, set }} className="mt-2 ml-9" />}
     </li>
   );
 }
 
-function AddMonster({ onAdd, onLair }: { onAdd: (m: { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null }) => void; onLair: () => void }) {
-  const [m, setM] = useState({ name: "", count: "1", init: "", hp: "", ac: "" });
+function AddMonster({
+  blocks,
+  onAdd,
+  onLair,
+}: {
+  blocks: readonly StatBlock[];
+  onAdd: (m: { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null; statblock?: string }) => void;
+  onLair: () => void;
+}) {
+  const empty = { name: "", count: "1", init: "", hp: "", ac: "" };
+  const [m, setM] = useState(empty);
+  // The stat block picked from the search, if any; typing a different name lets it go.
+  const [picked, setPicked] = useState<StatBlock | null>(null);
+  const [hi, setHi] = useState(0);
+  // Escape hides the list until the name changes again.
+  const [dismissed, setDismissed] = useState(false);
+  const matches = useMemo(() => (picked || dismissed ? [] : searchStatBlocks(blocks, m.name)), [blocks, m.name, picked, dismissed]);
   const int = (v: string) => (v.trim() === "" || !Number.isFinite(Number.parseInt(v, 10)) ? null : Number.parseInt(v, 10));
+  const pick = (b: StatBlock) => {
+    setPicked(b);
+    setM({ ...m, name: b.name, init: String(b.init), hp: String(b.hp), ac: String(b.ac) });
+  };
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     if (!m.name.trim()) return;
-    onAdd({ name: m.name, count: int(m.count) ?? 1, initBonus: int(m.init), hp: int(m.hp), ac: int(m.ac) });
-    setM({ name: "", count: "1", init: "", hp: "", ac: "" });
+    onAdd({ name: m.name, count: int(m.count) ?? 1, initBonus: int(m.init), hp: int(m.hp), ac: int(m.ac), ...(picked ? { statblock: picked.key } : {}) });
+    setM(empty);
+    setPicked(null);
   };
   const input = (key: keyof typeof m, label: string, cls: string, placeholder = "") => (
     <label className="flex flex-col gap-0.5 text-xs tracking-[0.05em] text-ink-faint uppercase">
@@ -762,19 +832,69 @@ function AddMonster({ onAdd, onLair }: { onAdd: (m: { name: string; count: numbe
     </label>
   );
   return (
-    <form onSubmit={submit} className="mb-3 flex flex-wrap items-end gap-2 rounded-xl border border-dashed border-line p-3">
-      {input("name", "Monster", "w-44", "Goblin")}
-      {input("count", "How many", "w-16 text-center")}
-      {input("init", "Init bonus", "w-20 text-center", "+2")}
-      {input("hp", "HP", "w-16 text-center")}
-      {input("ac", "AC", "w-16 text-center")}
-      <button type="submit" className={btn} disabled={!m.name.trim()}>
-        <Plus className="size-3.5" aria-hidden /> Add
-      </button>
-      <span className="flex-1" />
-      <button type="button" className={cn(btn, "text-plum")} onClick={onLair} title="A lair action on initiative count 20, losing ties. Rename it in its row.">
-        <Castle className="size-3.5" aria-hidden /> Lair action
-      </button>
+    <form onSubmit={submit} className="mb-3 rounded-xl border border-dashed border-line p-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="relative flex flex-col gap-0.5 text-xs tracking-[0.05em] text-ink-faint uppercase">
+          Monster
+          <span className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-ink-faint" aria-hidden />
+            <input
+              className={cn(field, "w-56 pl-7")}
+              placeholder="Search or type a name"
+              role="combobox"
+              aria-expanded={matches.length > 0}
+              aria-controls="monster-matches"
+              aria-autocomplete="list"
+              value={m.name}
+              onChange={(ev) => {
+                setM({ ...m, name: ev.target.value });
+                setPicked(null);
+                setDismissed(false);
+                setHi(0);
+              }}
+              onKeyDown={(ev) => {
+                if (!matches.length) return;
+                if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+                  ev.preventDefault();
+                  setHi((h) => (h + (ev.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length);
+                } else if (ev.key === "Enter") {
+                  ev.preventDefault();
+                  pick(matches[hi] ?? matches[0]!);
+                } else if (ev.key === "Escape") setDismissed(true);
+              }}
+            />
+          </span>
+          {matches.length > 0 && (
+            <ul id="monster-matches" role="listbox" className="absolute top-full left-0 z-20 mt-1 w-80 overflow-hidden rounded-lg border border-line bg-card text-ui tracking-normal text-ink normal-case shadow-lg">
+              {matches.map((b, i) => (
+                <li key={b.key} role="option" aria-selected={i === hi}>
+                  <button
+                    type="button"
+                    className={cn("flex w-full items-baseline gap-2 px-3 py-1.5 text-left", i === hi ? "bg-forest-wash" : "hover:bg-parchment")}
+                    onMouseEnter={() => setHi(i)}
+                    onClick={() => pick(b)}
+                  >
+                    <span className="font-semibold">{b.name}</span>
+                    <span className="ml-auto text-xs whitespace-nowrap text-ink-faint">CR {b.cr} · AC {b.ac} · HP {b.hp}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </label>
+        {input("count", "How many", "w-16 text-center")}
+        {input("init", "Init bonus", "w-20 text-center", "+2")}
+        {input("hp", "HP", "w-16 text-center")}
+        {input("ac", "AC", "w-16 text-center")}
+        <button type="submit" className={btn} disabled={!m.name.trim()}>
+          <Plus className="size-3.5" aria-hidden /> Add
+        </button>
+        <span className="flex-1" />
+        <button type="button" className={cn(btn, "text-plum")} onClick={onLair} title="A lair action on initiative count 20, losing ties. Rename it in its row.">
+          <Castle className="size-3.5" aria-hidden /> Lair action
+        </button>
+      </div>
+      {picked && <p className="mt-1.5 text-xs text-ink-soft">With its stat card (CR {picked.cr}, free SRD 5.2). Change the numbers if your version differs.</p>}
     </form>
   );
 }

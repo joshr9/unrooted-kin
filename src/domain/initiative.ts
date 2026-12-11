@@ -29,6 +29,10 @@ export type Combatant = {
   /** PCs: the sheet's HP when the DM set `hp`; once the sheet moves on, the sheet wins again. */
   hpFromSheet?: number | null;
   conditions: TrackedCondition[];
+  /** Monsters: the stat block shown in its card ("srd:goblin-warrior"); absent for a typed-in monster. */
+  statblock?: string;
+  /** Monsters: recharge abilities used (by name) and legendary actions spent this round. */
+  spent?: { recharge?: string[]; legendary?: number };
 };
 
 export type Encounter = {
@@ -86,7 +90,7 @@ export function addParty(e: Encounter, party: PartyMember[]): Encounter {
   return { ...e, combatants: [...e.combatants, ...joining] };
 }
 
-export type MonsterInput = { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null };
+export type MonsterInput = { name: string; count: number; initBonus: number | null; hp: number | null; ac: number | null; statblock?: string };
 
 /** Adds one or more of a monster. Several get numbered: "Goblin 1", "Goblin 2"… */
 export function addMonsters(e: Encounter, m: MonsterInput): Encounter {
@@ -105,6 +109,7 @@ export function addMonsters(e: Encounter, m: MonsterInput): Encounter {
     maxHp: m.hp,
     ac: m.ac,
     conditions: [],
+    ...(m.statblock ? { statblock: m.statblock } : {}),
   }));
   return { ...e, combatants: [...e.combatants, ...added] };
 }
@@ -216,7 +221,10 @@ export function nextTurn(e: Encounter): Encounter {
     conditions: c.conditions.flatMap((k) => (k.rounds === null ? [k] : k.rounds > 1 ? [{ ...k, rounds: k.rounds - 1 }] : [])),
   }));
   const { j, wraps } = step(order, i, 1);
-  return { ...ended, turnId: order[j]!.id, round: e.round + wraps };
+  const turnId = order[j]!.id;
+  // Legendary actions come back at the start of the monster's own turn.
+  const fresh = update(ended, turnId, (c) => (c.spent?.legendary ? { ...c, spent: { ...c.spent, legendary: 0 } } : c));
+  return { ...fresh, turnId, round: e.round + wraps };
 }
 
 /** Back one turn, for a misclick. Conditions aren't restored. */
@@ -260,6 +268,21 @@ export function addCondition(e: Encounter, id: string, k: TrackedCondition): Enc
 
 export const removeCondition = (e: Encounter, id: string, name: string) =>
   update(e, id, (c) => ({ ...c, conditions: c.conditions.filter((x) => x.name !== name) }));
+
+/** Marks a recharge ability used, or ready again (after a recharge roll or by hand). */
+export function setRecharge(e: Encounter, id: string, name: string, used: boolean): Encounter {
+  return update(e, id, (c) => {
+    const rest = (c.spent?.recharge ?? []).filter((n) => n !== name);
+    return { ...c, spent: { ...c.spent, recharge: used ? [...rest, name] : rest } };
+  });
+}
+
+export const isRechargeUsed = (c: Combatant, name: string) => c.spent?.recharge?.includes(name) ?? false;
+
+/** Spends (positive) or gives back (negative) legendary actions, between 0 and `max`. */
+export function spendLegendary(e: Encounter, id: string, by: number, max: number): Encounter {
+  return update(e, id, (c) => ({ ...c, spent: { ...c.spent, legendary: Math.max(0, Math.min(max, (c.spent?.legendary ?? 0) + by)) } }));
+}
 
 /** Ends the fight and clears the tracker for next time. The party rejoins at the next roll. */
 export const endCombat = (_e: Encounter): Encounter => EMPTY_ENCOUNTER;

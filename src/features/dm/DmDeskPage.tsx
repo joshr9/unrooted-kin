@@ -1,4 +1,4 @@
-import { Lock, NotebookPen, Target, Users } from "lucide-react";
+import { Lock, NotebookPen, Skull, Target, Users } from "lucide-react";
 import { useMemo } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { useCampaign } from "@/app/data";
@@ -10,26 +10,30 @@ import { cn } from "@/lib/utils";
 import { PageFrame } from "../journal/JournalPage";
 import { useMembers } from "../me/CharacterPicker";
 import { DmNotes } from "../session/DmScreen";
+import { Bestiary } from "./Bestiary";
 
-type View = "players" | "notebook";
+type View = "players" | "notebook" | "bestiary";
 const VIEWS: [View, string, typeof Users][] = [
   ["players", "The players", Users],
   ["notebook", "Notebook", NotebookPen],
+  ["bestiary", "Bestiary", Skull],
 ];
 
 /**
  * The DM's desk, in the slot where players have My character: the Kin as their players see them
- * (goals, own words, shared memories) and the DM's private notebook with the open threads.
+ * (goals, own words, shared memories), the DM's private notebook with the open threads, and the
+ * bestiary for stat cards and the next fight.
  */
 export function DmDeskPage() {
   const { role } = useSession();
   const [params, setParams] = useSearchParams();
-  const view: View = params.get("view") === "notebook" ? "notebook" : "players";
+  const asked = params.get("view");
+  const view: View = asked === "notebook" || asked === "bestiary" ? asked : "players";
   if (role !== "owner") return <Navigate to="/" replace />;
   return (
     <PageFrame wide>
-      <EditorialHeader title="DM desk" intro="Prep between sessions: what your players care about, and your own notes." />
-      <div role="tablist" aria-label="DM desk" className="mt-4 flex w-full max-w-sm gap-1 rounded-lg bg-parchment/70 p-0.5">
+      <EditorialHeader title="DM desk" intro="Prep between sessions: what your players care about, your own notes, and the monsters you'll throw at them." />
+      <div role="tablist" aria-label="DM desk" className="mt-4 flex w-full max-w-md gap-1 rounded-lg bg-parchment/70 p-0.5">
         {VIEWS.map(([v, label, Icon]) => (
           <button
             key={v}
@@ -46,7 +50,7 @@ export function DmDeskPage() {
           </button>
         ))}
       </div>
-      <div className="mt-5">{view === "players" ? <Players /> : <Notebook />}</div>
+      <div className="mt-5">{view === "players" ? <Players /> : view === "notebook" ? <Notebook /> : <Bestiary />}</div>
     </PageFrame>
   );
 }

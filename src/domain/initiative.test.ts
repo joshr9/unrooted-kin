@@ -19,6 +19,9 @@ import {
   remove,
   rollInitiative,
   setInit,
+  setRecharge,
+  isRechargeUsed,
+  spendLegendary,
   start,
   turnOrder,
   type Encounter,
@@ -211,6 +214,48 @@ describe("initiative tracker", () => {
     expect(parseEncounter(JSON.stringify(e))).toEqual(e);
     expect(parseEncounter("{oops")).toEqual(EMPTY_ENCOUNTER);
     expect(parseEncounter(null)).toEqual(EMPTY_ENCOUNTER);
+  });
+});
+
+describe("monster cards", () => {
+  const dragonFight = () => {
+    let e = addParty(EMPTY_ENCOUNTER, party);
+    e = addMonsters(e, { name: "Adult Red Dragon", count: 1, initBonus: 12, hp: 256, ac: 19, statblock: "srd:adult-red-dragon" });
+    e = setInit(e, "pc-ash", 12);
+    e = setInit(e, "pc-luna", 18);
+    const dragon = e.combatants.find((c) => c.kind === "monster")!;
+    return { e: start(setInit(e, dragon.id, 20)), id: dragon.id };
+  };
+
+  it("gives every monster added together the same stat block", () => {
+    const e = addMonsters(EMPTY_ENCOUNTER, { name: "Goblin", count: 3, initBonus: 2, hp: 10, ac: 15, statblock: "srd:goblin-warrior" });
+    expect(e.combatants.map((c) => c.statblock)).toEqual(["srd:goblin-warrior", "srd:goblin-warrior", "srd:goblin-warrior"]);
+    expect(addMonsters(EMPTY_ENCOUNTER, { name: "Thing", count: 1, initBonus: null, hp: null, ac: null }).combatants[0]).not.toHaveProperty("statblock");
+  });
+
+  it("marks a recharge used and ready again", () => {
+    const { e, id } = dragonFight();
+    const used = setRecharge(e, id, "Fire Breath", true);
+    expect(isRechargeUsed(used.combatants.find((c) => c.id === id)!, "Fire Breath")).toBe(true);
+    expect(isRechargeUsed(setRecharge(used, id, "Fire Breath", false).combatants.find((c) => c.id === id)!, "Fire Breath")).toBe(false);
+  });
+
+  it("keeps legendary actions between 0 and the max, and gives them back on the monster's turn", () => {
+    const { e, id } = dragonFight();
+    let x = spendLegendary(e, id, 5, 3);
+    expect(x.combatants.find((c) => c.id === id)!.spent?.legendary).toBe(3);
+    x = nextTurn(x); // Luna
+    expect(x.combatants.find((c) => c.id === id)!.spent?.legendary).toBe(3);
+    x = nextTurn(nextTurn(x)); // Ash, then the dragon again
+    expect(x.turnId).toBe(id);
+    expect(x.combatants.find((c) => c.id === id)!.spent?.legendary).toBe(0);
+    expect(spendLegendary(x, id, -1, 3).combatants.find((c) => c.id === id)!.spent?.legendary).toBe(0);
+  });
+
+  it("keeps the card and what was spent through a reload", () => {
+    const { e, id } = dragonFight();
+    const back = parseEncounter(JSON.stringify(setRecharge(e, id, "Fire Breath", true)));
+    expect(back.combatants.find((c) => c.id === id)).toMatchObject({ statblock: "srd:adult-red-dragon", spent: { recharge: ["Fire Breath"] } });
   });
 });
 

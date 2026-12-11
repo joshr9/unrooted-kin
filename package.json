@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "import:notes": "node scripts/import-notes.mjs",
+    "import:srd": "node scripts/import-srd.mjs",
     "test:rls": "bash scripts/test-rls.sh"
   },
   "dependencies": {

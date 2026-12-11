@@ -167,7 +167,13 @@ export function DmScreen() {
           </button>
         </div>
         {compact ? (
-          <PartyStrip party={party} live={live.byId} encounter={encounter} onRule={setRule} />
+          <PartyStrip
+            party={party}
+            live={live.byId}
+            encounter={encounter}
+            onRule={setRule}
+            onJoin={(id) => setEncounter((x) => addParty(x, members.filter((m) => m.characterId === id)))}
+          />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
             {party.map((c) => (
@@ -334,7 +340,14 @@ function Tracker({
   const [rolling, setRolling] = useState(false);
   const [adding, setAdding] = useState(false);
   const [ending, setEnding] = useState(false);
-  const openRoll = () => setRolling(true);
+  const [joiningOpen, setJoiningOpen] = useState(false);
+  // Who sits this fight out (character ids). Everyone's in by default; reset each time the panel opens.
+  const [out, setOut] = useState<Set<string>>(() => new Set());
+  const joining = members.filter((m) => !out.has(m.characterId));
+  const openRoll = () => {
+    if (!fighting) setOut(new Set());
+    setRolling(true);
+  };
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
 
@@ -353,8 +366,8 @@ function Tracker({
         <h2 className="eyebrow mr-2">Initiative{fighting && <span className="ml-2 text-ink normal-case">· Round {e.round}</span>}</h2>
         <span className="flex-1" />
         {fighting && missing.length > 0 && (
-          <button type="button" className={btn} onClick={() => set((x) => addParty(x, members))}>
-            <UserPlus className="size-3.5" aria-hidden /> Add the party
+          <button type="button" className={btn} onClick={() => setJoiningOpen(!joiningOpen)} aria-expanded={joiningOpen}>
+            <UserPlus className="size-3.5" aria-hidden /> Add a member
           </button>
         )}
         {newcomers > 0 && (
@@ -387,6 +400,43 @@ function Tracker({
         )}
       </div>
 
+      {fighting && joiningOpen && missing.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-2">
+          <span className="eyebrow mr-1">Bring in</span>
+          {missing.map((m) => {
+            const character = characters.get(m.characterId);
+            return (
+              <button
+                key={m.characterId}
+                type="button"
+                onClick={() => {
+                  set((x) => addParty(x, [m]));
+                  if (missing.length === 1) setJoiningOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-line py-0.5 pr-3 pl-0.5 text-ui font-medium hover:border-forest hover:bg-forest-wash"
+              >
+                {character && <CharacterAvatar character={character} size={24} />}
+                {m.name}
+              </button>
+            );
+          })}
+          {missing.length > 1 && (
+            <button
+              type="button"
+              className={cn(btn, "py-1")}
+              onClick={() => {
+                set((x) => addParty(x, members));
+                setJoiningOpen(false);
+              }}
+            >
+              <Check className="size-3.5" aria-hidden /> Everyone
+            </button>
+          )}
+          <span className="flex-1" />
+          <span className="text-sm text-ink-soft">Then roll for newcomers.</span>
+        </div>
+      )}
+
       {(!fighting || adding) && (
         <AddMonster
           onAdd={(m) => {
@@ -402,7 +452,7 @@ function Tracker({
 
       {order.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-ui text-ink-soft">
-          Add this fight's monsters above, then press Roll initiative! The party joins as you type in what everyone shouts.
+          Add this fight's monsters above, then press Roll initiative! Click names there to choose who's in the fight; the rest stay out.
         </p>
       ) : (
         <ol
@@ -458,9 +508,24 @@ function Tracker({
           // Before the fight the party is in the panel but only joins the tracker on Start.
           e={fighting ? e : addParty(e, members)}
           characters={characters}
+          picker={
+            fighting
+              ? undefined
+              : {
+                  members,
+                  out,
+                  toggle: (id) =>
+                    setOut((s) => {
+                      const next = new Set(s);
+                      if (!next.delete(id)) next.add(id);
+                      return next;
+                    }),
+                  everyone: () => setOut(new Set()),
+                }
+          }
           onClose={() => setRolling(false)}
           onApply={(rolls) => {
-            set((x) => applyRolls(fighting ? x : addParty(x, members), rolls));
+            set((x) => applyRolls(fighting ? x : addParty(x, joining), rolls));
             setRolling(false);
           }}
         />
@@ -874,16 +939,21 @@ type Draft = { value: string; auto: boolean };
 function RollPanel({
   e,
   characters,
+  picker,
   onApply,
   onClose,
 }: {
   e: Encounter;
   characters: Map<string, Character>;
+  /** Before a fight: who's in it. Click a name to bench or bring back; Everyone brings all back. */
+  picker?: { members: PartyMember[]; out: Set<string>; toggle: (characterId: string) => void; everyone: () => void };
   onApply: (rolls: Record<string, number>) => void;
   onClose: () => void;
 }) {
   const fighting = e.round > 0;
+  const benched = (c: Combatant) => c.kind === "pc" && !!c.characterId && !!picker?.out.has(c.characterId);
   const targets = (fighting ? e.combatants.filter((c) => c.init === null) : e.combatants)
+    .filter((c) => !benched(c))
     .slice()
     .sort((a, b) => (a.kind === "pc" ? 0 : 1) - (b.kind === "pc" ? 0 : 1));
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
@@ -968,6 +1038,45 @@ function RollPanel({
           <span className="flex-1" />
           <button type="button" className="rounded p-1 text-ink-faint hover:text-ink" aria-label="Close" onClick={onClose}><X className="size-4" /></button>
         </header>
+        {picker && picker.members.length > 0 && (
+          <div className="border-b border-line px-5 py-3">
+            <div className="mb-2 flex items-center gap-2">
+              <span className="eyebrow">Who's in this fight?</span>
+              <span className="flex-1" />
+              <button
+                type="button"
+                className={cn(btn, "py-1")}
+                onClick={picker.everyone}
+                disabled={picker.out.size === 0}
+                aria-pressed={picker.out.size === 0}
+              >
+                <Check className="size-3.5" aria-hidden /> Everyone
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {picker.members.map((m) => {
+                const inFight = !picker.out.has(m.characterId);
+                const character = characters.get(m.characterId);
+                return (
+                  <button
+                    key={m.characterId}
+                    type="button"
+                    aria-pressed={inFight}
+                    title={inFight ? `${m.name} is in. Click to leave them out` : `${m.name} sits this out. Click to bring them in`}
+                    onClick={() => picker.toggle(m.characterId)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-3 pl-0.5 text-ui font-medium transition",
+                      inFight ? "border-forest bg-forest-wash text-ink" : "border-dashed border-line bg-transparent text-ink-faint line-through opacity-70",
+                    )}
+                  >
+                    {character && <CharacterAvatar character={character} size={24} />}
+                    {m.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <p className="px-5 pt-3 text-sm text-ink-soft">
           Type each number as it's shouted; Enter jumps to the next empty box. One roll fills a whole group of enemies; type over any of them to split it off.
         </p>
@@ -1039,11 +1148,14 @@ function PartyStrip({
   live,
   encounter,
   onRule,
+  onJoin,
 }: {
   party: Character[];
   live: Map<string, LiveQuery>;
   encounter: Encounter;
   onRule: (id: string) => void;
+  /** Brings someone who sat out into the fight; they then roll as a newcomer. */
+  onJoin: (characterId: string) => void;
 }) {
   const order = turnOrder(encounter);
   const at = order.findIndex((c) => c.id === encounter.turnId);
@@ -1062,10 +1174,14 @@ function PartyStrip({
         const now = tracked && tracked.id === encounter.turnId;
         const next = tracked && tracked.id === nextId;
         const down = hp === 0;
+        const away = encounter.round > 0 && !tracked;
         return (
           <li
             key={c.id}
-            className={cn("flex items-center gap-2.5 rounded-xl border bg-card px-2.5 py-1.5", now ? "border-forest ring-2 ring-forest/25" : down ? "border-rust" : "border-line")}
+            className={cn(
+              "flex items-center gap-2.5 rounded-xl border bg-card px-2.5 py-1.5",
+              now ? "border-forest ring-2 ring-forest/25" : down ? "border-rust" : away ? "border-dashed border-line bg-transparent" : "border-line",
+            )}
             aria-current={now ? "step" : undefined}
           >
             <CharacterAvatar character={c} size={36} />
@@ -1074,7 +1190,13 @@ function PartyStrip({
                 <Link to={`/characters/${c.id}`} className="truncate font-book text-base font-semibold hover:text-forest">{c.name.split(" ")[0]}</Link>
                 {now && <span className="text-xs font-semibold tracking-[0.06em] text-forest uppercase">Turn</span>}
                 {next && !now && <span className="text-xs tracking-[0.06em] text-ink-faint uppercase">Next</span>}
+                {away && <span className="text-xs tracking-[0.06em] text-ink-faint uppercase">Not in this fight</span>}
                 <span className="flex-1" />
+                {away && (
+                  <button type="button" className={cn(btn, "py-0.5")} onClick={() => onJoin(c.id)} title={`Bring ${c.name.split(" ")[0]} into the fight; then roll for newcomers`}>
+                    <UserPlus className="size-3.5" aria-hidden /> Join
+                  </button>
+                )}
                 <span className={cn("font-sans text-ui font-semibold tabular-nums", down && "text-rust")}>
                   {hp ?? "—"}
                   <span className="font-normal text-ink-faint">/{max ?? "—"}</span>

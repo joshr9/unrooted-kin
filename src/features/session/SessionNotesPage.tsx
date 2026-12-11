@@ -1,4 +1,5 @@
-// The note taker's page for a whole play session: write as usual, "@" for a name, saved as you
+// The note taker's page for a whole play session: write as usual, "@" for a name, "!" to start a
+// line that belongs in the recap, saved as you
 // type (to this device first, then the campaign), and "Done for tonight" hands the notes over to
 // be sorted into an episode. Only the author edits; everyone else reads.
 import { ArrowLeft, Check, CloudOff, Loader2, PenLine, Sparkles, User, MapPin } from "lucide-react";
@@ -445,7 +446,7 @@ function TaggingEditor({ value, onChange, data }: { value: string; onChange: (v:
         rows={14}
         autoFocus
         spellCheck
-        placeholder={"We wake in New Dark and head for the pond…\n\nType @ for a name."}
+        placeholder={"We wake in New Dark and head for the pond…\n\nType @ for a name. Start a line with ! to put it in the recap."}
         aria-label="Session notes"
         className={cn(TEXT, "relative block min-h-[calc(var(--dvh)*60)] resize-none overflow-hidden bg-transparent text-ink caret-forest outline-none placeholder:text-ink-faint")}
       />

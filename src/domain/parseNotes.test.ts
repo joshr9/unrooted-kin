@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSeed } from "@/data/seed";
 import { draftMoment, parseNotes, splitSentences, suggestSummary } from "./parseNotes";
+import { stripTags } from "./sessionNotes";
 
 const seed = buildSeed();
 
@@ -67,20 +68,61 @@ describe("parsing pasted notes", () => {
     expect(suggestSummary(parsed.sentences, parsed.mentions).length).toBeLessThanOrEqual(420);
   });
 
-  it("builds the recap from the start, middle and end of the night, preferring named sentences", () => {
+  it("builds the recap from every scene of the night, not only the busiest one", () => {
+    // Three scenes, a paragraph each; the middle one lists the whole party but isn't a new scene.
     const text = [
-      "The morning was quiet and nobody said much at all.",
-      "Ash and Dorian rode out of New Dark before the sun rose.",
-      "The road went on for a long while with little to see.",
-      "Grace met them at the ford and warned them about the city.",
-      "Everyone was tired and the camp was cold that night.",
-      "At Solarae the gates were shut and Amedia went missing.",
-    ].join(" ");
+      "The morning in New Dark began with Ash asleep among the pigs.",
+      "",
+      "Ash, Luna, Leo, Dorian and Amedia argued about breakfast for a while.",
+      "",
+      "Nothing much happened on the road that afternoon at all.",
+      "",
+      "We land face first in a snow drift in the town of Tinselwick.",
+      "",
+      "Toys were flying everywhere in the little factory that day.",
+      "",
+      "We continue riding across the desert towards Solarae.",
+    ].join("\n");
     const sentences = splitSentences(text);
-    const mentions = [{ sentences: [1] }, { sentences: [1] }, { sentences: [3] }, { sentences: [5] }];
-    expect(suggestSummary(sentences, mentions)).toBe(`${sentences[1]!.text} ${sentences[3]!.text} ${sentences[5]!.text}`);
-    // No known names: the opening sentences.
-    expect(suggestSummary(sentences)).toBe(sentences.slice(0, 3).map((s) => s.text).join(" "));
+    const at = (needle: string) => sentences.findIndex((x) => x.text.includes(needle));
+    const party = ["Ash", "Luna", "Leo", "Dorian", "Amedia"].map(() => ({ kind: "character" as const, sentences: [at("argued")] }));
+    const mentions = [
+      { kind: "location" as const, sentences: [at("New Dark")] },
+      { kind: "character" as const, sentences: [at("New Dark")] },
+      ...party,
+      { kind: "location" as const, sentences: [at("Solarae")] },
+    ];
+    const recap = suggestSummary(sentences, mentions, [{ sentences: [at("Tinselwick")] }]);
+    expect(recap).toContain("New Dark began");
+    expect(recap).toContain("Tinselwick");
+    expect(recap).toContain("towards Solarae");
+    expect(recap.indexOf("New Dark")).toBeLessThan(recap.indexOf("Tinselwick"));
+    // No names at all: still the opening and the end.
+    const plain = suggestSummary(sentences);
+    expect(plain.startsWith(sentences[0]!.text)).toBe(true);
+    expect(plain).toContain("towards Solarae");
+  });
+
+  it("always puts the note taker's ! and ★ lines in the recap, without the marker", () => {
+    const text = [
+      "The morning in New Dark began with Ash asleep among the pigs.",
+      "Nothing much happened on the road that afternoon at all.",
+      "! The Kin performed a wonderful act of ferocity and scared the townspeople!",
+      "★ Dorian ate a cookie as tall as he was.",
+      "We continue riding across the desert towards Solarae.",
+    ].join("\n");
+    const sentences = splitSentences(text);
+    expect(sentences.filter((s) => s.highlight).map((s) => s.text)).toEqual([
+      "The Kin performed a wonderful act of ferocity and scared the townspeople!",
+      "Dorian ate a cookie as tall as he was.",
+    ]);
+    const recap = suggestSummary(sentences, [], [], 60);
+    // Kept even past the length limit, in order, unmarked.
+    expect(recap).toContain("The Kin performed a wonderful act of ferocity");
+    expect(recap).toContain("Dorian ate a cookie");
+    expect(recap).not.toContain("★");
+    expect(recap).not.toMatch(/(^|\. )! /);
+    expect(stripTags("@Ash rode on.\n! The fake fight!\n  ★ A cookie.")).toBe("Ash rode on.\nThe fake fight!\n  A cookie.");
   });
 
   it("drafts a key moment that names the place and never repeats the recap", () => {

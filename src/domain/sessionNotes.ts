@@ -81,7 +81,8 @@ export function finishedTonight<N extends NoteLike>(notes: N[], episodes: Pick<E
 export const wordCount = (text: string) => (text.match(/[\p{L}\p{N}'’-]+/gu) ?? []).length;
 
 /** "@Grace" → "Grace": the @ only tells the atlas it's a name; the kept text reads normally. */
-export const stripTags = (text: string) => text.replace(/(^|[^\w@])@(?=[\p{L}])/gu, "$1");
+/** Drops the note taker's markup: "@" before a name, and "!" or "★" starting a highlight line. */
+export const stripTags = (text: string) => text.replace(/(^|[^\w@])@(?=[\p{L}])/gu, "$1").replace(/^([ \t]*)[!★][ \t]*/gm, "$1");
 
 /**
  * Paragraphs that stop mid-thought ("Grace overhears our plan and tells us that"): flagged so the

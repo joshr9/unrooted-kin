@@ -95,7 +95,7 @@ export function AddEpisodePage() {
   // Mentions start ticked, except ambiguous ones ("Grace" could just be grace): those start off.
   const on = (x: Mention) => (x.ambiguous ? off.has(key(x)) : !off.has(key(x)));
   const toggle = (k: string) => setOff((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const suggested = stripTags(suggestSummary(parsed.sentences, parsed.mentions));
+  const suggested = stripTags(suggestSummary(parsed.sentences, parsed.mentions, parsed.newNames));
   const unfinished = useMemo(() => unfinishedParagraphs(deferred), [deferred]);
   const finalSummary = summary ?? suggested;
   // "@" marks only help the matching; nothing saved keeps them.
@@ -125,7 +125,7 @@ export function AddEpisodePage() {
     const p = parseNotes(forText, data);
     const res = await requestDraft({
       campaignId,
-      sentences: p.sentences.map((x) => stripTags(x.text)),
+      sentences: p.sentences.map((x) => (x.highlight ? "★ " : "") + stripTags(x.text)),
       places: data.locations.map((l) => ({ id: l.id, name: l.name, aliases: l.aliases })),
       people: data.characters.map((c) => ({ id: c.id, name: c.name, aliases: c.aliases })),
       lore: data.lore.map((l) => ({ id: l.id, name: l.title, aliases: l.aliases })),
@@ -351,7 +351,7 @@ export function AddEpisodePage() {
           </span>
         )}
         Paste the session's notes. The atlas finds the places, people and lore it already knows, proposes the route in the order places come up,
-        and flags new names. Nothing is saved until you add the episode, and your notes are kept word for word.
+        and flags new names. Start a line with <kbd className="rounded border border-line px-1 font-sans text-sm">!</kbd> to make sure it goes in the recap. Nothing is saved until you add the episode, and your notes are kept word for word.
       </p>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">

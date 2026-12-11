@@ -6,7 +6,11 @@ import type { CampaignData } from "./schema";
 
 export type EntityKind = "location" | "character" | "lore";
 
-export type Sentence = { index: number; start: number; end: number; text: string; line: number };
+/** `highlight`: the sentence right after a "!" or "★" that starts a line: it always goes in the recap. */
+export type Sentence = { index: number; start: number; end: number; text: string; line: number; highlight?: boolean };
+
+/** What comes before a highlighted sentence on its line: only the marker. */
+const HIGHLIGHT_MARK = /^[ \t]*[!★][ \t]*$/;
 
 export type Mention = {
   kind: EntityKind;
@@ -54,15 +58,18 @@ export function splitSentences(text: string): Sentence[] {
       continue;
     }
     const raw = m[0];
-    const trimmed = raw.trim();
+    // "★" isn't punctuation, so it can lead a sentence; it's a marker, not part of the text.
+    const trimmed = raw.trim().replace(/^★\s*/, "");
     if (trimmed.length < 2) continue;
     const start = m.index + raw.indexOf(trimmed);
+    const lineStart = text.lastIndexOf("\n", start - 1) + 1;
     out.push({
       index: out.length,
       start,
       end: start + trimmed.length,
       text: trimmed,
       line: text.slice(0, start).split("\n").length,
+      ...(HIGHLIGHT_MARK.test(text.slice(lineStart, start)) ? { highlight: true } : {}),
     });
   }
   return out;
@@ -169,36 +176,100 @@ export function parseNotes(text: string, data: Pick<CampaignData, "locations" | 
   };
 }
 
+/** Arriving, leaving and travelling: the sentences that move the story to a new scene. */
+const TRAVEL = /\b(arrive[sd]?|reach(?:es|ed)?|lands?|landed|depart(?:s|ed)?|set off|sets off|head(?:s|ed)? (?:to|for|toward|towards|into)|travel(?:s|led|ed)?|rid(?:e|es|ing)|rode|enter(?:s|ed)?|leave|leaves|left|approach(?:es|ed)?|sucked (?:in|into|out)|swirled into)\b/i;
+/** How a scene ends: saving, winning, persuading, setting right. */
+const RESOLVED = /\b(sav(?:e|es|ed|ing)|rescu(?:es|ed|ing)|defeat(?:s|ed)?|convinc(?:e|es|ed|ing)|persuad(?:e|es|ed)|restor(?:e|es|ed)|put (?:\w+ ){0,3}back|kill(?:s|ed)?|slay|slew|won|win|wins|united|reunite[sd]?|kiss(?:es|ed)?|chang(?:e|es|ed) (?:this|the) town|freed?)\b/i;
+/** What sets a scene going: something taken, lost, broken or attacking. */
+const TROUBLE = /\b(stole|stolen|took|taken|missing|went dark|attack(?:s|ed|ing)?|kidnap(?:s|ped)?|cursed?|trapped|stuck|chaos)\b/i;
+
 /**
- * A suggested recap that spans the night: the sentence naming the most people, places and lore
- * from the start, the middle and the end of the notes, in order. Short asides and run-ons are
- * skipped. Notes without known names fall back to their opening sentences.
+ * A suggested recap that spans the whole night: 3 sentences for a short session, up to 6 for a
+ * long one. Every sentence is scored as a moment: arriving or leaving, a place or new name first
+ * named, something going wrong, something set right (most of all late in the night), a paragraph's
+ * opening line, and the people, places and lore it names (two at most). Asides ("Meanwhile…") and
+ * dialogue count for less; run-ons are skipped. The opening and the end of the night always make
+ * it in; the rest are the strongest moments, shared fairly between the beginning, middle and end,
+ * never two from neighbouring paragraphs. When it's too long, the weakest inner pick goes.
  */
-export function suggestSummary(sentences: Sentence[], mentions: Pick<Mention, "sentences">[] = [], max = 420): string {
-  const named = new Map<number, number>();
-  for (const m of mentions) for (const s of m.sentences) named.set(s, (named.get(s) ?? 0) + 1);
+export function suggestSummary(
+  sentences: Sentence[],
+  mentions: Pick<Mention, "kind" | "sentences">[] = [],
+  newNames: Pick<NewName, "sentences">[] = [],
+  max = 1200,
+): string {
+  if (!sentences.length) return "";
+  const score = new Map<number, number>();
+  const add = (i: number | undefined, n: number) => i !== undefined && score.set(i, (score.get(i) ?? 0) + n);
+  // Names count, but only up to two: a sentence listing the whole party isn't a bigger moment.
+  const names = new Map<number, number>();
+  for (const m of mentions) for (const s of m.sentences) names.set(s, (names.get(s) ?? 0) + 1);
+  for (const [i, n] of names) add(i, Math.min(2, n));
+  // Where a place is first named is usually where the party arrives; a new name, someone they meet.
+  for (const m of mentions) if (m.kind === "location") add(m.sentences[0], 2);
+  for (const n of newNames) add(n.sentences[0], 1);
+  // Arriving somewhere named for the first time opens a scene, whether the atlas knows it yet or not.
+  const firstNamed = new Set([...mentions.filter((m) => m.kind === "location"), ...newNames].map((m) => m.sentences[0]));
+  sentences.forEach((s, i) => {
+    if (TRAVEL.test(s.text) && firstNamed.has(i)) add(i, 2);
+    if (i === 0) add(i, 2);
+    if (i === 0 || sentences[i - 1]!.line !== s.line) add(i, 1);
+    if (TRAVEL.test(s.text)) add(i, 2);
+    // A resolution late in the night is most likely the climax.
+    if (RESOLVED.test(s.text)) add(i, s.start * 3 >= (sentences.at(-1)!.end || 1) * 2 ? 4 : 3);
+    if (TROUBLE.test(s.text)) add(i, 1);
+    if (/^(meanwhile|and |then |also )/i.test(s.text)) add(i, -2);
+    if (/["“”]/.test(s.text)) add(i, -2);
+    // Something said again isn't news; an exclamation is the note taker's own highlight.
+    if (/\b(again|as usual|once more)\b/i.test(s.text)) add(i, -2);
+    if (/!/.test(s.text)) add(i, 1);
+  });
+
   const fits = (s: Sentence) => s.text.length >= 25 && s.text.length <= 320;
   const pool = sentences.filter(fits);
   const candidates = pool.length ? pool : sentences;
+  const end = sentences.at(-1)!.end || 1;
+  const count = Math.min(7, Math.max(3, Math.round(end / 1100)));
+  const at = (s: Sentence) => score.get(s.index) ?? 0;
+  // Paragraph number of each sentence: a new line starts a new paragraph.
+  const para = new Map<number, number>();
+  sentences.forEach((s, i) => para.set(s.index, i === 0 ? 0 : para.get(sentences[i - 1]!.index)! + (sentences[i - 1]!.line !== s.line ? 1 : 0)));
+  const apart = (a: Sentence, b: Sentence) => Math.abs(para.get(a.index)! - para.get(b.index)!) >= 2;
+  const best = (xs: Sentence[]) => xs.reduce<Sentence | undefined>((a, s) => (!a || at(s) > at(a) ? s : a), undefined);
 
-  let picks: Sentence[];
-  if (candidates.length <= 3 || named.size === 0) picks = candidates.slice(0, 3);
-  else {
-    // Thirds of the night by position in the notes; the best-named sentence of each, earliest on ties.
-    const last = sentences.length;
-    picks = [0, 1, 2].flatMap((t) => {
-      const inThird = candidates.filter((s) => Math.floor((s.index * 3) / last) === t);
-      const best = inThird.reduce<Sentence | undefined>((a, s) => (!a || (named.get(s.index) ?? 0) > (named.get(a.index) ?? 0) ? s : a), undefined);
-      return best ? [best] : [];
-    });
+  // The opening and the end of the night always; then the strongest sentences elsewhere, at most
+  // one per stretch of paragraphs, so every scene has a chance.
+  // The note taker's highlights first, however long; then the opening and the end of the night.
+  const highlights = sentences.filter((s) => s.highlight);
+  let picks = [...highlights];
+  const opening = best(candidates.filter((s) => s.start < end * 0.1)) ?? candidates[0]!;
+  if (!picks.includes(opening) && picks.every((p) => apart(p, opening))) picks.push(opening);
+  const ending = best(candidates.filter((s) => s.start >= end * 0.85 && picks.every((p) => p === s || apart(p, s))));
+  if (ending && !picks.includes(ending)) picks.push(ending);
+  // Each third of the night gets its share first, so a long last act isn't squeezed out by a busy start.
+  const third = (s: Sentence) => Math.min(2, Math.floor((s.start * 3) / end));
+  const share = Math.ceil(count / 3);
+  const ranked = [...candidates].sort((a, b) => at(b) - at(a) || a.index - b.index);
+  for (const fair of [true, false]) {
+    for (const s of ranked) {
+      if (picks.length >= count) break;
+      if (picks.includes(s) || !picks.every((p) => apart(p, s))) continue;
+      if (fair && picks.filter((p) => third(p) === third(s)).length >= share) continue;
+      picks.push(s);
+    }
   }
-
-  let out = "";
-  for (const s of picks) {
-    if (out && out.length + 1 + s.text.length > max) break;
-    out += (out ? " " : "") + s.text;
+  picks.sort((a, b) => a.index - b.index);
+  const length = (xs: Sentence[]) => xs.reduce((n, s) => n + s.text.length + 1, -1);
+  // Too long: drop the weakest pick, keeping highlights, then the opening and the end, longest.
+  const limit = Math.max(max, length(highlights));
+  while (length(picks) > limit) {
+    const droppable = picks.filter((s) => !s.highlight);
+    const inner = droppable.length > 2 ? droppable.slice(1, -1) : droppable;
+    if (!inner.length) break;
+    const weakest = inner.reduce((a, s) => (at(s) < at(a) ? s : a));
+    picks = picks.filter((s) => s !== weakest);
   }
-  return out.length > max ? `${out.slice(0, max - 1).trimEnd()}…` : out;
+  return picks.map((s) => s.text).join(" ");
 }
 
 /**

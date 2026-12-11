@@ -122,7 +122,7 @@ You're given the campaign's known places, people and lore (id: name, then any ot
 
 Return:
 - title: 3 to 7 words naming what the session was about, like a chapter title, true to the notes.
-- recap: 3 to 5 sentences, past tense, third person, covering the whole session from start to finish, not only its opening. Name the characters; never write "we" or "the players". This is the episode summary everyone reads.
+- recap: 3 to 5 sentences, past tense, third person, covering the whole session from start to finish, not only its opening. Name the characters; never write "we" or "the players". This is the episode summary everyone reads. Note sentences starting with ★ were marked by the note taker as the night's highlights: the recap must include each of them, in your own words, keeping what made it memorable or funny.
 - route: the places the party actually went, in the order they were there, each with the number of the sentence that shows it. Leave out places that are only talked about, remembered, warned of or planned. The last entry must be where the party was when the session ended. Use a place inside a city only when the notes put the party there.
 - people: everyone who was present or took part, party and others.
 - newNames: one entry for every candidate. kind "character" or "place" if it's a new person or place, otherwise "ignore" (an ordinary word, an item, a deity only sworn by, or similar). If a candidate is a misspelling or other name of a known place or person, set sameAs to that id and kind to "ignore"; otherwise sameAs is null.
